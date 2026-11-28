@@ -13,6 +13,13 @@ import {
   refreshTokenSchema,
 } from "./auth.service.js";
 import { revokeRefreshToken, rotateRefreshToken } from "./refresh-tokens.js";
+import {
+  REFRESH_COOKIE,
+  clearSessionCookies,
+  generateCsrfToken,
+  readCookie,
+  setSessionCookies,
+} from "./csrf.js";
 import { logger } from "../../utils/logger.js";
 
 export const authRouter = Router();
@@ -38,9 +45,14 @@ authRouter.post("/login", loginRateLimit, async (req, res) => {
     return res.status(401).json({ message: "Credenciales incorrectas" });
   }
 
+  const csrfToken = generateCsrfToken();
+  setSessionCookies(res, result.refreshToken, csrfToken);
   res.json({
     token: result.token,
+    // El refresh también viaja en cookie HttpOnly; el campo se mantiene para
+    // clientes de API que todavía lo leen del cuerpo.
     refreshToken: result.refreshToken,
+    csrfToken,
     user: result.user,
   });
 });
@@ -51,7 +63,12 @@ authRouter.post("/refresh", refreshRateLimit, async (req, res) => {
     return res.status(400).json({ message: "Datos inválidos" });
   }
 
-  const result = await rotateRefreshToken(parsed.data.refreshToken);
+  const refreshToken = parsed.data.refreshToken ?? readCookie(req, REFRESH_COOKIE);
+  if (!refreshToken) {
+    return res.status(400).json({ message: "Sesión no encontrada" });
+  }
+
+  const result = await rotateRefreshToken(refreshToken);
   if (result.status === "reused") {
     logger.warn("refresh_token_reuse", { requestId: res.getHeader("X-Request-Id") });
     return res.status(401).json({
@@ -62,16 +79,22 @@ authRouter.post("/refresh", refreshRateLimit, async (req, res) => {
     return res.status(401).json({ message: "Sesión expirada. Inicia sesión de nuevo." });
   }
 
+  const csrfToken = generateCsrfToken();
+  setSessionCookies(res, result.refreshToken, csrfToken);
   res.json({
     token: result.token,
     refreshToken: result.refreshToken,
+    csrfToken,
     user: result.user,
   });
 });
 
 authRouter.post("/logout", refreshRateLimit, async (req, res) => {
   const parsed = refreshTokenSchema.safeParse(req.body);
-  if (parsed.success) await revokeRefreshToken(parsed.data.refreshToken);
+  const refreshToken = parsed.success ? parsed.data.refreshToken : undefined;
+  const token = refreshToken ?? readCookie(req, REFRESH_COOKIE);
+  if (token) await revokeRefreshToken(token);
+  clearSessionCookies(res);
   // Idempotente: cerrar una sesión ya cerrada no es un error.
   res.status(204).end();
 });

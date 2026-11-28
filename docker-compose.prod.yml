@@ -47,6 +47,13 @@ services:
       # 404 para /api/docs y /api/openapi.json salvo override explícito.
       API_DOCS_ENABLED: ${API_DOCS_ENABLED:-0}
       LOG_LEVEL: ${LOG_LEVEL:-info}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      SMTP_FROM: ${SMTP_FROM:-no-responder@localhost}
+      SMTP_SECURE: ${SMTP_SECURE:-0}
+      ERROR_RETENTION_DAYS: ${ERROR_RETENTION_DAYS:-30}
     # Sin `ports`: el API solo se alcanza a través del proxy de Nginx.
     depends_on:
       db:

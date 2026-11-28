@@ -6,6 +6,8 @@ import {
   Button,
   Card,
   Descriptions,
+  Input,
+  Modal,
   Popconfirm,
   Space,
   Statistic,
@@ -13,7 +15,7 @@ import {
   Tag,
   Typography,
 } from "antd";
-import { DownloadOutlined, PrinterOutlined } from "@ant-design/icons";
+import { DownloadOutlined, MailOutlined, PrinterOutlined } from "@ant-design/icons";
 import { isAxiosError } from "axios";
 import { useNavigate, useParams } from "react-router-dom";
 import { useAuth } from "@/context/AuthContext";
@@ -28,6 +30,7 @@ import {
 import { getFinanceAccounts } from "@/services/financeService";
 import { canWriteFinance } from "@/utils/roles";
 import { downloadXml } from "@/utils/xml";
+import { sendInvoiceEmail } from "@/services/mailService";
 import type {
   FinanceAccount,
   InvoiceAdjustment,
@@ -72,6 +75,8 @@ export default function InvoiceDetailPage() {
   const [busy, setBusy] = useState(false);
   const [paymentOpen, setPaymentOpen] = useState(false);
   const [adjustmentOpen, setAdjustmentOpen] = useState(false);
+  const [emailOpen, setEmailOpen] = useState(false);
+  const [emailTo, setEmailTo] = useState("");
 
   useDocumentTitle(invoice?.numero ?? "Factura");
 
@@ -126,6 +131,28 @@ export default function InvoiceDetailPage() {
         ? (e.response?.data as { message?: string } | undefined)?.message
         : undefined;
       message.error(msg ?? "No se pudo generar el XML");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const enviarCorreo = async () => {
+    const destinatario = emailTo.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(destinatario)) {
+      message.error("Ingresa un correo destinatario válido");
+      return;
+    }
+    setBusy(true);
+    try {
+      const r = await sendInvoiceEmail(invoiceId, destinatario);
+      if (r.estado === "enviado") message.success("Factura enviada por correo");
+      else message.warning(r.ultimo_error ?? "Correo guardado en bandeja local");
+      setEmailOpen(false);
+    } catch (e) {
+      const msg = isAxiosError(e)
+        ? (e.response?.data as { message?: string } | undefined)?.message
+        : undefined;
+      message.error(msg ?? "No se pudo enviar la factura por correo");
     } finally {
       setBusy(false);
     }
@@ -330,6 +357,18 @@ export default function InvoiceDetailPage() {
             >
               Exportar XML DIAN
             </Button>
+            {canWrite && (
+              <Button
+                icon={<MailOutlined />}
+                disabled={busy}
+                onClick={() => {
+                  setEmailTo(invoice.email ?? "");
+                  setEmailOpen(true);
+                }}
+              >
+                Enviar por correo
+              </Button>
+            )}
             {canOperate && isDraft && (
               <>
                 <Button type="primary" disabled={busy} onClick={openConfirm}>
@@ -768,6 +807,30 @@ export default function InvoiceDetailPage() {
           load();
         }}
       />
+
+      <Modal
+        open={emailOpen}
+        onCancel={() => setEmailOpen(false)}
+        onOk={() => void enviarCorreo()}
+        okText="Enviar"
+        cancelText="Cancelar"
+        confirmLoading={busy}
+        title="Enviar factura por correo"
+      >
+        <Space direction="vertical" style={{ width: "100%" }} size="small">
+          <Typography.Text type="secondary">
+            Documento no fiscal: el comprobante electrónico oficial se emite vía PAC (MEJ-019).
+          </Typography.Text>
+          <label htmlFor="factura-correo-destinatario">Destinatario</label>
+          <Input
+            id="factura-correo-destinatario"
+            type="email"
+            value={emailTo}
+            onChange={(e) => setEmailTo(e.target.value)}
+            placeholder="cliente@correo.com"
+          />
+        </Space>
+      </Modal>
     </Space>
   );
 }

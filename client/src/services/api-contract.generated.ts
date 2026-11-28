@@ -15,7 +15,7 @@ export type LoginRequest = {
 
 /** Generado desde el esquema Zod `RefreshTokenRequest`. */
 export type RefreshTokenRequest = {
-  refreshToken: string;
+  refreshToken?: string;
 };
 
 /** Generado desde el esquema Zod `ChangePasswordRequest`. */
@@ -719,6 +719,179 @@ export type CompanyRequest = {
   logo_url?: string | null;
 };
 
+/** Generado desde el esquema Zod `ListErrorEventsQuery`. */
+export type ListErrorEventsQuery = {
+  limite?: number;
+  soloPendientes: boolean;
+};
+
+/** Generado desde el esquema Zod `ErrorEventResponse`. */
+export type ErrorEventResponse = {
+  id: IdParam;
+  request_id: unknown;
+  nivel: string;
+  mensaje: string;
+  ruta: unknown;
+  detalle: unknown;
+  created_at: string;
+  reviewed_at: unknown;
+  reviewed_by: IdParam | null;
+};
+
+/** Generado desde el esquema Zod `ErrorEventListResponse`. */
+export type ErrorEventListResponse = {
+  data: ErrorEventResponse[];
+  total: number;
+  limite: number;
+};
+
+/** Generado desde el esquema Zod `ReviewErrorParams`. */
+export type ReviewErrorParams = {
+  id: IdParam;
+};
+
+/** Generado desde el esquema Zod `ReviewErrorResponse`. */
+export type ReviewErrorResponse = {
+  message: string;
+};
+
+/** Generado desde el esquema Zod `ListNotificationsQuery`. */
+export type ListNotificationsQuery = {
+  tipo?: "stock" | "aprobacion" | "cobro";
+  soloNoLeidas?: boolean;
+  limite?: number;
+};
+
+/** Generado desde el esquema Zod `StreamQuery`. */
+export type StreamQuery = {
+  tipo?: "stock" | "aprobacion" | "cobro";
+};
+
+/** Generado desde el esquema Zod `NotificationResponse`. */
+export type NotificationResponse = {
+  id: number;
+  tipo: "stock" | "aprobacion" | "cobro";
+  titulo: string;
+  cuerpo: unknown;
+  href: unknown;
+  leido: boolean;
+  leido_at: unknown;
+  created_at: string;
+  updated_at: string;
+};
+
+/** Generado desde el esquema Zod `NotificationListResponse`. */
+export type NotificationListResponse = {
+  no_leidas: number;
+  items: NotificationResponse[];
+};
+
+/** Generado desde el esquema Zod `NotificationParams`. */
+export type NotificationParams = {
+  id: number;
+};
+
+/** Generado desde el esquema Zod `MarkReadResponse`. */
+export type MarkReadResponse = {
+  id: number;
+  leido_at: unknown;
+};
+
+/** Generado desde el esquema Zod `MarkAllReadResponse`. */
+export type MarkAllReadResponse = {
+  marcadas: number;
+};
+
+/** Generado desde el esquema Zod `PreferencesRequest`. */
+export type PreferencesRequest = {
+  stock?: boolean;
+  aprobacion?: boolean;
+  cobro?: boolean;
+};
+
+/** Generado desde el esquema Zod `PreferencesResponse`. */
+export type PreferencesResponse = {
+  stock?: boolean;
+  aprobacion?: boolean;
+  cobro?: boolean;
+};
+
+/** Generado desde el esquema Zod `SendInvoiceEmailRequest`. */
+export type SendInvoiceEmailRequest = {
+  destinatario: string;
+};
+
+/** Generado desde el esquema Zod `OutboxParams`. */
+export type OutboxParams = {
+  id: number;
+};
+
+/** Generado desde el esquema Zod `OutboxMessage`. */
+export type OutboxMessage = {
+  id: number;
+  invoice_id: unknown;
+  destinatario: string;
+  asunto: string;
+  cuerpo: string;
+  estado: "pendiente" | "enviado" | "error";
+  intentos: number;
+  ultimo_error: unknown;
+  created_at: string;
+  sent_at: unknown;
+};
+
+/** Generado desde el esquema Zod `OutboxListResponse`. */
+export type OutboxListResponse = RetryEmailResponse[];
+
+/** Generado desde el esquema Zod `OutboxResponse`. */
+export type OutboxResponse = {
+  id: number;
+  invoice_id: unknown;
+  destinatario: string;
+  asunto: string;
+  cuerpo: string;
+  estado: "pendiente" | "enviado" | "error";
+  intentos: number;
+  ultimo_error: unknown;
+  created_at: string;
+  sent_at: unknown;
+};
+
+/** Generado desde el esquema Zod `RetryEmailResponse`. */
+export type RetryEmailResponse = {
+  id: number;
+  invoice_id: unknown;
+  destinatario: string;
+  asunto: string;
+  cuerpo: string;
+  estado: "pendiente" | "enviado" | "error";
+  intentos: number;
+  ultimo_error: unknown;
+  created_at: string;
+  sent_at: unknown;
+};
+
+/** Generado desde el esquema Zod `InboundImportRequest`. */
+export type InboundImportRequest = {
+  remitente: string;
+  asunto?: string;
+  nombre_archivo: string;
+  contenido_base64: string;
+};
+
+/** Generado desde el esquema Zod `InboundImportResponse`. */
+export type InboundImportResponse = {
+  invoice_id: number;
+  numero: string;
+  mensaje: string;
+  adjuntos: {
+  id: number;
+  nombre: string;
+  mime: string;
+  tamano_bytes: number;
+}[];
+};
+
 /** Generado desde el esquema Zod `HealthResponse`. */
 export type HealthResponse = {
   status: "ok";
@@ -741,6 +914,7 @@ export type AuthUserResponse = {
 export type LoginResponse = {
   token: string;
   refreshToken: string;
+  csrfToken: string;
   user: AuthUserResponse;
 };
 
@@ -887,6 +1061,7 @@ export type ApiRoutes =
   | "GET /api/invoices"
   | "POST /api/invoices"
   | "GET /api/invoices/{id}/xml-dian"
+  | "POST /api/invoices/{id}/enviar-correo"
   | "GET /api/invoices/{id}"
   | "PUT /api/invoices/{id}"
   | "DELETE /api/invoices/{id}"
@@ -913,6 +1088,18 @@ export type ApiRoutes =
   | "GET /api/audit"
   | "GET /api/company"
   | "PUT /api/company"
+  | "GET /api/correo/bandeja"
+  | "GET /api/correo/{id}"
+  | "POST /api/correo/{id}/reenviar"
+  | "POST /api/correo-entrante/importar"
+  | "GET /api/notificaciones"
+  | "GET /api/notificaciones/stream"
+  | "GET /api/notificaciones/preferencias"
+  | "PUT /api/notificaciones/preferencias"
+  | "POST /api/notificaciones/leer-todas"
+  | "POST /api/notificaciones/{id}/leido"
+  | "GET /api/error-events"
+  | "POST /api/error-events/{id}/revisar"
   | "GET /api/metrics";
 
 /** Cuerpo esperado por cada operación que acepta JSON. */
@@ -949,6 +1136,7 @@ export interface ApiRequests {
   "POST /api/invoices/{id}/payments": CreatePaymentRequest;
   "POST /api/invoices/{id}/notas": CreateAdjustmentRequest;
   "POST /api/invoices": InvoiceRequest;
+  "POST /api/invoices/{id}/enviar-correo": SendInvoiceEmailRequest;
   "PUT /api/invoices/{id}": UpdateInvoiceRequest;
   "PUT /api/purchase-prices/settings": PurchaseSettingsRequest;
   "POST /api/purchase-prices/importar-xml": PurchaseXmlImportRequest;
@@ -960,6 +1148,8 @@ export interface ApiRequests {
   "POST /api/period-closures/ejercicios": FiscalYearRequest;
   "POST /api/period-closures/{id}/reabrir": ReopenClosureRequest;
   "PUT /api/company": CompanyRequest;
+  "POST /api/correo-entrante/importar": InboundImportRequest;
+  "PUT /api/notificaciones/preferencias": PreferencesRequest;
 }
 
 /** Respuesta correcta de las operaciones con esquema verificado en el servidor. */
@@ -987,6 +1177,7 @@ export type ApiResponses = {
   "POST /api/invoices/{id}/adjuntos": AttachmentResponse;
   "GET /api/invoices/{id}/adjuntos": AttachmentListResponse;
   "DELETE /api/invoices/{id}/adjuntos/{adjuntoId}": IdResponse;
+  "POST /api/invoices/{id}/enviar-correo": OutboxResponse;
   "GET /api/purchase-prices/settings": PurchaseSettingsResponse;
   "PUT /api/purchase-prices/settings": PurchaseSettingsResponse;
   "POST /api/purchase-prices/importar-xml": PurchaseXmlImportResponse;
@@ -995,6 +1186,17 @@ export type ApiResponses = {
   "POST /api/purchase-prices/approvals/{id}/aprobar": PurchaseApprovalResponse;
   "POST /api/purchase-prices/approvals/{id}/rechazar": PurchaseApprovalResponse;
   "POST /api/third-parties": IdResponse;
+  "GET /api/correo/bandeja": OutboxListResponse;
+  "GET /api/correo/{id}": OutboxResponse;
+  "POST /api/correo/{id}/reenviar": RetryEmailResponse;
+  "POST /api/correo-entrante/importar": InboundImportResponse;
+  "GET /api/notificaciones": NotificationListResponse;
+  "GET /api/notificaciones/preferencias": PreferencesResponse;
+  "PUT /api/notificaciones/preferencias": PreferencesResponse;
+  "POST /api/notificaciones/leer-todas": MarkAllReadResponse;
+  "POST /api/notificaciones/{id}/leido": MarkReadResponse;
+  "GET /api/error-events": ErrorEventListResponse;
+  "POST /api/error-events/{id}/revisar": ReviewErrorResponse;
 };
 
 /** Operaciones que aceptan cuerpo JSON; lo usa `apiRequest` en runtime. */
@@ -1031,6 +1233,7 @@ export const apiRoutesWithBody: ReadonlySet<ApiRoutes> = new Set<ApiRoutes>([
   "POST /api/invoices/{id}/payments",
   "POST /api/invoices/{id}/notas",
   "POST /api/invoices",
+  "POST /api/invoices/{id}/enviar-correo",
   "PUT /api/invoices/{id}",
   "PUT /api/purchase-prices/settings",
   "POST /api/purchase-prices/importar-xml",
@@ -1042,6 +1245,8 @@ export const apiRoutesWithBody: ReadonlySet<ApiRoutes> = new Set<ApiRoutes>([
   "POST /api/period-closures/ejercicios",
   "POST /api/period-closures/{id}/reabrir",
   "PUT /api/company",
+  "POST /api/correo-entrante/importar",
+  "PUT /api/notificaciones/preferencias",
 ]);
 
 export type ApiOperationId =
@@ -1136,6 +1341,7 @@ export type ApiOperationId =
   | "getApiInvoices"
   | "postApiInvoices"
   | "getApiInvoicesIdXmlDian"
+  | "postApiInvoicesIdEnviarCorreo"
   | "getApiInvoicesId"
   | "putApiInvoicesId"
   | "deleteApiInvoicesId"
@@ -1162,6 +1368,18 @@ export type ApiOperationId =
   | "getApiAudit"
   | "getApiCompany"
   | "putApiCompany"
+  | "getApiCorreoBandeja"
+  | "getApiCorreoId"
+  | "postApiCorreoIdReenviar"
+  | "postApiCorreoEntranteImportar"
+  | "getApiNotificaciones"
+  | "getApiNotificacionesStream"
+  | "getApiNotificacionesPreferencias"
+  | "putApiNotificacionesPreferencias"
+  | "postApiNotificacionesLeerTodas"
+  | "postApiNotificacionesIdLeido"
+  | "getApiErrorEvents"
+  | "postApiErrorEventsIdRevisar"
   | "getApiMetrics";
 
 /** Puntos de entrada de la API, con la misma ruta que publica el servidor. */
@@ -1257,6 +1475,7 @@ export const apiEndpoints = {
   "getApiInvoices": { method: "GET", path: "/api/invoices" },
   "postApiInvoices": { method: "POST", path: "/api/invoices" },
   "getApiInvoicesIdXmlDian": { method: "GET", path: "/api/invoices/{id}/xml-dian" },
+  "postApiInvoicesIdEnviarCorreo": { method: "POST", path: "/api/invoices/{id}/enviar-correo" },
   "getApiInvoicesId": { method: "GET", path: "/api/invoices/{id}" },
   "putApiInvoicesId": { method: "PUT", path: "/api/invoices/{id}" },
   "deleteApiInvoicesId": { method: "DELETE", path: "/api/invoices/{id}" },
@@ -1283,5 +1502,17 @@ export const apiEndpoints = {
   "getApiAudit": { method: "GET", path: "/api/audit" },
   "getApiCompany": { method: "GET", path: "/api/company" },
   "putApiCompany": { method: "PUT", path: "/api/company" },
+  "getApiCorreoBandeja": { method: "GET", path: "/api/correo/bandeja" },
+  "getApiCorreoId": { method: "GET", path: "/api/correo/{id}" },
+  "postApiCorreoIdReenviar": { method: "POST", path: "/api/correo/{id}/reenviar" },
+  "postApiCorreoEntranteImportar": { method: "POST", path: "/api/correo-entrante/importar" },
+  "getApiNotificaciones": { method: "GET", path: "/api/notificaciones" },
+  "getApiNotificacionesStream": { method: "GET", path: "/api/notificaciones/stream" },
+  "getApiNotificacionesPreferencias": { method: "GET", path: "/api/notificaciones/preferencias" },
+  "putApiNotificacionesPreferencias": { method: "PUT", path: "/api/notificaciones/preferencias" },
+  "postApiNotificacionesLeerTodas": { method: "POST", path: "/api/notificaciones/leer-todas" },
+  "postApiNotificacionesIdLeido": { method: "POST", path: "/api/notificaciones/{id}/leido" },
+  "getApiErrorEvents": { method: "GET", path: "/api/error-events" },
+  "postApiErrorEventsIdRevisar": { method: "POST", path: "/api/error-events/{id}/revisar" },
   "getApiMetrics": { method: "GET", path: "/api/metrics" },
 } as const;

@@ -44,6 +44,8 @@ import {
   listAdjustments,
 } from "./invoice-adjustments.service.js";
 import { generarXmlDian } from "./xml-dian.service.js";
+import { sendInvoiceEmailSchema } from "../mail/mail.schema.js";
+import { enviarFactura } from "../mail/mail.service.js";
 
 export const invoicesRouter = Router();
 
@@ -135,6 +137,16 @@ invoicesRouter.get("/:id/xml-dian", requireRole("admin", "contador", "operador",
     const { xml, nombreArchivo } = await generarXmlDian(idSchema.parse(req.params).id);
     res.set("Content-Disposition", `attachment; filename="${nombreArchivo}"`);
     res.type("application/xml").send(xml);
+  } catch (err) { next(err); }
+});
+
+// MEJ-011: envío de factura por correo (no fiscal). Se declara antes de /:id.
+invoicesRouter.post("/:id/enviar-correo", requireRole("admin", "contador"), async (req, res, next) => {
+  try {
+    const id = idSchema.parse(req.params).id;
+    const input = sendInvoiceEmailSchema.parse(req.body);
+    const data = await enviarFactura({ invoiceId: id, destinatario: input.destinatario, usuarioId: req.user!.id }, req.user!);
+    res.status(201).json(data);
   } catch (err) { next(err); }
 });
 

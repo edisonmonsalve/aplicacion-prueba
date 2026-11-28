@@ -19,6 +19,10 @@ import * as thirdParties from "../modules/third-parties/third-parties.schema.js"
 import * as closures from "../modules/period-closures/period-closures.schema.js";
 import { auditQuerySchema } from "../modules/audit/audit.schema.js";
 import { companySchema } from "../modules/company/company.service.js";
+import * as errorEvents from "../modules/error-events/error-events.schema.js";
+import * as notifications from "../modules/notifications/notifications.schema.js";
+import * as mail from "../modules/mail/mail.schema.js";
+import * as inbound from "../modules/inbound-invoices/inbound-invoices.schema.js";
 import { ROLES } from "../types/roles.js";
 
 type NamedSchema = [name: string, schema: z.ZodType];
@@ -125,6 +129,31 @@ const namedSchemas: NamedSchema[] = [
   ["AuditQuery", auditQuerySchema],
   ["CompanyRequest", companySchema],
 
+  ["ListErrorEventsQuery", errorEvents.listErrorEventsQuerySchema],
+  ["ErrorEventResponse", errorEvents.errorEventResponseSchema],
+  ["ErrorEventListResponse", errorEvents.errorEventListResponseSchema],
+  ["ReviewErrorParams", errorEvents.reviewErrorParamsSchema],
+  ["ReviewErrorResponse", errorEvents.reviewErrorResponseSchema],
+
+  ["ListNotificationsQuery", notifications.listNotificationsQuerySchema],
+  ["StreamQuery", notifications.streamQuerySchema],
+  ["NotificationResponse", notifications.notificationResponseSchema],
+  ["NotificationListResponse", notifications.notificationListResponseSchema],
+  ["NotificationParams", notifications.notificationParamsSchema],
+  ["MarkReadResponse", notifications.markReadResponseSchema],
+  ["MarkAllReadResponse", notifications.markAllReadResponseSchema],
+  ["PreferencesRequest", notifications.preferencesSchema],
+  ["PreferencesResponse", notifications.preferencesResponseSchema],
+
+  ["SendInvoiceEmailRequest", mail.sendInvoiceEmailSchema],
+  ["OutboxParams", mail.outboxParamsSchema],
+  ["OutboxMessage", mail.outboxItemSchema],
+  ["OutboxListResponse", mail.outboxListResponseSchema],
+  ["OutboxResponse", mail.outboxResponseSchema],
+  ["RetryEmailResponse", mail.retryEmailResponseSchema],
+  ["InboundImportRequest", inbound.inboundImportSchema],
+  ["InboundImportResponse", inbound.inboundImportResponseSchema],
+
   // Respuestas verificadas en los handlers; el cliente las obtiene como tipos TS.
   ["HealthResponse", z.object({
     status: z.literal("ok"),
@@ -134,7 +163,10 @@ const namedSchemas: NamedSchema[] = [
   ["AuthUserResponse", authUserSchema],
   ["LoginResponse", z.object({
     token: z.string(),
+    // Compatibilidad: el cliente de API puede seguir leyendo el refresh del
+    // cuerpo; el navegador usa la cookie HttpOnly y esta cabecera CSRF.
     refreshToken: z.string(),
+    csrfToken: z.string(),
     user: authUserSchema,
   })],
   ["MessageResponse", z.object({ message: z.string() })],

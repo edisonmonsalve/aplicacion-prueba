@@ -19,16 +19,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const signIn = async (email: string, password: string) => {
     const result = await login(email, password);
+    // El refresh queda solo en la cookie HttpOnly que envía el servidor.
     localStorage.setItem("token", result.token);
-    localStorage.setItem("refreshToken", result.refreshToken);
     localStorage.setItem("user", JSON.stringify(result.user));
     setUser(result.user);
   };
 
   const signOut = () => {
-    const refreshToken = localStorage.getItem("refreshToken");
     // Se revoca en el servidor, pero cerrar sesión no depende de la red.
-    if (refreshToken) void logout(refreshToken).catch(() => undefined);
+    void logout().catch(() => undefined);
     localStorage.removeItem("token");
     localStorage.removeItem("refreshToken");
     localStorage.removeItem("user");

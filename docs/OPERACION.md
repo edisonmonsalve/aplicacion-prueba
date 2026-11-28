@@ -148,14 +148,27 @@ Para conservarlos, configura el driver de logs de Docker (`json-file` con rotaci
 `journald`) o envía stdout a tu colector (Loki, Elastic, CloudWatch, etc.). No es necesario
 añadir un SDK al código: el formato ya es indexable.
 
-### Monitorización de errores
+### Monitorización de errores (MEJ-015, DEC-09)
 
-`unhandled_error` es la señal principal. Recomendaciones:
+`unhandled_error` es la señal principal. Además de la línea JSON, los fallos inesperados se guardan
+en la tabla `error_events` con `requestId`, ruta, mensaje y traza sanitizada. No se guardan
+contraseñas, tokens, cabeceras de autorización ni cookies.
 
-- Alerta si aparece más de X veces en 5 minutos.
-- Alerta si `/api/health` devuelve 503 o no responde.
-- Si se adopta un servicio (Sentry, GlitchTip), conectarlo en `errorHandler` y en
-  `unhandledRejection`; el `requestId` ya está disponible para correlacionar.
+- `GET /api/error-events` lista los eventos (solo administrador); admite `limite` y
+  `soloPendientes=1`. `POST /api/error-events/{id}/revisar` marca uno como revisado.
+- `ERROR_RETENTION_DAYS` (30 por defecto) controla la depuración oportunista de eventos antiguos.
+- `unhandledRejection` y `uncaughtException` también alimentan la tabla; no se guardan errores
+  esperados de validación (400) ni `HttpError` de cliente (403, 404, 409).
+- Alerta si aparece más de X veces en 5 minutos o si `/api/health` devuelve 503.
+
+### Correo y límites (DEC-05, MEJ-016)
+
+- Sin `SMTP_HOST`, los correos de Fase C quedan en `email_outbox` y se revisan desde la bandeja
+  de la aplicación. Con SMTP configurado se usan `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`,
+  `SMTP_FROM` y `SMTP_SECURE`, sin dependencias npm nuevas.
+- `rate_limit_counters` guarda el contador por IP y ventana en MariaDB, así que el límite es
+  compartido por todas las réplicas. Si la base falla, el límite falla abierto para no bloquear
+  el acceso y se deja constancia en el log.
 
 ## 4. Salud y métricas
 

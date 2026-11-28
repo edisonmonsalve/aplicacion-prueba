@@ -3,6 +3,7 @@ import { env } from "./config/env.js";
 import { pool } from "./config/Db.js";
 import { HEALTH_PATH, apiMounts } from "./routes.js";
 import { errorHandler } from "./middlewares/error-handler.js";
+import { csrfProtection } from "./modules/auth/csrf.js";
 import { corsMiddleware, securityHeaders } from "./middlewares/security.js";
 import { requestLogger } from "./middlewares/request-logger.js";
 import { buildOpenApiDocument } from "./docs/openapi.js";
@@ -19,6 +20,8 @@ app.use(requestLogger);
 // Los adjuntos de compra viajan en base64 dentro de JSON: 5 MB de archivo
 // ocupan ~6,7 MB codificados, por lo que el límite se eleva de 1 MB a 7 MB.
 app.use(express.json({ limit: "7mb" }));
+// MEJ-014: exige CSRF solo cuando hay cookie de refresco (flujo del navegador).
+app.use(csrfProtection);
 
 app.get(HEALTH_PATH, async (_req, res) => {
   const start = process.hrtime.bigint();

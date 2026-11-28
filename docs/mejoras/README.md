@@ -7,16 +7,16 @@
 
 ## Progreso
 
-**15 de 30 cerradas (50 %).** Quedan 15 pendientes.
+**21 de 30 cerradas (70 %).** Quedan 9 pendientes.
 
 | Fase | Hechas / total | Avance |
 | --- | :---: | :---: |
 | Base entregada | 4 / 4 | 100 % |
 | A · Orden y quick wins | 7 / 7 | 100 % |
 | B · Inventario y automatización | 4 / 4 | 100 % |
-| C · Comunicaciones y estabilidad | 0 / 7 | 0 % |
+| C · Comunicaciones y estabilidad | 6 / 7 | 86 % |
 | D · Condicionados | 0 / 8 | 0 % |
-| **Total** | **15 / 30** | **50 %** |
+| **Total** | **21 / 30** | **70 %** |
 
 > Estado: ✅ Hecho · ○ Pendiente. Criterio de mejora continua: una funcionalidad se entrega completa y
 > se revisa qué otras partes afecta; las configuraciones se documentan como tal.
@@ -52,13 +52,13 @@ Orden sugerido por fase y dependencias. El ID es el identificador estable.
 | 9 | MEJ-009 | Importación XML de proveedores | B | ✅ Hecho | DEC-04 |
 | 10 | MEJ-010 | Pruebas de carga con k6 | B | ✅ Hecho | — |
 | 11 | MEJ-026 | Exportar factura en XML DIAN | B | ✅ Hecho | MEJ-019 |
-| 12 | MEJ-011 | Envío por correo (no fiscal) | C | ○ Pendiente | DEC-05 |
+| 12 | MEJ-011 | Envío por correo (no fiscal) | C | ✅ Hecho | DEC-05 |
 | 13 | MEJ-012 | Regresión visual | C | ○ Pendiente | — |
-| 14 | MEJ-014 | Cookie `HttpOnly` + CSRF | C | ○ Pendiente | — |
-| 15 | MEJ-015 | Monitorización de errores | C | ○ Pendiente | DEC-09 |
-| 16 | MEJ-016 | Rate limiting compartido | C | ○ Pendiente | — |
-| 17 | MEJ-013 | Correo entrante de facturas | C | ○ Pendiente | DEC-04 |
-| 18 | MEJ-023 | Centro de notificaciones y acciones | C | ○ Pendiente | DEC-11 |
+| 14 | MEJ-014 | Cookie `HttpOnly` + CSRF | C | ✅ Hecho | — |
+| 15 | MEJ-015 | Monitorización de errores | C | ✅ Hecho | DEC-09 |
+| 16 | MEJ-016 | Rate limiting compartido | C | ✅ Hecho | — |
+| 17 | MEJ-013 | Correo entrante de facturas | C | ✅ Hecho | DEC-04 |
+| 18 | MEJ-023 | Centro de notificaciones y acciones | C | ✅ Hecho | DEC-11 |
 | 19 | MEJ-017 | API `/v1` | D | ○ Pendiente | DEC-06 |
 | 20 | MEJ-020 | Vencimientos de producto/lotes | D | ○ Pendiente | DEC-07 |
 | 21 | MEJ-021 | Prometheus y trazas | D | ○ Pendiente | — |

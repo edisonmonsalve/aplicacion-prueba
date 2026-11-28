@@ -27,5 +27,9 @@ test("inicia sesión y abre el panel con la sesión guardada", async ({ page }) 
   await expect(page).not.toHaveURL(/\/login$/);
   await expect(page.getByRole("menuitem", { name: /Inicio/ })).toBeVisible();
   expect(await page.evaluate(() => localStorage.getItem("token"))).toBeTruthy();
-  expect(await page.evaluate(() => localStorage.getItem("refreshToken"))).toBeTruthy();
+  // MEJ-014: el refresh ya no se guarda en localStorage y viaja en cookie HttpOnly.
+  expect(await page.evaluate(() => localStorage.getItem("refreshToken"))).toBeNull();
+  const cookies = await page.context().cookies();
+  expect(cookies.find((cookie) => cookie.name === "signal_refresh")?.httpOnly).toBe(true);
+  expect(await page.evaluate(() => document.cookie)).toContain("signal_csrf=");
 });

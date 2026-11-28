@@ -1,7 +1,11 @@
 import { app } from "./app.js";
 import { pool } from "./config/Db.js";
 import { env } from "./config/env.js";
+import { installProcessErrorHandlers } from "./modules/error-events/error-events.service.js";
 import { logger } from "./utils/logger.js";
+
+// Captura fallos globales antes de abrir el puerto; el proceso no se detiene.
+installProcessErrorHandlers();
 
 const server = app.listen(env.PORT, () => {
   logger.info("server_started", { port: env.PORT, env: env.NODE_ENV });

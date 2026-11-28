@@ -3,6 +3,7 @@ import { Spin } from "antd";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { AuthProvider } from "@/context/AuthContext";
 import { StockAlertsProvider } from "@/context/StockAlertsContext";
+import { NotificationsProvider } from "@/context/NotificationsContext";
 import ProtectedRoute from "@/components/ProtectedRoute";
 import AppLayout from "@/components/AppLayout";
 import RequireOperate from "./components/RequireOperate";
@@ -44,6 +45,7 @@ const TrendsPage = lazy(() => import("@/pages/finance/TrendsPage"));
 const AuditPage = lazy(() => import("@/pages/finance/AuditPage"));
 const DataHealthPage = lazy(() => import("@/pages/finance/DataHealthPage"));
 const ReceivablesPage = lazy(() => import("@/pages/invoices/ReceivablesPage"));
+const OutboxPage = lazy(() => import("@/pages/mail/OutboxPage"));
 
 const RouteFallback = () => (
   <div
@@ -70,9 +72,11 @@ export default function App() {
             <Route
               element={
                 <ProtectedRoute>
-                  <StockAlertsProvider>
-                    <AppLayout />
-                  </StockAlertsProvider>
+                  <NotificationsProvider>
+                    <StockAlertsProvider>
+                      <AppLayout />
+                    </StockAlertsProvider>
+                  </NotificationsProvider>
                 </ProtectedRoute>
               }
             >
@@ -96,6 +100,14 @@ export default function App() {
               </Route>
               <Route path="/cotizaciones/:id/imprimir" element={<QuotePrintPage />} />
               <Route path="/facturas" element={<InvoicesPage />} />
+              <Route
+                path="/correo/bandeja"
+                element={
+                  <ProtectedRoute roles={["admin", "contador"]}>
+                    <OutboxPage />
+                  </ProtectedRoute>
+                }
+              />
               <Route path="/facturas/:id" element={<InvoiceDetailPage />} />
               <Route path="/terceros" element={<ThirdPartiesPage />} />
               <Route path="/facturas/:id/imprimir" element={<InvoicePrintPage />} />
