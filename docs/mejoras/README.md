@@ -7,16 +7,16 @@
 
 ## Progreso
 
-**11 de 29 cerradas (38 %).** Quedan 18 pendientes.
+**12 de 29 cerradas (41 %).** Quedan 17 pendientes.
 
 | Fase | Hechas / total | Avance |
 | --- | :---: | :---: |
 | Base entregada | 4 / 4 | 100 % |
 | A · Orden y quick wins | 7 / 7 | 100 % |
-| B · Inventario y automatización | 0 / 3 | 0 % |
+| B · Inventario y automatización | 1 / 3 | 33 % |
 | C · Comunicaciones y estabilidad | 0 / 7 | 0 % |
 | D · Condicionados | 0 / 8 | 0 % |
-| **Total** | **11 / 29** | **38 %** |
+| **Total** | **12 / 29** | **41 %** |
 
 > Estado: ✅ Hecho · ○ Pendiente.
 
@@ -24,7 +24,7 @@
 
 | ID | Tarea | Próximo paso | Bloqueo |
 | --- | --- | --- | --- |
-| MEJ-008 | Promedio ponderado de inventario | Definir modelo de datos | DEC-01, DEC-02 |
+| MEJ-009 | Importación XML de proveedores | Conseguir XML reales | DEC-04 |
 | MEJ-023 | Centro de notificaciones y acciones | Decidir tiempo real y agrupación | DEC-11 |
 
 > Fase A cerrada: 7 mejoras hechas; DEC-03, DEC-08 y DEC-10 ratificados. PR **#53** desde
@@ -44,7 +44,7 @@ Orden sugerido por fase y dependencias. El ID es el identificador estable.
 | 5 | MEJ-003 | Control de precios de compra | A | ✅ Hecho | DEC-03 |
 | 6 | MEJ-005 | Visibilidad de API docs en producción | A | ✅ Hecho | DEC-08 |
 | 7 | MEJ-006 | Usuario dedicado de MariaDB | A | ✅ Hecho | — |
-| 8 | MEJ-008 | Promedio ponderado de inventario | B | ○ Pendiente | DEC-01, DEC-02 |
+| 8 | MEJ-008 | Promedio ponderado de inventario | B | ✅ Hecho | DEC-01, DEC-02 |
 | 9 | MEJ-009 | Importación XML de proveedores | B | ○ Pendiente | DEC-04 |
 | 10 | MEJ-010 | Pruebas de carga con k6 | B | ○ Pendiente | — |
 | 11 | MEJ-011 | Envío por correo (no fiscal) | C | ○ Pendiente | DEC-05 |
@@ -67,8 +67,6 @@ Orden sugerido por fase y dependencias. El ID es el identificador estable.
 
 | Prioridad | ID | Decisión | Bloquea |
 | --- | --- | --- | --- |
-| Alta | DEC-01 | ¿Promedio reemplaza o convive con `products.costo`? | MEJ-008 |
-| Alta | DEC-02 | ¿Se recalcula el histórico o se aplica desde la migración? | MEJ-008 |
 | Media | DEC-04 | Volumen de compras y porcentaje en XML | MEJ-009, MEJ-013 |
 | Media | DEC-05 | SMTP propio o proveedor transaccional | MEJ-011 |
 | Media | DEC-06 | ¿Hay clientes externos para `/api/v1`? | MEJ-017 |
@@ -82,7 +80,7 @@ Orden sugerido por fase y dependencias. El ID es el identificador estable.
 
 | Riesgo | Afecta | Mitigación |
 | --- | --- | --- |
-| Cambio de cifras contables | MEJ-008 | Aprobación del contador y comparación antes/después |
+| Cambio de cifras contables | MEJ-008 | DEC-02 aplica desde V034; comparación cubierta por pruebas, revisión del contador pendiente |
 | XML/PDF no confiables | MEJ-009, MEJ-013, MEJ-018 | Validación estricta y revisión humana |
 | Regulación DIAN | MEJ-019 | PAC y ambiente de habilitación |
 | Migración de tokens | MEJ-014 | Compatibilidad y E2E de login/logout/refresh |

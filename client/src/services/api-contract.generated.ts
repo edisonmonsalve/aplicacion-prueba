@@ -742,6 +742,22 @@ export type SkuResponse = {
   sku: string;
 };
 
+/** Generado desde el esquema Zod `ProductResponse`. */
+export type ProductResponse = {
+  id: IdParam;
+  sku: string;
+  nombre: string;
+  category_id: IdParam;
+  categoria: string;
+  precio: number;
+  costo: unknown;
+  costo_promedio: unknown;
+  stock_actual: number;
+  stock_minimo: number;
+  activo: unknown;
+  created_at: unknown;
+};
+
 /** Generado desde el esquema Zod `IdStockResponse`. */
 export type IdStockResponse = {
   id: IdParam;
@@ -939,6 +955,7 @@ export type ApiResponses = {
   "POST /api/categories": IdResponse;
   "PUT /api/categories/{id}": MessageResponse;
   "DELETE /api/categories/{id}": MessageResponse;
+  "GET /api/products": ProductResponse;
   "POST /api/products": IdResponse;
   "GET /api/products/next-sku": SkuResponse;
   "PUT /api/products/{id}": MessageResponse;

@@ -584,7 +584,7 @@ describe("Módulo de Facturación — RF-XX", () => {
     });
   });
 
-  it("RF-14: el descuento de compra reduce caja y activo, pero el costo de venta usa el costo del producto", async () => {
+  it("RF-14: el descuento de compra reduce caja y activo, y la venta usa el costo promedio", async () => {
     // Compra de contado: 2 × 100 con 10 % de descuento → base 180, IVA 34.2.
     const purchase = await request(app)
       .post("/api/invoices")
@@ -648,16 +648,19 @@ describe("Módulo de Facturación — RF-XX", () => {
     expect(Number(descuento[0].monto)).toBe(20);
     expect(Number(descuento[0].afecta_caja)).toBe(0);
 
-    // El costo de referencia del producto no cambia con la compra (M1).
+    // El costo de referencia no cambia con la compra (M1), pero el promedio
+    // ponderado pasa a (400 × 10 + 100 × 2) / 12 = 350 (MEJ-008).
     const [afterPurchase] = await pool.query<RowDataPacket[]>(
-      "SELECT costo, stock_actual FROM products WHERE id = ?",
+      "SELECT costo, costo_promedio, stock_actual FROM products WHERE id = ?",
       [productId]
     );
     expect(Number(afterPurchase[0].costo)).toBe(400);
+    expect(Number(afterPurchase[0].costo_promedio)).toBe(350);
     expect(afterPurchase[0].stock_actual).toBe(12);
 
-    // Venta posterior: el costo de venta usa 400 por unidad, no el costo neto
-    // de compra (90). El descuento ya benefició caja y activo, no el margen.
+    // Venta posterior: el costo de venta usa el promedio vigente (350), no el
+    // costo de referencia (400) ni el neto de compra (90). El descuento ya
+    // benefició caja y activo, no el margen.
     const sale = await request(app)
       .post("/api/invoices")
       .set(bearer(admin.token))
@@ -679,7 +682,7 @@ describe("Módulo de Facturación — RF-XX", () => {
       "SELECT costo_unitario FROM stock_movements WHERE invoice_id = ? AND tipo = 'salida'",
       [saleId]
     );
-    expect(Number(saleMovement[0].costo_unitario)).toBe(400);
+    expect(Number(saleMovement[0].costo_unitario)).toBe(350);
 
     // El costo de ventas es un gasto que reduce el margen pero no mueve caja.
     const [cogs] = await pool.query<RowDataPacket[]>(
@@ -688,7 +691,7 @@ describe("Módulo de Facturación — RF-XX", () => {
        WHERE t.invoice_id = ? AND fc.codigo = 'costo_ventas'`,
       [saleId]
     );
-    expect(Number(cogs[0].monto)).toBe(400);
+    expect(Number(cogs[0].monto)).toBe(350);
     expect(Number(cogs[0].afecta_caja)).toBe(0);
   });
 

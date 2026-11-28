@@ -382,9 +382,10 @@ export async function getBalance(query: BalanceQuery) {
       [asOf]
     ),
     pool.query<RowDataPacket[]>(
-      `SELECT COALESCE(SUM(stock_actual * COALESCE(costo, 0)), 0) AS total,
+      `SELECT COALESCE(SUM(stock_actual * COALESCE(NULLIF(costo_promedio, 0), costo, 0)), 0) AS total,
               COALESCE(SUM(CASE WHEN stock_actual > 0 THEN 1 ELSE 0 END), 0) AS productos,
-              COALESCE(SUM(CASE WHEN stock_actual > 0 AND COALESCE(costo, 0) = 0
+              COALESCE(SUM(CASE WHEN stock_actual > 0
+                                AND COALESCE(NULLIF(costo_promedio, 0), costo, 0) = 0
                                 THEN 1 ELSE 0 END), 0) AS sin_costo
        FROM products
        WHERE activo = 1`
@@ -740,6 +741,7 @@ export async function getInventoryAnalytics(query: InventoryAnalyticsQuery) {
   // agregan por producto y el costo de ventas sale de las asignaciones.
   const [rows] = await pool.query<RowDataPacket[]>(
     `SELECT p.id, p.sku, p.nombre, p.activo, p.stock_actual, p.costo,
+            COALESCE(NULLIF(p.costo_promedio, 0), p.costo) AS costo_valoracion,
             c.nombre AS categoria,
             COALESCE(v.unidades, 0) AS unidades,
             COALESCE(v.ingresos, 0) AS ingresos,
@@ -787,7 +789,7 @@ export async function getInventoryAnalytics(query: InventoryAnalyticsQuery) {
 
   const base = rows.map((r) => {
     const stock = Number(r.stock_actual);
-    const costoUnitario = Number(r.costo ?? 0);
+    const costoUnitario = Number(r.costo_valoracion ?? 0);
     const valor = roundMoney(stock * costoUnitario);
     const ingresos = roundMoney(Number(r.ingresos));
     const costoVentas = roundMoney(Number(r.costo_ventas));

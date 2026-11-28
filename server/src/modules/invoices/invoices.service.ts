@@ -754,7 +754,9 @@ async function quoteDeliveryReconciliation(
   if (ids.length === 0) return { cierra, lineas: [] };
 
   const [productRows] = await conn.query<RowDataPacket[]>(
-    "SELECT id, sku, nombre, costo FROM products WHERE id IN (?)",
+    `SELECT id, sku, nombre,
+            COALESCE(NULLIF(costo_promedio, 0), costo) AS costo
+       FROM products WHERE id IN (?)`,
     [ids]
   );
   const productById = new Map(productRows.map((p) => [Number(p.id), p]));

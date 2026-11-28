@@ -137,15 +137,16 @@ describe("Balance simplificado", () => {
 
     expect(res.body.activo.caja_bancos).toBe(300);
     expect(res.body.activo.cuentas[0]).toMatchObject({ nombre: "Caja principal", saldo: 300 });
-    // 9 unidades × costo 50.
-    expect(res.body.activo.inventario).toBe(450);
+    // La compra a 200 actualiza el promedio: (50 × 8 + 200 × 1) / 9 = 66.67.
+    // 9 unidades × 66.67 = 600.03.
+    expect(res.body.activo.inventario).toBe(600.03);
     expect(res.body.activo.inventario_detalle).toMatchObject({ productos: 1, sin_costo: 0 });
     expect(res.body.activo.cartera_por_cobrar).toBe(238);
     expect(res.body.activo.cartera_detalle).toMatchObject({ facturas: 1 });
     // IVA por pagar de la venta (38) neto con el descontable de la compra (38).
     expect(res.body.activo.iva_a_favor).toBe(0);
     expect(res.body.activo.retenciones_a_favor).toBe(15);
-    expect(res.body.activo.total).toBe(1003);
+    expect(res.body.activo.total).toBe(1153.03);
 
     expect(res.body.pasivo.cartera_por_pagar).toBe(238);
     expect(res.body.pasivo.cartera_detalle).toMatchObject({ facturas: 1 });
@@ -153,10 +154,10 @@ describe("Balance simplificado", () => {
     expect(res.body.pasivo.retenciones_por_pagar).toBe(20);
     expect(res.body.pasivo.total).toBe(258);
 
-    expect(res.body.patrimonio).toBe(745);
+    expect(res.body.patrimonio).toBe(895.03);
     expect(res.body.ecuacion).toEqual({
-      activo: 1003,
-      pasivo_mas_patrimonio: 1003,
+      activo: 1153.03,
+      pasivo_mas_patrimonio: 1153.03,
       cuadra: true,
     });
   });

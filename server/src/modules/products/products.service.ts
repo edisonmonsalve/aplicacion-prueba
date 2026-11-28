@@ -45,6 +45,7 @@ export async function listProducts(query: z.infer<typeof listQuerySchema>, actor
   // El operador no ve costos: se devuelve NULL en lugar de omitir la columna
   const verCosto = canSeeCosts(actor.rol);
   const costoColumn = verCosto ? "p.costo" : "NULL AS costo";
+  const promedioColumn = verCosto ? "p.costo_promedio" : "NULL AS costo_promedio";
 
   // "costo" y "margen" solo tienen sentido para roles que pueden verlos: en el
   // resto se ignoran y queda el orden por fecha de creación.
@@ -56,7 +57,7 @@ export async function listProducts(query: z.infer<typeof listQuerySchema>, actor
     precio: "p.precio",
     stock: "p.stock_actual",
     costo: "p.costo",
-    margen: "(p.precio - p.costo) / p.precio",
+    margen: "(p.precio - COALESCE(NULLIF(p.costo_promedio, 0), p.costo)) / p.precio",
   } as const;
   const orderBy = sort
     ? `${sortColumns[sort]} ${query.order === "desc" ? "DESC" : "ASC"}, p.id ASC`
@@ -69,7 +70,7 @@ export async function listProducts(query: z.infer<typeof listQuerySchema>, actor
             COALESCE(SUM(p.stock_actual), 0) AS unidades,
             COALESCE(SUM(p.precio * p.stock_actual), 0) AS valor,
             COALESCE(SUM(CASE WHEN p.stock_actual < p.stock_minimo THEN 1 ELSE 0 END), 0) AS bajos
-            ${verCosto ? ", COALESCE(SUM(p.costo * p.stock_actual), 0) AS valor_costo" : ""}
+            ${verCosto ? ", COALESCE(SUM(COALESCE(NULLIF(p.costo_promedio, 0), p.costo) * p.stock_actual), 0) AS valor_costo" : ""}
        FROM products p ${clause}`,
     params
   );
@@ -81,7 +82,8 @@ export async function listProducts(query: z.infer<typeof listQuerySchema>, actor
 
   const [data] = await pool.query<RowDataPacket[]>(
     `SELECT p.id, p.sku, p.nombre, p.category_id, c.nombre AS categoria,
-            p.precio, ${costoColumn}, p.stock_actual, p.stock_minimo, p.activo, p.created_at
+            p.precio, ${costoColumn}, ${promedioColumn}, p.stock_actual, p.stock_minimo,
+            p.activo, p.created_at
      FROM products p
      JOIN categories c ON c.id = p.category_id
      ${clause}
@@ -111,9 +113,9 @@ export async function createProduct(input: z.infer<typeof createProductSchema>, 
   const sku = input.sku || (await suggestSku(input.category_id));
 
   const [res] = await pool.query<ResultSetHeader>(
-    `INSERT INTO products (sku, nombre, category_id, precio, costo, stock_minimo)
-     VALUES (?, ?, ?, ?, ?, ?)`,
-    [sku, input.nombre, input.category_id, input.precio, costo, input.stock_minimo]
+    `INSERT INTO products (sku, nombre, category_id, precio, costo, costo_promedio, stock_minimo)
+     VALUES (?, ?, ?, ?, ?, ?, ?)`,
+    [sku, input.nombre, input.category_id, input.precio, costo, costo, input.stock_minimo]
   );
   return { id: res.insertId };
 }
@@ -128,11 +130,21 @@ export async function updateProduct(
     nombre: input.nombre,
     category_id: input.category_id,
     precio: input.precio,
-    // Ver el costo no es lo mismo que poder fijarlo: solo admin lo modifica
+    // Ver el costo no es lo mismo que poder fijarlo: solo admin lo modifica.
+    // Cambiar la referencia no reescribe el promedio ya calculado (DEC-02).
     costo: actor.rol === "admin" ? input.costo : undefined,
     stock_minimo: input.stock_minimo,
   });
   if (!sql) throw new HttpError(400, "No hay nada que actualizar");
+
+  // Si el producto aún no tiene promedio (costo 0 inicial), la primera
+  // referencia que fije el admin también lo inicializa.
+  if (actor.rol === "admin" && input.costo !== undefined) {
+    await pool.query(
+      "UPDATE products SET costo_promedio = ? WHERE id = ? AND costo_promedio = 0",
+      [input.costo, id]
+    );
+  }
 
   const [res] = await pool.query<ResultSetHeader>(
     `UPDATE products SET ${sql} WHERE id = ?`,

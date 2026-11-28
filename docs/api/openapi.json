@@ -1201,7 +1201,14 @@
         ],
         "responses": {
           "200": {
-            "description": "Operación completada"
+            "description": "Operación completada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProductResponse"
+                }
+              }
+            }
           },
           "400": {
             "description": "Datos inválidos (errores de validación)",
@@ -12609,6 +12616,73 @@
         },
         "required": [
           "sku"
+        ]
+      },
+      "ProductResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/IdParam"
+          },
+          "sku": {
+            "type": "string"
+          },
+          "nombre": {
+            "type": "string"
+          },
+          "category_id": {
+            "$ref": "#/components/schemas/IdParam"
+          },
+          "categoria": {
+            "type": "string"
+          },
+          "precio": {
+            "type": "number"
+          },
+          "costo": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "costo_promedio": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "stock_actual": {
+            "type": "number"
+          },
+          "stock_minimo": {
+            "type": "number"
+          },
+          "activo": {
+            "type": [
+              "boolean",
+              "number"
+            ]
+          },
+          "created_at": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "sku",
+          "nombre",
+          "category_id",
+          "categoria",
+          "precio",
+          "costo",
+          "costo_promedio",
+          "stock_actual",
+          "stock_minimo",
+          "activo",
+          "created_at"
         ]
       },
       "IdStockResponse": {

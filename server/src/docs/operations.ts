@@ -117,7 +117,11 @@ const entries: Record<string, Entry> = {
     { roles: ADMIN, response: "MessageResponse" },
   ],
 
-  "GET /api/products": [CATALOG, "Listar productos", { query: "ListProductsQuery" }],
+  "GET /api/products": [
+    CATALOG,
+    "Listar productos",
+    { query: "ListProductsQuery", response: "ProductResponse" },
+  ],
   "GET /api/products/next-sku": [
     CATALOG,
     "Sugerir el siguiente SKU de una categoría",

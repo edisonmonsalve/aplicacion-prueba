@@ -56,6 +56,7 @@ export interface Product {
   categoria: string;
   precio: number;
   costo: number | null; // oculto (null) para el rol operador
+  costo_promedio?: number | null; // promedio ponderado, oculto para el operador
   stock_actual: number;
   stock_minimo: number;
   activo: number;
