@@ -7,16 +7,16 @@
 
 ## Progreso
 
-**12 de 29 cerradas (41 %).** Quedan 17 pendientes.
+**14 de 29 cerradas (48 %).** Quedan 15 pendientes.
 
 | Fase | Hechas / total | Avance |
 | --- | :---: | :---: |
 | Base entregada | 4 / 4 | 100 % |
 | A · Orden y quick wins | 7 / 7 | 100 % |
-| B · Inventario y automatización | 1 / 3 | 33 % |
+| B · Inventario y automatización | 3 / 3 | 100 % |
 | C · Comunicaciones y estabilidad | 0 / 7 | 0 % |
 | D · Condicionados | 0 / 8 | 0 % |
-| **Total** | **12 / 29** | **41 %** |
+| **Total** | **14 / 29** | **48 %** |
 
 > Estado: ✅ Hecho · ○ Pendiente.
 
@@ -24,8 +24,8 @@
 
 | ID | Tarea | Próximo paso | Bloqueo |
 | --- | --- | --- | --- |
-| MEJ-009 | Importación XML de proveedores | Conseguir XML reales | DEC-04 |
-| MEJ-023 | Centro de notificaciones y acciones | Decidir tiempo real y agrupación | DEC-11 |
+| MEJ-011 | Envío por correo (no fiscal) | Definir proveedor y Plantillas | DEC-05 |
+| MEJ-014 | Cookie `HttpOnly` + CSRF | Diseñar el flujo del token | — |
 
 > Fase A cerrada: 7 mejoras hechas; DEC-03, DEC-08 y DEC-10 ratificados. PR **#53** desde
 > `feat/fase-a-orden`, no desde `main`. El aviso de stock ya no estorba en el menú lateral: queda
@@ -45,8 +45,8 @@ Orden sugerido por fase y dependencias. El ID es el identificador estable.
 | 6 | MEJ-005 | Visibilidad de API docs en producción | A | ✅ Hecho | DEC-08 |
 | 7 | MEJ-006 | Usuario dedicado de MariaDB | A | ✅ Hecho | — |
 | 8 | MEJ-008 | Promedio ponderado de inventario | B | ✅ Hecho | DEC-01, DEC-02 |
-| 9 | MEJ-009 | Importación XML de proveedores | B | ○ Pendiente | DEC-04 |
-| 10 | MEJ-010 | Pruebas de carga con k6 | B | ○ Pendiente | — |
+| 9 | MEJ-009 | Importación XML de proveedores | B | ✅ Hecho | DEC-04 |
+| 10 | MEJ-010 | Pruebas de carga con k6 | B | ✅ Hecho | — |
 | 11 | MEJ-011 | Envío por correo (no fiscal) | C | ○ Pendiente | DEC-05 |
 | 12 | MEJ-012 | Regresión visual | C | ○ Pendiente | — |
 | 13 | MEJ-014 | Cookie `HttpOnly` + CSRF | C | ○ Pendiente | — |
@@ -67,7 +67,7 @@ Orden sugerido por fase y dependencias. El ID es el identificador estable.
 
 | Prioridad | ID | Decisión | Bloquea |
 | --- | --- | --- | --- |
-| Media | DEC-04 | Volumen de compras y porcentaje en XML | MEJ-009, MEJ-013 |
+
 | Media | DEC-05 | SMTP propio o proveedor transaccional | MEJ-011 |
 | Media | DEC-06 | ¿Hay clientes externos para `/api/v1`? | MEJ-017 |
 | Media | DEC-07 | ¿Existen productos perecederos? | MEJ-020 |

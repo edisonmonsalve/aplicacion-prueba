@@ -1,0 +1,16 @@
+{
+  "productos": [
+    {
+      "sku": "K6-SINTETICO-001",
+      "nombre": "Producto sintético para pruebas de carga",
+      "precio": 1000,
+      "costo": 500
+    },
+    {
+      "sku": "K6-SINTETICO-002",
+      "nombre": "Producto sintético secundario",
+      "precio": 2500,
+      "costo": 1200
+    }
+  ]
+}

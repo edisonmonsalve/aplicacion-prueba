@@ -316,4 +316,76 @@ describe("MEJ-003 · Control de precios de compra", () => {
     expect(reemplazo.status).toBe(201);
     expect((await confirmar(factura.id, admin)).status).toBe(200);
   });
+
+  it("importa un XML de ejemplo como borrador listo para revisar", async () => {
+    const xml = `<?xml version="1.0"?>
+<factura>
+  <proveedor><razon_social>Proveedor &amp; Hijo</razon_social></proveedor>
+  <fecha>2026-11-28</fecha>
+  <numero>FE-001</numero>
+  <items>
+    <item><sku>P-COMPRA</sku><cantidad>1</cantidad><precio_unitario>100.00</precio_unitario></item>
+  </items>
+  <total>100.00</total>
+</factura>`;
+    const res = await request(app)
+      .post("/api/purchase-prices/importar-xml")
+      .set(bearer(admin.token))
+      .send({ nombre: "fecha.xml", contenido_base64: Buffer.from(xml).toString("base64") });
+
+    expect(res.status).toBe(201);
+    expect(res.body.numero).toMatch(/^COM-/);
+    expect(res.body.adjunto_id).toBeGreaterThan(0);
+    expect(res.body.lineas_importadas).toBe(1);
+    expect(res.body.total_declarado).toBe(100);
+    expect(res.body.validacion).toMatchObject({
+      tipo: "compra",
+      puede_confirmar: true,
+      tiene_adjunto: true,
+      total_xml: 100,
+    });
+
+    const [adjunto] = await pool.query<RowDataPacket[]>(
+      "SELECT invoice_id, mime FROM purchase_invoice_attachments WHERE id = ?",
+      [res.body.adjunto_id]
+    );
+    expect(adjunto[0].mime).toBe("application/xml");
+    expect(Number(adjunto[0].invoice_id)).toBe(Number(res.body.id));
+    expect((await confirmar(res.body.id, admin)).status).toBe(200);
+
+    const [producto] = await consultar("SELECT stock_actual FROM products WHERE id = ?", [productId]);
+    expect(Number(producto.stock_actual)).toBe(11);
+  });
+
+  it("rechaza XML con DTD y SKU desconocido al importar", async () => {
+    const conDtd = Buffer.from(`<!DOCTYPE f [<!ENTITY x SYSTEM "file:///etc/passwd">]><f/>`);
+    const rechazado = await request(app)
+      .post("/api/purchase-prices/importar-xml")
+      .set(bearer(admin.token))
+      .send({ contenido_base64: conDtd.toString("base64") });
+    expect(rechazado.status).toBe(400);
+    expect(rechazado.body.errors.code).toBe("XML_INVALIDO");
+
+    const sinSku = Buffer.from(
+      `<factura><proveedor>Proveedor</proveedor><items><item><sku>NO-EXISTE</sku><cantidad>1</cantidad><precio_unitario>10</precio_unitario></item></items></factura>`
+    );
+    const faltante = await request(app)
+      .post("/api/purchase-prices/importar-xml")
+      .set(bearer(admin.token))
+      .send({ contenido_base64: sinSku.toString("base64") });
+    expect(faltante.status).toBe(400);
+    expect(faltante.body.errors.code).toBe("XML_INVALIDO");
+  });
+
+  it("el rol consulta no puede importar XML", async () => {
+    const consulta = await userWithToken("consulta");
+    const xml = Buffer.from(
+      `<factura><proveedor>Proveedor</proveedor><items><item><sku>P-COMPRA</sku><cantidad>1</cantidad><precio_unitario>100</precio_unitario></item></items></factura>`
+    );
+    const res = await request(app)
+      .post("/api/purchase-prices/importar-xml")
+      .set(bearer(consulta.token))
+      .send({ contenido_base64: xml.toString("base64") });
+    expect(res.status).toBe(403);
+  });
 });

@@ -101,6 +101,8 @@ const namedSchemas: NamedSchema[] = [
   ["LastPriceQuery", purchasePrices.lastPriceQuerySchema],
   ["PriceHistoryQuery", purchasePrices.priceHistoryQuerySchema],
   ["PurchaseAttachmentRequest", purchasePrices.attachmentSchema],
+  ["PurchaseXmlImportRequest", purchasePrices.importXmlSchema],
+  ["PurchaseXmlImportResponse", purchasePrices.importXmlResponseSchema],
   ["AttachmentParams", purchasePrices.attachmentParamsSchema],
   ["ApprovalDecisionRequest", purchasePrices.approvalDecisionSchema],
   ["PurchaseApprovalResponse", purchasePrices.approvalResponseSchema],

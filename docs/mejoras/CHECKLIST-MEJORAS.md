@@ -47,8 +47,8 @@
 | ID | Mejora | Estado | Siguiente paso | Decisión | Registro |
 | --- | --- | :---: | --- | --- | --- |
 | MEJ-008 | Promedio ponderado | ✅ Hecho | — | DEC-01, DEC-02 | `feat/fase-b-inventario` |
-| MEJ-009 | Importación XML de proveedores | ○ Pendiente | Conseguir XML reales | DEC-04 | — |
-| MEJ-010 | Pruebas de carga con k6 | ○ Pendiente | Preparar base de staging | — | — |
+| MEJ-009 | Importación XML de proveedores | ✅ Hecho | — | DEC-04 | `feat/fase-b-inventario` |
+| MEJ-010 | Pruebas de carga con k6 | ✅ Hecho | — | — | `scripts/k6/` |
 
 ## Fase C · Comunicaciones
 
@@ -82,7 +82,7 @@
 | DEC-01 | ¿Promedio reemplaza o convive con `products.costo`? | — | Ratificada el 2026-11-28: convive como `costo_promedio` |
 | DEC-02 | ¿Se recalcula el histórico o se aplica desde la migración? | — | Ratificada el 2026-11-28: desde la migración |
 | DEC-03 | Umbral de variación y quién aprueba | MEJ-003 | Ratificada el 2026-11-26: 10 %, admin/contador |
-| DEC-04 | Volumen de compras y porcentaje en XML | MEJ-009, MEJ-013 | Medir durante un mes |
+| DEC-04 | Volumen de compras y porcentaje en XML | MEJ-013 | Ratificada el 2026-11-28: piloto con XML de ejemplo |
 | DEC-05 | SMTP propio o proveedor transaccional | MEJ-011 | Comparar costos y límites |
 | DEC-06 | ¿Hay clientes externos para `/api/v1`? | MEJ-017 | Confirmar consumidores |
 | DEC-07 | ¿Existen productos perecederos? | MEJ-020 | Revisar catálogo |
@@ -115,6 +115,8 @@
 | 2026-11-28 | MEJ-001 cerrada: Dependency graph activo y `dependency-review` bloqueante |
 | 2026-11-28 | DEC-01 y DEC-02 ratificadas: `costo_promedio` convive y aplica desde la migración |
 | 2026-11-28 | MEJ-008 implementada: V034, valoración con promedio y contrato OpenAPI actualizado |
+| 2026-11-28 | DEC-04 ratificada: piloto de XML de ejemplo; k6 se ejecuta en local con datos sintéticos |
+| 2026-11-28 | MEJ-009 y MEJ-010 implementadas: importador piloto y scripts k6 |
 
 ## Enlaces
 

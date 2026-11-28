@@ -38,6 +38,14 @@ export const attachmentResponseSchema = z.object({
   created_at: z.string(),
 });
 
+/** MEJ-009: piloto de importación con un XML simple, sin parser fiscal externo. */
+export const importXmlSchema = z.object({
+  nombre: z.string().trim().min(1).max(200).default("factura-importada.xml"),
+  contenido_base64: z.string().min(1),
+  fecha: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
+});
+
+
 export const approvalDecisionSchema = z.object({
   motivo: z.string().trim().max(500).optional(),
 });
@@ -117,6 +125,15 @@ export const purchaseValidationResponseSchema = z.object({
       })
     )
     .optional(),
+});
+
+export const importXmlResponseSchema = z.object({
+  id: z.number(),
+  numero: z.string(),
+  adjunto_id: z.number(),
+  lineas_importadas: z.number(),
+  total_declarado: z.number().nullable(),
+  validacion: purchaseValidationResponseSchema,
 });
 
 export const lastPriceResponseSchema = z.array(lastPriceItemSchema);

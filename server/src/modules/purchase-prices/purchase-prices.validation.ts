@@ -51,6 +51,120 @@ export function extraerTotalXml(texto: string) {
   return null;
 }
 
+/** Entidades mínimas permitidas en el piloto; DTD y entidades externas se rechazan antes. */
+function decodificarEntidades(texto: string) {
+  return texto
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&quot;/g, '"')
+    .replace(/&apos;/g, "'")
+    .replace(/&#x([0-9a-f]+);/gi, (_, hex: string) => String.fromCodePoint(parseInt(hex, 16)))
+    .replace(/&#(\d+);/g, (_, dec: string) => String.fromCodePoint(Number(dec)))
+    .replace(/&amp;/g, "&");
+}
+
+/** Quita prefijos de espacio de nombres para leer etiquetas simples del piloto. */
+function sinPrefijos(xml: string) {
+  return xml.replace(/<\/?[A-Za-z_][\w.-]*:/g, (prefijo) =>
+    prefijo.startsWith("</") ? "</" : "<"
+  );
+}
+
+function valorEtiqueta(xml: string, etiqueta: string) {
+  const match = xml.match(new RegExp(`<${etiqueta}\\b[^>]*>([\\s\\S]*?)<\\/${etiqueta}>`, "i"));
+  if (!match) return null;
+  const valor = decodificarEntidades(match[1]).replace(/\s+/g, " ").trim();
+  return valor || null;
+}
+
+function numeroXml(valor: string | null, etiqueta: string) {
+  if (valor === null) {
+    throw new Error(`Falta la etiqueta ${etiqueta} en el XML`);
+  }
+  const numero = Number(valor.replace(/\s/g, "").replace(",", "."));
+  if (!Number.isFinite(numero)) {
+    throw new Error(`La etiqueta ${etiqueta} no contiene un número válido`);
+  }
+  return numero;
+}
+
+export interface FacturaXmlImportada {
+  contraparte: string;
+  documento: string | null;
+  fecha: string | null;
+  numero: string | null;
+  items: { sku: string; cantidad: number; precio_unitario: number }[];
+  total_declarado: number | null;
+}
+
+/**
+ * Parser piloto para un subconjunto acotado de XML de proveedores. No intenta
+ * cubrir formatos fiscales completos: solo lee una lista blanca de etiquetas y
+ * rechaza DTD/entidades externas con `xmlSeguro`.
+ */
+export function parsearFacturaXml(texto: string): FacturaXmlImportada {
+  if (!xmlSeguro(texto)) {
+    throw new Error("El XML no es válido o contiene DTD/entidades externas");
+  }
+  const xml = sinPrefijos(texto);
+
+  const contraparte =
+    valorEtiqueta(xml, "razon_social") ??
+    valorEtiqueta(xml, "proveedor") ??
+    valorEtiqueta(xml, "contraparte");
+  if (!contraparte || contraparte.length < 2 || contraparte.length > 200) {
+    throw new Error("El XML necesita un proveedor de entre 2 y 200 caracteres");
+  }
+
+  const documento = valorEtiqueta(xml, "documento") ?? valorEtiqueta(xml, "nit");
+  if (documento && documento.length > 50) {
+    throw new Error("El documento del proveedor supera 50 caracteres");
+  }
+  const numero = valorEtiqueta(xml, "numero") ?? valorEtiqueta(xml, "numero_factura");
+  const fecha = valorEtiqueta(xml, "fecha");
+  if (fecha && !/^\d{4}-\d{2}-\d{2}$/.test(fecha)) {
+    throw new Error("La fecha del XML debe tener formato AAAA-MM-DD");
+  }
+
+  const bloques = [...xml.matchAll(/<(item|linea|detalle)\b[^>]*>([\s\S]*?)<\/\1>/gi)].map(
+    (m) => m[2]
+  );
+  if (bloques.length === 0) {
+    throw new Error("El XML no contiene líneas <item> con SKU, cantidad y precio unitario");
+  }
+  if (bloques.length > 200) {
+    throw new Error("El XML supera el límite de 200 líneas del piloto");
+  }
+
+  const items = bloques.map((bloque) => {
+    const sku = valorEtiqueta(bloque, "sku") ?? valorEtiqueta(bloque, "codigo");
+    if (!sku || sku.length > 50) {
+      throw new Error("Cada línea necesita un SKU de hasta 50 caracteres");
+    }
+    const cantidad = numeroXml(valorEtiqueta(bloque, "cantidad"), "cantidad");
+    const precio_unitario = numeroXml(
+      valorEtiqueta(bloque, "precio_unitario") ?? valorEtiqueta(bloque, "precio"),
+      "precio_unitario"
+    );
+    if (!Number.isInteger(cantidad) || cantidad <= 0) {
+      throw new Error("La cantidad debe ser un entero positivo");
+    }
+    if (precio_unitario <= 0 || precio_unitario > 9_999_999_999) {
+      throw new Error("El precio unitario debe estar entre 0.01 y 9.999.999.999");
+    }
+    return { sku, cantidad, precio_unitario };
+  });
+
+  return {
+    contraparte,
+    documento,
+    fecha,
+    numero,
+    items,
+    total_declarado: extraerTotalXml(xml),
+  };
+}
+
 export type TipoAdjunto = "pdf" | "xml";
 
 /** Detecta el tipo por magic bytes, no solo por la extensión declarada. */

@@ -489,6 +489,16 @@ const entries: Record<string, Entry> = {
       response: "PurchaseSettingsResponse",
     },
   ],
+  "POST /api/purchase-prices/importar-xml": [
+    PURCHASE_PRICES,
+    "Importar un XML de ejemplo como borrador de compra (MEJ-009)",
+    {
+      roles: INVOICE_WRITE,
+      body: "PurchaseXmlImportRequest",
+      status: 201,
+      response: "PurchaseXmlImportResponse",
+    },
+  ],
   "GET /api/purchase-prices/last": [
     PURCHASE_PRICES,
     "Consultar el último precio por producto y proveedor",
