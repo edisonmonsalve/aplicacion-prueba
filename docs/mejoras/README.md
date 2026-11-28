@@ -25,14 +25,15 @@
 
 | ID | Tarea | Próximo paso | Bloqueo |
 | --- | --- | --- | --- |
-| MEJ-011 | Envío por correo (no fiscal) | Definir proveedor y Plantillas | DEC-05 |
-| MEJ-014 | Cookie `HttpOnly` + CSRF | Diseñar el flujo del token | — |
+| MEJ-014 | Cookie `HttpOnly` + CSRF | Migrar refresco a cookie y exigir CSRF | — |
+| MEJ-011 | Envío por correo (no fiscal) | Bandeja local y plantilla | — |
+| MEJ-015 | Monitorización de errores | Eventos en base y panel de administración | — |
 
 > Fase A cerrada: 7 mejoras hechas; DEC-03, DEC-08 y DEC-10 ratificados. PR **#53** desde
-> `feat/fase-a-orden`, no desde `main`. El aviso de stock ya no estorba en el menú lateral: queda
-> en el header. Ideas nuevas registradas: MEJ-023, MEJ-024 y MEJ-025. En esta rama se añade
-> el exportador XML DIAN (MEJ-026), que prepara el terreno para MEJ-019. El detalle de facturación
-> por tema está en el [inventario](FACTURACION.md).
+> `feat/fase-a-orden`, no desde `main`. Fase B cerrada: 4 mejoras hechas; PR **#54** desde
+> `feat/fase-b-inventario`. El aviso de stock ya no estorba en el menú lateral: queda en el header.
+> El detalle de facturación por tema está en el [inventario](FACTURACION.md). Fase C se ejecuta en
+> `feat/fase-c-comunicaciones` con DEC-05, DEC-09 y DEC-11 ratificadas.
 
 ## Todas las mejoras
 
@@ -71,12 +72,8 @@ Orden sugerido por fase y dependencias. El ID es el identificador estable.
 
 | Prioridad | ID | Decisión | Bloquea |
 | --- | --- | --- | --- |
-
-| Media | DEC-05 | SMTP propio o proveedor transaccional | MEJ-011 |
 | Media | DEC-06 | ¿Hay clientes externos para `/api/v1`? | MEJ-017 |
 | Media | DEC-07 | ¿Existen productos perecederos? | MEJ-020 |
-| Media | DEC-09 | Proveedor de errores y retención | MEJ-015 |
-| Media | DEC-11 | ¿Notificaciones en tiempo real y con acciones? | MEJ-023 |
 | Media | DEC-12 | ¿Proveedor y privacidad para el asistente IA? | MEJ-024 |
 | Baja | DEC-13 | ¿Alcance del chat en el onboarding? | MEJ-025 |
 
@@ -88,6 +85,8 @@ Orden sugerido por fase y dependencias. El ID es el identificador estable.
 | XML/PDF no confiables | MEJ-009, MEJ-013, MEJ-018 | Validación estricta y revisión humana |
 | Regulación DIAN | MEJ-019 | PAC y ambiente de habilitación |
 | Migración de tokens | MEJ-014 | Compatibilidad y E2E de login/logout/refresh |
+| Correo sin proveedor | MEJ-011, MEJ-013 | Bandeja local con vista previa y reintento; SMTP opcional |
+| Datos sensibles en errores | MEJ-015 | Sanitización antes de guardar y acceso solo de administrador |
 | Ruido de notificaciones | MEJ-023 | Agrupación, preferencias y acciones concretas |
 | Datos sensibles en IA | MEJ-024, MEJ-025 | Sin datos reales, consentimiento y proveedor evaluado |
 
