@@ -217,8 +217,8 @@ Usuarios demo creados por `seed:demo` (todos con clave `Demo12345!`):
 ### Requisitos previos
 
 - **Opción recomendada:** Docker Engine con el plugin Compose.
-- **Instalación local:** Node.js 22 recomendado (Vite 8 requiere 20.19+ o 22.12+) y MariaDB
-  10.5 o superior.
+- **Instalación local:** Node.js 26 LTS (26.13.1 o superior), la misma versión del CI y de las
+  imágenes Docker (Vite 8 requiere 20.19+ o 22.12+ como mínimo), y MariaDB 10.5 o superior.
 
 ### Opción A: Docker Compose
 
