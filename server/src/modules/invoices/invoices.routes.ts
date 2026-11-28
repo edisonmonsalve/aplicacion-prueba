@@ -43,6 +43,7 @@ import {
   createAdjustment,
   listAdjustments,
 } from "./invoice-adjustments.service.js";
+import { generarXmlDian } from "./xml-dian.service.js";
 
 export const invoicesRouter = Router();
 
@@ -125,6 +126,15 @@ invoicesRouter.get("/", requireRole("admin", "contador", "operador", "consulta")
   try {
     const q = listQuerySchema.parse(req.query);
     res.json(await listInvoices(q));
+  } catch (err) { next(err); }
+});
+
+// XML UBL 2.1 para revisión. Se declara antes de /:id para que no se tome como id.
+invoicesRouter.get("/:id/xml-dian", requireRole("admin", "contador", "operador", "consulta"), async (req, res, next) => {
+  try {
+    const { xml, nombreArchivo } = await generarXmlDian(idSchema.parse(req.params).id);
+    res.set("Content-Disposition", `attachment; filename="${nombreArchivo}"`);
+    res.type("application/xml").send(xml);
   } catch (err) { next(err); }
 });
 

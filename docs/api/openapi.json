@@ -1201,7 +1201,14 @@
         ],
         "responses": {
           "200": {
-            "description": "Operación completada"
+            "description": "Operación completada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProductResponse"
+                }
+              }
+            }
           },
           "400": {
             "description": "Datos inválidos (errores de validación)",
@@ -7463,6 +7470,71 @@
         }
       }
     },
+    "/api/invoices/{id}/xml-dian": {
+      "get": {
+        "operationId": "getApiInvoicesIdXmlDian",
+        "tags": [
+          "Facturación y cartera"
+        ],
+        "summary": "Exportar la factura como XML UBL 2.1 de la DIAN",
+        "description": "Devuelve application/xml con la estructura UBL 2.1 de la DIAN. Es un borrador para revisión: no incluye CUFE, firma ni autorización de numeración; para transmitirla se necesita un PAC.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/IdParam"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operación completada"
+          },
+          "400": {
+            "description": "Datos inválidos (errores de validación)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Token ausente, inválido o expirado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Rol sin permiso para esta operación",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error interno del servidor",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/invoices/{id}": {
       "get": {
         "operationId": "getApiInvoicesId",
@@ -7965,6 +8037,88 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/PurchaseSettingsRequest"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/purchase-prices/importar-xml": {
+      "post": {
+        "operationId": "postApiPurchasePricesImportarXml",
+        "tags": [
+          "Precios de compra"
+        ],
+        "summary": "Importar un XML de compra como borrador: etiquetas en español, Invoice/LineItems o UBL 2.1 de la DIAN (MEJ-009)",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": "Recurso creado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PurchaseXmlImportResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Datos inválidos (errores de validación)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Token ausente, inválido o expirado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Rol sin permiso para esta operación",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflicto: recurso duplicado o en uso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error interno del servidor",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PurchaseXmlImportRequest"
               }
             }
           }
@@ -11643,6 +11797,62 @@
           "contenido_base64"
         ]
       },
+      "PurchaseXmlImportRequest": {
+        "type": "object",
+        "properties": {
+          "nombre": {
+            "default": "factura-importada.xml",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "contenido_base64": {
+            "type": "string",
+            "minLength": 1
+          },
+          "fecha": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          }
+        },
+        "required": [
+          "contenido_base64"
+        ]
+      },
+      "PurchaseXmlImportResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "number"
+          },
+          "numero": {
+            "type": "string"
+          },
+          "adjunto_id": {
+            "type": "number"
+          },
+          "lineas_importadas": {
+            "type": "number"
+          },
+          "total_declarado": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "validacion": {
+            "$ref": "#/components/schemas/PurchaseValidationResponse"
+          }
+        },
+        "required": [
+          "id",
+          "numero",
+          "adjunto_id",
+          "lineas_importadas",
+          "total_declarado",
+          "validacion"
+        ]
+      },
       "AttachmentParams": {
         "type": "object",
         "properties": {
@@ -12609,6 +12819,73 @@
         },
         "required": [
           "sku"
+        ]
+      },
+      "ProductResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/IdParam"
+          },
+          "sku": {
+            "type": "string"
+          },
+          "nombre": {
+            "type": "string"
+          },
+          "category_id": {
+            "$ref": "#/components/schemas/IdParam"
+          },
+          "categoria": {
+            "type": "string"
+          },
+          "precio": {
+            "type": "number"
+          },
+          "costo": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "costo_promedio": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "stock_actual": {
+            "type": "number"
+          },
+          "stock_minimo": {
+            "type": "number"
+          },
+          "activo": {
+            "type": [
+              "boolean",
+              "number"
+            ]
+          },
+          "created_at": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "sku",
+          "nombre",
+          "category_id",
+          "categoria",
+          "precio",
+          "costo",
+          "costo_promedio",
+          "stock_actual",
+          "stock_minimo",
+          "activo",
+          "created_at"
         ]
       },
       "IdStockResponse": {

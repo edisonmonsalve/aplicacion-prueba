@@ -19,8 +19,9 @@ export async function getDashboard(actor: AuthUser) {
     count("SELECT COUNT(*) AS total FROM stock_movements WHERE created_at >= CURDATE()"),
     pool.query<RowDataPacket[]>(
       `SELECT COALESCE(SUM(precio * stock_actual), 0) AS venta,
-              COALESCE(SUM(costo * stock_actual), 0) AS costo,
-              COALESCE(SUM(CASE WHEN costo <= 0 AND stock_actual > 0 THEN 1 ELSE 0 END), 0) AS sin_costo
+              COALESCE(SUM(COALESCE(NULLIF(costo_promedio, 0), costo) * stock_actual), 0) AS costo,
+              COALESCE(SUM(CASE WHEN COALESCE(NULLIF(costo_promedio, 0), costo) <= 0
+                                AND stock_actual > 0 THEN 1 ELSE 0 END), 0) AS sin_costo
        FROM products WHERE activo = 1`
     ),
     pool.query<RowDataPacket[]>(

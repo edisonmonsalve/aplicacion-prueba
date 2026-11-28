@@ -519,6 +519,23 @@ export type PurchaseAttachmentRequest = {
   mime?: string;
 };
 
+/** Generado desde el esquema Zod `PurchaseXmlImportRequest`. */
+export type PurchaseXmlImportRequest = {
+  nombre?: string;
+  contenido_base64: string;
+  fecha?: string;
+};
+
+/** Generado desde el esquema Zod `PurchaseXmlImportResponse`. */
+export type PurchaseXmlImportResponse = {
+  id: number;
+  numero: string;
+  adjunto_id: number;
+  lineas_importadas: number;
+  total_declarado: unknown;
+  validacion: PurchaseValidationResponse;
+};
+
 /** Generado desde el esquema Zod `AttachmentParams`. */
 export type AttachmentParams = {
   id: number;
@@ -742,6 +759,22 @@ export type SkuResponse = {
   sku: string;
 };
 
+/** Generado desde el esquema Zod `ProductResponse`. */
+export type ProductResponse = {
+  id: IdParam;
+  sku: string;
+  nombre: string;
+  category_id: IdParam;
+  categoria: string;
+  precio: number;
+  costo: unknown;
+  costo_promedio: unknown;
+  stock_actual: number;
+  stock_minimo: number;
+  activo: unknown;
+  created_at: unknown;
+};
+
 /** Generado desde el esquema Zod `IdStockResponse`. */
 export type IdStockResponse = {
   id: IdParam;
@@ -853,6 +886,7 @@ export type ApiRoutes =
   | "POST /api/invoices/{id}/notas/{adjustmentId}/anular"
   | "GET /api/invoices"
   | "POST /api/invoices"
+  | "GET /api/invoices/{id}/xml-dian"
   | "GET /api/invoices/{id}"
   | "PUT /api/invoices/{id}"
   | "DELETE /api/invoices/{id}"
@@ -860,6 +894,7 @@ export type ApiRoutes =
   | "POST /api/invoices/{id}/anular"
   | "GET /api/purchase-prices/settings"
   | "PUT /api/purchase-prices/settings"
+  | "POST /api/purchase-prices/importar-xml"
   | "GET /api/purchase-prices/last"
   | "GET /api/purchase-prices/history"
   | "POST /api/purchase-prices/approvals/{id}/aprobar"
@@ -916,6 +951,7 @@ export interface ApiRequests {
   "POST /api/invoices": InvoiceRequest;
   "PUT /api/invoices/{id}": UpdateInvoiceRequest;
   "PUT /api/purchase-prices/settings": PurchaseSettingsRequest;
+  "POST /api/purchase-prices/importar-xml": PurchaseXmlImportRequest;
   "POST /api/purchase-prices/approvals/{id}/aprobar": ApprovalDecisionRequest;
   "POST /api/purchase-prices/approvals/{id}/rechazar": ApprovalDecisionRequest;
   "POST /api/third-parties": CreateThirdPartyRequest;
@@ -939,6 +975,7 @@ export type ApiResponses = {
   "POST /api/categories": IdResponse;
   "PUT /api/categories/{id}": MessageResponse;
   "DELETE /api/categories/{id}": MessageResponse;
+  "GET /api/products": ProductResponse;
   "POST /api/products": IdResponse;
   "GET /api/products/next-sku": SkuResponse;
   "PUT /api/products/{id}": MessageResponse;
@@ -952,6 +989,7 @@ export type ApiResponses = {
   "DELETE /api/invoices/{id}/adjuntos/{adjuntoId}": IdResponse;
   "GET /api/purchase-prices/settings": PurchaseSettingsResponse;
   "PUT /api/purchase-prices/settings": PurchaseSettingsResponse;
+  "POST /api/purchase-prices/importar-xml": PurchaseXmlImportResponse;
   "GET /api/purchase-prices/last": LastPriceResponse;
   "GET /api/purchase-prices/history": PriceHistoryResponse;
   "POST /api/purchase-prices/approvals/{id}/aprobar": PurchaseApprovalResponse;
@@ -995,6 +1033,7 @@ export const apiRoutesWithBody: ReadonlySet<ApiRoutes> = new Set<ApiRoutes>([
   "POST /api/invoices",
   "PUT /api/invoices/{id}",
   "PUT /api/purchase-prices/settings",
+  "POST /api/purchase-prices/importar-xml",
   "POST /api/purchase-prices/approvals/{id}/aprobar",
   "POST /api/purchase-prices/approvals/{id}/rechazar",
   "POST /api/third-parties",
@@ -1096,6 +1135,7 @@ export type ApiOperationId =
   | "postApiInvoicesIdNotasAdjustmentIdAnular"
   | "getApiInvoices"
   | "postApiInvoices"
+  | "getApiInvoicesIdXmlDian"
   | "getApiInvoicesId"
   | "putApiInvoicesId"
   | "deleteApiInvoicesId"
@@ -1103,6 +1143,7 @@ export type ApiOperationId =
   | "postApiInvoicesIdAnular"
   | "getApiPurchasePricesSettings"
   | "putApiPurchasePricesSettings"
+  | "postApiPurchasePricesImportarXml"
   | "getApiPurchasePricesLast"
   | "getApiPurchasePricesHistory"
   | "postApiPurchasePricesApprovalsIdAprobar"
@@ -1215,6 +1256,7 @@ export const apiEndpoints = {
   "postApiInvoicesIdNotasAdjustmentIdAnular": { method: "POST", path: "/api/invoices/{id}/notas/{adjustmentId}/anular" },
   "getApiInvoices": { method: "GET", path: "/api/invoices" },
   "postApiInvoices": { method: "POST", path: "/api/invoices" },
+  "getApiInvoicesIdXmlDian": { method: "GET", path: "/api/invoices/{id}/xml-dian" },
   "getApiInvoicesId": { method: "GET", path: "/api/invoices/{id}" },
   "putApiInvoicesId": { method: "PUT", path: "/api/invoices/{id}" },
   "deleteApiInvoicesId": { method: "DELETE", path: "/api/invoices/{id}" },
@@ -1222,6 +1264,7 @@ export const apiEndpoints = {
   "postApiInvoicesIdAnular": { method: "POST", path: "/api/invoices/{id}/anular" },
   "getApiPurchasePricesSettings": { method: "GET", path: "/api/purchase-prices/settings" },
   "putApiPurchasePricesSettings": { method: "PUT", path: "/api/purchase-prices/settings" },
+  "postApiPurchasePricesImportarXml": { method: "POST", path: "/api/purchase-prices/importar-xml" },
   "getApiPurchasePricesLast": { method: "GET", path: "/api/purchase-prices/last" },
   "getApiPurchasePricesHistory": { method: "GET", path: "/api/purchase-prices/history" },
   "postApiPurchasePricesApprovalsIdAprobar": { method: "POST", path: "/api/purchase-prices/approvals/{id}/aprobar" },

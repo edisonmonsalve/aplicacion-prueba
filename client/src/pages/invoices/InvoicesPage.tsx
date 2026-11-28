@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Button, Card, Input, Select, Space, Table, Tag, Tooltip, Typography, message } from "antd";
-import { DownloadOutlined, PlusOutlined } from "@ant-design/icons";
+import { DownloadOutlined, ImportOutlined, PlusOutlined } from "@ant-design/icons";
 import dayjs from "dayjs";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { listInvoices } from "@/services/invoicesService";
@@ -16,6 +16,7 @@ import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import { useDateRange } from "@/hooks/useDateRange";
 import { useAuth } from "@/context/AuthContext";
 import { downloadCsv, fetchAllPages } from "@/utils/csv";
+import ImportarXmlModal from "./ImportarXmlModal";
 
 const SORT_KEYS: InvoiceSortKey[] = [
   "numero",
@@ -53,7 +54,7 @@ const ESTADO_COLOR: Record<InvoiceEstado, string> = {
 export default function InvoicesPage() {
   const navigate = useNavigate();
   const [sp, setSp] = useSearchParams();
-  const { canOperate } = useAuth();
+  const { canOperate, user } = useAuth();
 
   const q = sp.get("q") ?? "";
   const tipo = (sp.get("tipo") as InvoiceTipo | null) ?? undefined;
@@ -82,6 +83,8 @@ export default function InvoicesPage() {
   const [resumen, setResumen] = useState<InvoiceSummary | null>(null);
   const [loading, setLoading] = useState(true);
   const [exporting, setExporting] = useState(false);
+  const [importOpen, setImportOpen] = useState(false);
+  const [refreshKey, setRefreshKey] = useState(0);
   const [text, setText] = useState(q);
 
   useDocumentTitle("Facturas");
@@ -122,7 +125,7 @@ export default function InvoicesPage() {
     return () => {
       cancelled = true;
     };
-  }, [q, tipo, estado, desde, hasta, sort, order, page, pageSize]);
+  }, [q, tipo, estado, desde, hasta, sort, order, page, pageSize, refreshKey]);
 
   const update = (changes: Record<string, string | undefined>, resetPage = true) =>
     setSp(
@@ -202,6 +205,11 @@ export default function InvoicesPage() {
                 Exportar CSV
               </Button>
             </Tooltip>
+            {user && user.rol !== "consulta" && (
+              <Button icon={<ImportOutlined />} onClick={() => setImportOpen(true)}>
+                Importar XML
+              </Button>
+            )}
             {canOperate && (
               <Button type="primary" icon={<PlusOutlined />} onClick={() => navigate("/facturas/nuevo")}>
                 Nueva
@@ -401,6 +409,12 @@ export default function InvoicesPage() {
           ]}
         />
       )}
+
+      <ImportarXmlModal
+        open={importOpen}
+        onCancel={() => setImportOpen(false)}
+        onImported={() => setRefreshKey((k) => k + 1)}
+      />
     </>
   );
 }

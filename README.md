@@ -404,6 +404,8 @@ hace falta configurar CORS en desarrollo.
 | `client` | `npm run lint` | Revisa el código con ESLint |
 | `client` | `npm run test:e2e` | Pruebas de extremo a extremo con Playwright |
 | `client` | `npm run test:e2e:ui` | Pruebas E2E en modo interactivo |
+| raíz | `k6 run scripts/k6/health.js` | Comprobación de carga local (k6 externo) |
+| raíz | `k6 run scripts/k6/facturacion.js` | Flujo sintético de facturación con k6 |
 
 ## API
 

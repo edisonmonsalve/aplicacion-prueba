@@ -5,6 +5,7 @@ import {
   attachmentParamsSchema,
   attachmentSchema,
   approvalDecisionSchema,
+  importXmlSchema,
   lastPriceQuerySchema,
   priceHistoryQuerySchema,
   purchaseSettingsSchema,
@@ -14,6 +15,7 @@ import {
   decideApproval,
   getApproval,
   getSettings,
+  importarFacturaXml,
   listAttachments,
   listLastPrices,
   listPriceHistory,
@@ -42,6 +44,13 @@ purchasePricesRouter.get(
 purchasePricesRouter.put("/settings", requireRole("admin", "contador"), async (req, res, next) => {
   try {
     res.json(await updateSettings(purchaseSettingsSchema.parse(req.body), req.user!));
+  } catch (err) { next(err); }
+});
+
+/** MEJ-009: importa un XML de ejemplo y devuelve el borrador para revisión. */
+purchasePricesRouter.post("/importar-xml", requireRole("admin", "contador", "operador"), async (req, res, next) => {
+  try {
+    res.status(201).json(await importarFacturaXml(importXmlSchema.parse(req.body), req.user!));
   } catch (err) { next(err); }
 });
 

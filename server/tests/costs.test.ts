@@ -190,22 +190,79 @@ describe("Costos y margen: visibilidad y permisos", () => {
     expect(adminView.body.data[0].costo_unitario).toBe(400);
   });
 
-  it("las salidas muestran el costo actual del producto (estimado)", async () => {
+  it("las salidas muestran el costo promedio ponderado vigente", async () => {
     const { admin, productId } = await setup();
+    // Entrada inicial a 400 con stock 0 fija el promedio en 400.
     await move(admin.token, { product_id: productId, tipo: "entrada", cantidad: 10 });
+    // Entrada de 10 a 300 deja el promedio en (400*10 + 300*10)/20 = 350.
+    await move(admin.token, {
+      product_id: productId,
+      tipo: "entrada",
+      cantidad: 10,
+      costo_unitario: 300,
+    });
 
     await move(admin.token, {
       product_id: productId,
       tipo: "salida",
       cantidad: 2,
-      costo_unitario: 300,
     });
 
     const history = await request(app)
       .get("/api/movements?tipo=salida")
       .set(bearer(admin.token));
-    // La salida no guarda costo_unitario, pero se muestra el costo actual del producto
-    expect(history.body.data[0].costo_unitario).toBe(400);
+    expect(history.body.data[0].costo_unitario).toBe(350);
+  });
+
+  it("el promedio ponderado se recalcula solo con entradas y no con salidas", async () => {
+    const { admin, productId } = await setup();
+
+    await move(admin.token, { product_id: productId, tipo: "entrada", cantidad: 4 });
+    await move(admin.token, {
+      product_id: productId,
+      tipo: "entrada",
+      cantidad: 6,
+      costo_unitario: 200,
+    });
+
+    let res = await request(app).get("/api/products").set(bearer(admin.token));
+    let product = res.body.data.find((p: { id: number }) => p.id === productId);
+    // (400*4 + 200*6)/10 = 280
+    expect(product.costo).toBe(400);
+    expect(product.costo_promedio).toBe(280);
+
+    await move(admin.token, { product_id: productId, tipo: "salida", cantidad: 3 });
+
+    res = await request(app).get("/api/products").set(bearer(admin.token));
+    product = res.body.data.find((p: { id: number }) => p.id === productId);
+    expect(product.costo_promedio).toBe(280);
+    expect(product.stock_actual).toBe(7);
+  });
+
+  it("el operador no ve el costo promedio y editar la referencia no lo reescribe", async () => {
+    const { admin, operador, productId } = await setup();
+    await move(admin.token, {
+      product_id: productId,
+      tipo: "entrada",
+      cantidad: 5,
+      costo_unitario: 200,
+    });
+
+    const op = await request(app).get("/api/products").set(bearer(operador.token));
+    const opProduct = op.body.data.find((p: { id: number }) => p.id === productId);
+    expect(opProduct.costo).toBeNull();
+    expect(opProduct.costo_promedio).toBeNull();
+
+    const edit = await request(app)
+      .put(`/api/products/${productId}`)
+      .set(bearer(admin.token))
+      .send({ costo: 900 });
+    expect(edit.status).toBe(200);
+
+    const res = await request(app).get("/api/products").set(bearer(admin.token));
+    const product = res.body.data.find((p: { id: number }) => p.id === productId);
+    expect(product.costo).toBe(900);
+    expect(product.costo_promedio).toBe(200);
   });
 
   it("contador y consulta no pueden registrar movimientos", async () => {

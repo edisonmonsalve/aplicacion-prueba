@@ -117,7 +117,11 @@ const entries: Record<string, Entry> = {
     { roles: ADMIN, response: "MessageResponse" },
   ],
 
-  "GET /api/products": [CATALOG, "Listar productos", { query: "ListProductsQuery" }],
+  "GET /api/products": [
+    CATALOG,
+    "Listar productos",
+    { query: "ListProductsQuery", response: "ProductResponse" },
+  ],
   "GET /api/products/next-sku": [
     CATALOG,
     "Sugerir el siguiente SKU de una categoría",
@@ -414,6 +418,15 @@ const entries: Record<string, Entry> = {
     "Listar facturas",
     { query: "ListInvoicesQuery" },
   ],
+  "GET /api/invoices/{id}/xml-dian": [
+    INVOICES,
+    "Exportar la factura como XML UBL 2.1 de la DIAN",
+    {
+      roles: ALL_ROLES,
+      description:
+        "Devuelve application/xml con la estructura UBL 2.1 de la DIAN. Es un borrador para revisión: no incluye CUFE, firma ni autorización de numeración; para transmitirla se necesita un PAC.",
+    },
+  ],
   "GET /api/invoices/{id}": [INVOICES, "Detalle de una factura"],
   "POST /api/invoices": [
     INVOICES,
@@ -483,6 +496,16 @@ const entries: Record<string, Entry> = {
       roles: PURCHASE_READ,
       body: "PurchaseSettingsRequest",
       response: "PurchaseSettingsResponse",
+    },
+  ],
+  "POST /api/purchase-prices/importar-xml": [
+    PURCHASE_PRICES,
+    "Importar un XML de compra como borrador: etiquetas en español, Invoice/LineItems o UBL 2.1 de la DIAN (MEJ-009)",
+    {
+      roles: INVOICE_WRITE,
+      body: "PurchaseXmlImportRequest",
+      status: 201,
+      response: "PurchaseXmlImportResponse",
     },
   ],
   "GET /api/purchase-prices/last": [

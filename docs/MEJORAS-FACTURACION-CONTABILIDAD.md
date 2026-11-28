@@ -159,10 +159,15 @@ que debe cerrarse antes de implementar.
 - Si se quiere valuación de inventario más realista: **Opción C** (promedio ponderado),
   preferiblemente en una fase separada.
 
-**Decisión adoptada:** **Opción B (solo manual)**. La compra guarda el costo neto como costo
-histórico del movimiento de entrada, pero **no modifica `products.costo`**; solo la edición
-manual del producto (rol admin) cambia el costo de referencia. El descuento de compra sí se
-aplica al costo del movimiento/línea (costo neto sin IVA).
+**Decisión adoptada:** **Opción B (solo manual)** para el costo de referencia. La compra guarda
+el costo neto como costo histórico del movimiento de entrada, pero **no modifica
+`products.costo`**; solo la edición manual del producto (rol admin) cambia esa referencia. El
+descuento de compra sí se aplica al costo del movimiento/línea (costo neto sin IVA).
+
+**MEJ-008 (fase B):** la Opción C se implementó como campo separado `costo_promedio` (DEC-01),
+sin recalcular el histórico (DEC-02). Las entradas ponderan el promedio por el stock previo; las
+salidas, la valoración del balance, la rotación y el dashboard usan el promedio con `products.costo`
+como respaldo. La rentabilidad histórica sigue leyendo `transaction_allocations`.
 
 ---
 

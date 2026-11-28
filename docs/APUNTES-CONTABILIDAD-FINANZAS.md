@@ -421,24 +421,32 @@ obtenidos”.
 ### 7.3 Valoración del inventario en el balance
 
 ```
-valor inventario = Σ (stock_actual × products.costo)
+valor inventario = Σ (stock_actual × COALESCE(NULLIF(costo_promedio, 0), costo))
 ```
 
-Se toma del maestro de productos, no del asiento de inventario. Consecuencia: si
-el costo del producto está desactualizado o en cero, el balance se aleja de la
-realidad. El panel de **Salud de datos** marca los productos con stock y costo
-cero.
+Se toma del maestro de productos, no del asiento de inventario. Con MEJ-008 el
+valor usado es el promedio ponderado calculado con las entradas; `products.costo`
+sigue siendo la referencia que edita el administrador y solo se usa como respaldo
+si no hay promedio. El panel de **Salud de datos** marca los productos con stock
+y costo cero.
 
-### 7.4 Lo que falta: costo promedio ponderado
+### 7.4 Costo promedio ponderado (MEJ-008)
 
-Hoy el costo es un valor fijo por producto. Si compras el mismo artículo a
-10.000 y luego a 12.000, el costo de venta no se mezcla: sigue el que tenga el
-producto. El promedio ponderado (o FIFO) resolvería esto, pero cambia cálculos
-históricos y exige un kardex valorado. Está deliberadamente pospuesto.
+Cada entrada recalcula el promedio con la fila del producto bloqueada:
 
-**Efecto práctico actual:** cuando los precios de compra cambian mucho, el margen
-por producto puede quedar distorsionado. Para detectarlo, compara el costo de
-referencia con el último costo de compra.
+```
+promedio_nuevo = (promedio_anterior × stock_anterior + costo_entrada × cantidad_entrada)
+                 / (stock_anterior + cantidad_entrada)
+```
+
+Si no había existencias, la entrada fija el promedio. Las salidas no lo cambian
+y toman el promedio vigente para el costo de ventas. La migración V034 inicializa
+el campo con el costo actual y **no reescribe** asientos ni asignaciones
+históricas (DEC-02), así que la rentabilidad ya cerrada no cambia.
+
+**Efecto práctico:** el costo de referencia y el promedio pueden divergir; el
+margen del catálogo y la valoración usan el promedio. Compara ambos cuando los
+precios de compra cambien mucho.
 
 ### 7.5 Métricas de inventario
 

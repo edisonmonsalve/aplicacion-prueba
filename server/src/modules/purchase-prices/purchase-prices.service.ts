@@ -4,9 +4,11 @@ import { pool } from "../../config/Db.js";
 import type { AuthUser } from "../../types/express.js";
 import { HttpError } from "../../utils/http-error.js";
 import { auditFinance, roundMoney } from "../finance/finance.shared.js";
+import { today } from "../../utils/dates.js";
 import {
   attachmentSchema,
   approvalDecisionSchema,
+  importXmlSchema,
   purchaseSettingsSchema,
 } from "./purchase-prices.schema.js";
 import {
@@ -23,12 +25,14 @@ import {
   detectarTipoAdjunto,
   extraerTotalXml,
   mimeAdjunto,
+  parsearFacturaXml,
   totalesCuadran,
 } from "./purchase-prices.validation.js";
 
 type SettingsInput = z.infer<typeof purchaseSettingsSchema>;
 type AttachmentInput = z.infer<typeof attachmentSchema>;
 type DecisionInput = z.infer<typeof approvalDecisionSchema>;
+type ImportInput = z.infer<typeof importXmlSchema>;
 
 const num = (valor: unknown) => Number(valor ?? 0);
 
@@ -239,6 +243,133 @@ export async function addAttachment(invoiceId: number, input: AttachmentInput, a
     throw err;
   } finally {
     conn.release();
+  }
+}
+
+/**
+ * MEJ-009: crea un borrador de compra desde un XML acotado. No confirma la
+ * factura: el usuario revisa el borrador y el flujo existente aplica duplicados,
+ * umbral de precios y aprobaciones. Los importadores dinámicos evitan un ciclo
+ * entre los módulos de facturación y precios de compra.
+ */
+export async function importarFacturaXml(input: ImportInput, actor: AuthUser) {
+  let bytes: Buffer;
+  try {
+    bytes = decodificarBase64(input.contenido_base64);
+  } catch (err) {
+    throw new HttpError(400, (err as Error).message, { code: CODIGOS_COMPRA.ADJUNTO_INVALIDO });
+  }
+  if (detectarTipoAdjunto(bytes) !== "xml") {
+    throw new HttpError(400, "El archivo debe ser un XML válido", {
+      code: CODIGOS_COMPRA.XML_INVALIDO,
+    });
+  }
+
+  let factura;
+  try {
+    factura = parsearFacturaXml(bytes.toString("utf8"));
+  } catch (err) {
+    throw new HttpError(400, (err as Error).message, { code: CODIGOS_COMPRA.XML_INVALIDO });
+  }
+
+  // La referencia de cada línea es el SKU o, si el XML no lo trae, su
+  // descripción exacta. Se agrupa solo si precio e impuesto coinciden: elegir
+  // uno entre varios sería inventar una cifra contable.
+  const lineas = new Map<string, (typeof factura.items)[number]>();
+  for (const linea of factura.items) {
+    const referencia = (linea.sku ?? linea.descripcion)!;
+    const clave = referencia.trim().toLowerCase();
+    const actual = lineas.get(clave);
+    if (!actual) {
+      lineas.set(clave, { ...linea });
+      continue;
+    }
+    if (
+      actual.precio_unitario !== linea.precio_unitario ||
+      actual.impuesto_pct !== linea.impuesto_pct
+    ) {
+      throw new HttpError(400, `La referencia ${referencia} tiene valores distintos en el XML`, {
+        code: CODIGOS_COMPRA.XML_INVALIDO,
+      });
+    }
+    actual.cantidad += linea.cantidad;
+  }
+
+  const referencias = [...lineas.keys()];
+  const condiciones = referencias.map(() => "(LOWER(sku) = ? OR LOWER(nombre) = ?)").join(" OR ");
+  const [productos] = await pool.query<RowDataPacket[]>(
+    `SELECT id, sku, nombre FROM products WHERE ${condiciones}`,
+    referencias.flatMap((referencia) => [referencia, referencia])
+  );
+  const coincidencias = new Map<string, number[]>();
+  for (const producto of productos) {
+    for (const valor of [String(producto.sku), String(producto.nombre)]) {
+      const clave = valor.trim().toLowerCase();
+      const ids = coincidencias.get(clave) ?? [];
+      ids.push(Number(producto.id));
+      coincidencias.set(clave, ids);
+    }
+  }
+  const productosPorLinea = new Map<string, number>();
+  for (const clave of referencias) {
+    const linea = lineas.get(clave)!;
+    const referencia = linea.sku ?? linea.descripcion!;
+    const ids = [...new Set(coincidencias.get(clave) ?? [])];
+    if (ids.length === 0) {
+      throw new HttpError(400, `Producto no encontrado en el catálogo: ${referencia}`, {
+        code: CODIGOS_COMPRA.XML_INVALIDO,
+      });
+    }
+    if (ids.length > 1) {
+      throw new HttpError(
+        400,
+        `Varios productos coinciden con "${referencia}"; usa el SKU en el XML`,
+        { code: CODIGOS_COMPRA.XML_INVALIDO }
+      );
+    }
+    productosPorLinea.set(clave, ids[0]);
+  }
+
+  const { createInvoiceSchema } = await import("../invoices/invoices.schema.js");
+  const { createInvoice } = await import("../invoices/invoices.service.js");
+  const items = [...lineas.entries()].map(([clave, linea]) => ({
+    product_id: productosPorLinea.get(clave)!,
+    cantidad: linea.cantidad,
+    precio_unitario: linea.precio_unitario,
+    impuesto_pct: linea.impuesto_pct,
+  }));
+
+  const invoiceInput = createInvoiceSchema.parse({
+    tipo: "compra",
+    fecha: input.fecha ?? factura.fecha ?? today(),
+    contraparte: factura.contraparte,
+    ...(factura.documento ? { documento: factura.documento, tipo_documento_adquirente: "NIT" } : {}),
+    notas: `Importado desde XML${factura.numero ? ` ${factura.numero}` : ""}`.slice(0, 2000),
+    items,
+  });
+  const invoice = await createInvoice(invoiceInput, actor);
+
+  try {
+    const adjunto = await addAttachment(
+      invoice.id,
+      { nombre: input.nombre, contenido_base64: input.contenido_base64, mime: "application/xml" },
+      actor
+    );
+    const validacion = await validarCompraFactura(invoice.id, actor);
+    return {
+      id: invoice.id,
+      numero: invoice.numero,
+      adjunto_id: adjunto.id,
+      lineas_importadas: items.length,
+      // El operador revisa el borrador, pero no ve importes (DEC-03).
+      total_declarado: actor.rol === "operador" ? null : factura.total_declarado,
+      validacion,
+    };
+  } catch (err) {
+    // Si falla el adjunto no queremos dejar un borrador huérfano.
+    const { deleteInvoice } = await import("../invoices/invoices.service.js");
+    await deleteInvoice(invoice.id, actor).catch(() => undefined);
+    throw err;
   }
 }
 

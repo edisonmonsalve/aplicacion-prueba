@@ -169,13 +169,17 @@ export default function ProductsPage() {
           ? [
               { header: "Costo", value: (p: Product) => p.costo ?? "" },
               {
+                header: "Costo promedio",
+                value: (p: Product) => p.costo_promedio ?? p.costo ?? "",
+              },
+              {
                 header: "Utilidad unitaria",
-                value: (p: Product) => getMargin(p.precio, p.costo).utility ?? "",
+                value: (p: Product) => getMargin(p.precio, p.costo_promedio ?? p.costo).utility ?? "",
               },
               {
                 header: "Margen %",
                 value: (p: Product) => {
-                  const m = getMargin(p.precio, p.costo).marginPct;
+                  const m = getMargin(p.precio, p.costo_promedio ?? p.costo).marginPct;
                   return m === null ? "" : m.toFixed(1);
                 },
               },
@@ -307,7 +311,24 @@ export default function ProductsPage() {
           },
           {
             title: (
-              <Tooltip title="Margen sobre el precio = (precio − costo) / precio">
+              <Tooltip title="Costo promedio ponderado, calculado con las entradas de stock">
+                Costo promedio
+              </Tooltip>
+            ),
+            dataIndex: "costo_promedio",
+            align: "right",
+            render: (value: number | null | undefined, p: Product) => {
+              const effective = value ?? p.costo ?? 0;
+              return (
+                <Tooltip title="Se actualiza con cada entrada de inventario; no se edita a mano">
+                  <span className="num">{formatCurrency(effective)}</span>
+                </Tooltip>
+              );
+            },
+          },
+          {
+            title: (
+              <Tooltip title="Margen sobre el precio = (precio − costo promedio) / precio">
                 Margen
               </Tooltip>
             ),
@@ -316,7 +337,7 @@ export default function ProductsPage() {
             sorter: true,
             sortOrder: sortOrderFor("margen"),
             render: (_: unknown, p: Product) => {
-              const m = getMargin(p.precio, p.costo);
+              const m = getMargin(p.precio, p.costo_promedio ?? p.costo);
               if (m.marginPct === null) {
                 return <Typography.Text type="secondary">—</Typography.Text>;
               }

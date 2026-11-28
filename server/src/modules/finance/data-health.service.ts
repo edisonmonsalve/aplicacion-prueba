@@ -64,9 +64,11 @@ export async function getDataHealth() {
   );
 
   const [sinCosto] = await pool.query<RowDataPacket[]>(
-    `SELECT id, sku, nombre, stock_actual, costo
+    `SELECT id, sku, nombre, stock_actual,
+            COALESCE(NULLIF(costo_promedio, 0), costo) AS costo
      FROM products
-     WHERE activo = 1 AND stock_actual > 0 AND (costo IS NULL OR costo = 0)
+     WHERE activo = 1 AND stock_actual > 0
+       AND COALESCE(NULLIF(costo_promedio, 0), costo, 0) = 0
      ORDER BY stock_actual DESC, nombre`
   );
 

@@ -6,7 +6,7 @@ import { canSeeCosts } from "../../types/roles.js";
 import { today } from "../../utils/dates.js";
 import { HttpError } from "../../utils/http-error.js";
 import { escapeLike } from "../../utils/sql.js";
-import { auditFinance, createAutoTransaction } from "../finance/finance.shared.js";
+import { auditFinance, createAutoTransaction, roundMoney } from "../finance/finance.shared.js";
 import type { createMovementSchema, listQuerySchema } from "./movements.schema.js";
 
 export type MovementInput = z.infer<typeof createMovementSchema> & {
@@ -47,7 +47,8 @@ async function applyMovement(
   conn: PoolConnection
 ) {
   const [rows] = await conn.query<RowDataPacket[]>(
-    "SELECT id, stock_actual, precio, costo, activo FROM products WHERE id = ? FOR UPDATE",
+    `SELECT id, stock_actual, precio, costo, costo_promedio, activo
+       FROM products WHERE id = ? FOR UPDATE`,
     [input.product_id]
   );
   const product = rows[0];
@@ -62,18 +63,17 @@ async function applyMovement(
     throw new HttpError(400, "El origen no corresponde a una salida");
   }
 
+  const stockAnterior = Number(product.stock_actual ?? 0);
   const delta = input.tipo === "entrada" ? input.cantidad : -input.cantidad;
-  const nuevoStock = product.stock_actual + delta;
+  const nuevoStock = stockAnterior + delta;
 
   // RN-02: no se permite una salida mayor al stock disponible
   if (nuevoStock < 0) {
-    throw new HttpError(409, `Stock insuficiente: disponible ${product.stock_actual}`);
+    throw new HttpError(409, `Stock insuficiente: disponible ${stockAnterior}`);
   }
 
-  await conn.query("UPDATE products SET stock_actual = ? WHERE id = ?", [nuevoStock, input.product_id]);
-
-  // Entrada: costo de compra (dado o del producto).
-  // Salida: costo histórico al momento de la salida, para costo de ventas.
+  // Entrada: costo de compra (dado o del producto de referencia).
+  // Salida: costo promedio ponderado vigente, para el costo de ventas.
   // Las devoluciones internas de notas (skipFinance) pueden fijar el costo
   // histórico de la línea original aunque sea una salida.
   const costoUnitario =
@@ -85,7 +85,27 @@ async function applyMovement(
           input.skipFinance &&
           input.costo_unitario !== undefined
         ? input.costo_unitario
-        : Number(product.costo ?? 0);
+        : Number(product.costo_promedio ?? product.costo ?? 0);
+
+  // MEJ-008: el promedio solo cambia con entradas. Se pondera por el stock
+  // previo; si no había existencias, la entrada fija el promedio. Se calcula
+  // con la fila bloqueada para que dos entradas concurrentes no se pisen.
+  const costoPromedioAnterior = Number(product.costo_promedio ?? product.costo ?? 0);
+  const costoPromedioNuevo =
+    input.tipo === "entrada"
+      ? stockAnterior > 0 && input.cantidad > 0
+        ? roundMoney(
+            (costoPromedioAnterior * stockAnterior + costoUnitario * input.cantidad) /
+              (stockAnterior + input.cantidad)
+          )
+        : roundMoney(costoUnitario)
+      : costoPromedioAnterior;
+
+  await conn.query("UPDATE products SET stock_actual = ?, costo_promedio = ? WHERE id = ?", [
+    nuevoStock,
+    costoPromedioNuevo,
+    input.product_id,
+  ]);
 
   // Precio comercial de la salida: el de la línea de cotización/factura si se
   // conoce; si no, el precio del catálogo para ventas manuales. No es costo.
@@ -118,9 +138,11 @@ async function applyMovement(
   // Trazabilidad: el movimiento queda en audit_log dentro de la misma
   // transacción, así que un rollback por periodo cerrado no deja rastro suelto.
   await auditFinance(conn, actor.id, "stock_movement", res.insertId, "crear", {
-    stock_actual: Number(product.stock_actual),
+    stock_actual: stockAnterior,
+    costo_promedio: costoPromedioAnterior,
   }, {
     stock_actual: nuevoStock,
+    costo_promedio: costoPromedioNuevo,
     tipo: input.tipo,
     origen: input.origen,
     cantidad: input.cantidad,

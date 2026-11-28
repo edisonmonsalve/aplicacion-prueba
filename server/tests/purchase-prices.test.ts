@@ -316,4 +316,262 @@ describe("MEJ-003 · Control de precios de compra", () => {
     expect(reemplazo.status).toBe(201);
     expect((await confirmar(factura.id, admin)).status).toBe(200);
   });
+
+  it("importa un XML de ejemplo como borrador listo para revisar", async () => {
+    const xml = `<?xml version="1.0"?>
+<factura>
+  <proveedor><razon_social>Proveedor &amp; Hijo</razon_social></proveedor>
+  <fecha>2026-11-28</fecha>
+  <numero>FE-001</numero>
+  <items>
+    <item><sku>P-COMPRA</sku><cantidad>1</cantidad><precio_unitario>100.00</precio_unitario></item>
+  </items>
+  <total>100.00</total>
+</factura>`;
+    const res = await request(app)
+      .post("/api/purchase-prices/importar-xml")
+      .set(bearer(admin.token))
+      .send({ nombre: "fecha.xml", contenido_base64: Buffer.from(xml).toString("base64") });
+
+    expect(res.status).toBe(201);
+    expect(res.body.numero).toMatch(/^COM-/);
+    expect(res.body.adjunto_id).toBeGreaterThan(0);
+    expect(res.body.lineas_importadas).toBe(1);
+    expect(res.body.total_declarado).toBe(100);
+    expect(res.body.validacion).toMatchObject({
+      tipo: "compra",
+      puede_confirmar: true,
+      tiene_adjunto: true,
+      total_xml: 100,
+    });
+
+    const [adjunto] = await pool.query<RowDataPacket[]>(
+      "SELECT invoice_id, mime FROM purchase_invoice_attachments WHERE id = ?",
+      [res.body.adjunto_id]
+    );
+    expect(adjunto[0].mime).toBe("application/xml");
+    expect(Number(adjunto[0].invoice_id)).toBe(Number(res.body.id));
+    expect((await confirmar(res.body.id, admin)).status).toBe(200);
+
+    const [producto] = await consultar("SELECT stock_actual FROM products WHERE id = ?", [productId]);
+    expect(Number(producto.stock_actual)).toBe(11);
+  });
+
+  it("rechaza XML con DTD y SKU desconocido al importar", async () => {
+    const conDtd = Buffer.from(`<!DOCTYPE f [<!ENTITY x SYSTEM "file:///etc/passwd">]><f/>`);
+    const rechazado = await request(app)
+      .post("/api/purchase-prices/importar-xml")
+      .set(bearer(admin.token))
+      .send({ contenido_base64: conDtd.toString("base64") });
+    expect(rechazado.status).toBe(400);
+    expect(rechazado.body.errors.code).toBe("XML_INVALIDO");
+
+    const sinSku = Buffer.from(
+      `<factura><proveedor>Proveedor</proveedor><items><item><sku>NO-EXISTE</sku><cantidad>1</cantidad><precio_unitario>10</precio_unitario></item></items></factura>`
+    );
+    const faltante = await request(app)
+      .post("/api/purchase-prices/importar-xml")
+      .set(bearer(admin.token))
+      .send({ contenido_base64: sinSku.toString("base64") });
+    expect(faltante.status).toBe(400);
+    expect(faltante.body.errors.code).toBe("XML_INVALIDO");
+  });
+
+  it("el rol consulta no puede importar XML", async () => {
+    const consulta = await userWithToken("consulta");
+    const xml = Buffer.from(
+      `<factura><proveedor>Proveedor</proveedor><items><item><sku>P-COMPRA</sku><cantidad>1</cantidad><precio_unitario>100</precio_unitario></item></items></factura>`
+    );
+    const res = await request(app)
+      .post("/api/purchase-prices/importar-xml")
+      .set(bearer(consulta.token))
+      .send({ contenido_base64: xml.toString("base64") });
+    expect(res.status).toBe(403);
+  });
+
+  it("el operador importa sin ver importes", async () => {
+    const xml = Buffer.from(
+      `<factura><proveedor>Proveedor</proveedor><items><item><sku>P-COMPRA</sku><cantidad>1</cantidad><precio_unitario>100</precio_unitario></item></items><total>100</total></factura>`
+    );
+    const res = await request(app)
+      .post("/api/purchase-prices/importar-xml")
+      .set(bearer(operador.token))
+      .send({ contenido_base64: xml.toString("base64") });
+
+    expect(res.status).toBe(201);
+    expect(res.body.total_declarado).toBeNull();
+    expect(JSON.stringify(res.body)).not.toContain("precio_unitario");
+    expect(JSON.stringify(res.body)).not.toContain("variacion_pct");
+  });
+
+  it("importa el formato Invoice/LineItems sin SKU y respeta el IVA", async () => {
+    const [categoria] = await consultar("SELECT id FROM categories LIMIT 1");
+    const creado = await request(app)
+      .post("/api/products")
+      .set(bearer(admin.token))
+      .send({
+        sku: "SERV-CONS",
+        nombre: "Servicio de consultoría",
+        category_id: Number(categoria.id),
+        precio: 100000,
+        costo: 50000,
+        stock_minimo: 0,
+      });
+    expect(creado.status).toBe(201);
+    const productId = Number(creado.body.id);
+
+    const xml = `<?xml version="1.0" encoding="UTF-8"?>
+<Invoice>
+  <InvoiceNumber>FAC-001</InvoiceNumber>
+  <IssueDate>2026-11-28</IssueDate>
+  <Currency>COP</Currency>
+  <Supplier>
+    <Name>Comercializadora Ejemplo S.A.S.</Name>
+    <TaxId>900123456-7</TaxId>
+  </Supplier>
+  <Customer>
+    <Name>Cliente Prueba</Name>
+    <TaxId>1020304050</TaxId>
+  </Customer>
+  <LineItems>
+    <Item>
+      <Description>Servicio de consultoría</Description>
+      <Quantity>1</Quantity>
+      <UnitPrice>100000.00</UnitPrice>
+      <TaxRate>0.19</TaxRate>
+      <LineTotal>119000.00</LineTotal>
+    </Item>
+  </LineItems>
+  <Totals>
+    <Subtotal>100000.00</Subtotal>
+    <TaxTotal>19000.00</TaxTotal>
+    <PayableAmount>119000.00</PayableAmount>
+  </Totals>
+</Invoice>`;
+    const res = await request(app)
+      .post("/api/purchase-prices/importar-xml")
+      .set(bearer(admin.token))
+      .send({ contenido_base64: Buffer.from(xml).toString("base64") });
+
+    expect(res.status).toBe(201);
+    expect(res.body.total_declarado).toBe(119000);
+    expect(res.body.validacion).toMatchObject({
+      puede_confirmar: true,
+      tiene_adjunto: true,
+      total_xml: 119000,
+    });
+
+    const [factura] = await consultar("SELECT total_neto FROM invoices WHERE id = ?", [res.body.id]);
+    expect(Number(factura.total_neto)).toBe(119000);
+    expect((await confirmar(res.body.id, admin)).status).toBe(200);
+
+    const [producto] = await consultar("SELECT stock_actual FROM products WHERE id = ?", [productId]);
+    expect(Number(producto.stock_actual)).toBe(1);
+  });
+
+  it("importa una factura UBL 2.1 de la DIAN con el IVA global", async () => {
+    const [categoria] = await consultar("SELECT id FROM categories LIMIT 1");
+    const creado = await request(app)
+      .post("/api/products")
+      .set(bearer(admin.token))
+      .send({
+        sku: "SERV-UBL",
+        nombre: "Servicio de consultoría tecnológica",
+        category_id: Number(categoria.id),
+        precio: 100000,
+        costo: 50000,
+        stock_minimo: 0,
+      });
+    expect(creado.status).toBe(201);
+    const productId = Number(creado.body.id);
+
+    const xml = `<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<Invoice xmlns="urn:oasis:names:specification:ubl:schema:xsd:Invoice-2"
+         xmlns:cac="urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2"
+         xmlns:cbc="urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2"
+         xmlns:ext="urn:oasis:names:specification:ubl:schema:xsd:CommonExtensionComponents-2"
+         xmlns:sts="dian:gov:co:facturaelectronica:Structures-2-1">
+  <ext:UBLExtensions>
+    <ext:UBLExtension>
+      <ext:ExtensionContent>
+        <sts:DianExtensions>
+          <sts:InvoiceControl>
+            <sts:InvoiceAuthorization>18760000001</sts:InvoiceAuthorization>
+            <sts:AuthorizedInvoices>
+              <sts:Prefix>SETP</sts:Prefix>
+            </sts:AuthorizedInvoices>
+          </sts:InvoiceControl>
+        </sts:DianExtensions>
+      </ext:ExtensionContent>
+    </ext:UBLExtension>
+  </ext:UBLExtensions>
+  <cbc:UBLVersionID>UBL 2.1</cbc:UBLVersionID>
+  <cbc:CustomizationID>10</cbc:CustomizationID>
+  <cbc:ProfileExecutionID>2</cbc:ProfileExecutionID>
+  <cbc:ID>SETP990000001</cbc:ID>
+  <cbc:UUID schemeID="2" schemeName="CUFE-SHA384">a1b2c3d4e5f6</cbc:UUID>
+  <cbc:IssueDate>2026-11-28</cbc:IssueDate>
+  <cbc:InvoiceTypeCode>01</cbc:InvoiceTypeCode>
+  <cbc:DocumentCurrencyCode>COP</cbc:DocumentCurrencyCode>
+  <cac:AccountingSupplierParty>
+    <cbc:AdditionalAccountID>1</cbc:AdditionalAccountID>
+    <cac:Party>
+      <cac:PartyTaxScheme>
+        <cbc:RegistrationName>EMPRESA EJEMPLO S.A.S.</cbc:RegistrationName>
+        <cbc:CompanyID schemeID="7" schemeName="31">900123456</cbc:CompanyID>
+        <cac:TaxScheme>
+          <cbc:ID>01</cbc:ID>
+          <cbc:Name>IVA</cbc:Name>
+        </cac:TaxScheme>
+      </cac:PartyTaxScheme>
+    </cac:Party>
+  </cac:AccountingSupplierParty>
+  <cac:TaxTotal>
+    <cbc:TaxAmount currencyID="COP">19000.00</cbc:TaxAmount>
+    <cac:TaxSubtotal>
+      <cbc:TaxableAmount currencyID="COP">100000.00</cbc:TaxableAmount>
+      <cac:TaxCategory>
+        <cbc:Percent>19.00</cbc:Percent>
+      </cac:TaxCategory>
+    </cac:TaxSubtotal>
+  </cac:TaxTotal>
+  <cac:LegalMonetaryTotal>
+    <cbc:PayableAmount currencyID="COP">119000.00</cbc:PayableAmount>
+  </cac:LegalMonetaryTotal>
+  <cac:InvoiceLine>
+    <cbc:ID>1</cbc:ID>
+    <cbc:InvoicedQuantity unitCode="94">1.00</cbc:InvoicedQuantity>
+    <cbc:LineExtensionAmount currencyID="COP">100000.00</cbc:LineExtensionAmount>
+    <cac:Item>
+      <cbc:Description>Servicio de consultoría tecnológica</cbc:Description>
+    </cac:Item>
+    <cac:Price>
+      <cbc:PriceAmount currencyID="COP">100000.00</cbc:PriceAmount>
+    </cac:Price>
+  </cac:InvoiceLine>
+</Invoice>`;
+    const res = await request(app)
+      .post("/api/purchase-prices/importar-xml")
+      .set(bearer(admin.token))
+      .send({ contenido_base64: Buffer.from(xml).toString("base64") });
+
+    expect(res.status, JSON.stringify(res.body)).toBe(201);
+    expect(res.body.total_declarado).toBe(119000);
+    expect(res.body.validacion).toMatchObject({
+      puede_confirmar: true,
+      tiene_adjunto: true,
+      total_xml: 119000,
+    });
+
+    // El consecutivo es de la aplicación; el número del proveedor queda en notas.
+    const [factura] = await consultar("SELECT total_neto, notas FROM invoices WHERE id = ?", [
+      res.body.id,
+    ]);
+    expect(String(factura.notas)).toContain("SETP990000001");
+    expect(Number(factura.total_neto)).toBe(119000);
+    expect((await confirmar(res.body.id, admin)).status).toBe(200);
+
+    const [producto] = await consultar("SELECT stock_actual FROM products WHERE id = ?", [productId]);
+    expect(Number(producto.stock_actual)).toBe(1);
+  });
 });
