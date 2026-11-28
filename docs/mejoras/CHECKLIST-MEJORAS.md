@@ -92,7 +92,7 @@
 | MEJ-014 | Cookie `HttpOnly` + CSRF | ○ Pendiente | Migrar refresco a cookie y exigir CSRF | — | — |
 | MEJ-015 | Monitorización de errores | ○ Pendiente | Eventos en base y panel de administración | DEC-09 | — |
 | MEJ-016 | Límite compartido de peticiones | ○ Pendiente | Contador en MariaDB; conservar cabeceras | — | — |
-| MEJ-013 | Correo entrante de facturas | ○ Pendiente | Subir `.eml` o XML y reutilizar MEJ-009 | DEC-04, DEC-05 | — |
+| MEJ-013 | Correo entrante de facturas | ○ Pendiente | Procesar XML suelto o ZIP con XML y PDF | DEC-04, DEC-05 | — |
 | MEJ-023 | Centro de notificaciones | ○ Pendiente | SSE con sondeo de respaldo y preferencias | DEC-11 | — |
 
 ### Criterio de aceptación y orden
@@ -103,7 +103,7 @@
 - **Orden:** base y migración → MEJ-014 → estabilidad (MEJ-015, MEJ-016, MEJ-012) → comunicaciones (MEJ-011, MEJ-013, MEJ-023) → cierre con OpenAPI, contrato y pruebas.
 - **MEJ-014:** el refresco vive en cookie `HttpOnly`; las peticiones que cambian datos exigen CSRF; compatibilidad temporal con `Authorization`.
 - **MEJ-011:** envío desde el detalle de factura; sin SMTP el mensaje queda en la bandeja y se puede reintentar.
-- **MEJ-013:** el adjunto se convierte en borrador con el importador de MEJ-009; el remitente queda en notas.
+- **MEJ-013:** el correo puede traer el XML suelto, o un ZIP con XML y PDF. Se toma el **XML como documento fiscal** y el PDF solo como representación gráfica; se abre el ZIP, se elige el XML y se convierte en borrador con el importador de MEJ-009. El remitente y el nombre del archivo quedan en notas. El PDF se guarda como adjunto de apoyo, nunca como fuente de los datos. No se valida firma digital, CUFE ni Anexo Técnico (DEC-04). Referencia real: el flujo de facturas electrónicas enviadas desde Siigo e importadas como compra o gasto desde XML o ZIP.
 - **MEJ-023:** campana con aprobaciones, stock y cobros; se puede marcar como leído y elegir los tipos que se muestran.
 
 ## Fase D · Condicionados

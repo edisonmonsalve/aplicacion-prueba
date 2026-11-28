@@ -11,6 +11,8 @@ Facturación no se cierra en un solo bloque de futuro. Varias de sus mejoras com
 
 Las ideas nuevas **no tienen ID todavía**. Reciben un ID `MEJ-…` cuando entran a una fase, de modo que el contador actual (**15 de 30 cerradas**) no cambia solo por listarlas. Las mejoras ya registradas conservan su ID.
 
+**Ejemplo real de referencia (MEJ-013).** Las facturas electrónicas emitidas desde Siigo llegan al correo con el XML oficial ante la DIAN y su representación gráfica en PDF, a veces dentro de un ZIP. Para la aplicación el XML manda: de ahí se leen los datos para registrar la compra o el gasto; el PDF es solo apoyo visual. El ZIP se abre y se importa el XML con el importador de MEJ-009. No se validan firma digital, CUFE ni Anexo Técnico (DEC-04).
+
 ## 1. Funcionalidad
 
 | Idea | Estado | Comentario |
@@ -18,8 +20,8 @@ Las ideas nuevas **no tienen ID todavía**. Reciben un ID `MEJ-…` cuando entra
 | Factura desde cotización | ✅ Hecho | Con control de entrega de stock |
 | Importar XML de proveedores | ✅ Hecho | MEJ-009: español, `Invoice` y UBL 2.1 |
 | Exportar XML DIAN | ✅ Hecho | MEJ-026: borrador para revisión |
-| Correo entrante de facturas | ○ Pendiente | MEJ-013; reutiliza el importador |
-| Envío por correo al confirmar | ○ Pendiente | MEJ-011; falta proveedor (DEC-05) |
+| Correo entrante de facturas | ○ Pendiente | MEJ-013; XML suelto o ZIP con XML y PDF, reutiliza MEJ-009 |
+| Envío por correo al confirmar | ○ Pendiente | MEJ-011; bandeja local y SMTP opcional (DEC-05) |
 | OCR de PDF y facturas físicas | ○ Pendiente | MEJ-018 |
 | Facturación electrónica con PAC | ○ Pendiente | MEJ-019; es la transmisión real |
 | Plantillas de líneas repetitivas | 💡 Idea nueva | Útil para servicios fijos |
@@ -48,7 +50,7 @@ Las ideas nuevas **no tienen ID todavía**. Reciben un ID `MEJ-…` cuando entra
 | Cotización aprobada → borrador de factura | 💡 Idea nueva | Hoy el paso es manual |
 | Envío automático al confirmar | ○ Pendiente | MEJ-011 |
 | Recordatorios de vencimiento y cobro | 💡 Idea nueva | Se conecta con MEJ-023 y DEC-11 |
-| Importación desde correo | ○ Pendiente | MEJ-013 |
+| Importación desde correo | ○ Pendiente | MEJ-013; abrir ZIP y elegir el XML fiscal |
 | Conciliación automática de pagos | 💡 Idea nueva | Aprovecha el módulo de conciliación |
 | Reglas de aprobación por monto/tipo | ◐ Parcial | MEJ-003 ya cubre variación de precios |
 | Asientos contables al confirmar | ✅ Hecho | IVA, ingreso, cartera e inventario |
@@ -109,7 +111,7 @@ Las ideas nuevas **no tienen ID todavía**. Reciben un ID `MEJ-…` cuando entra
 | Idea | Estado | Comentario |
 | --- | --- | --- |
 | Facturación electrónica DIAN | ○ Pendiente | MEJ-019, con PAC y ambiente de habilitación |
-| CUFE, firma y Anexo Técnico | ○ Pendiente | MEJ-019; MEJ-026 solo prepara el XML |
+| CUFE, firma y Anexo Técnico | ○ Pendiente | MEJ-019; MEJ-026 solo prepara el XML; la importación (MEJ-009/013) no valida estos datos |
 | Resolución, rango y autorización | 💡 Idea nueva | Se conecta con sistematización |
 | Conservación y auditoría documental | ◐ Parcial | Existe auditoría; falta política de retención |
 | Validación de RUT/NIT | 💡 Idea nueva | Apoya al emisor y al adquiriente |
