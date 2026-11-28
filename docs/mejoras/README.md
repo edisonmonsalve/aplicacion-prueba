@@ -31,7 +31,8 @@
 > Fase A cerrada: 7 mejoras hechas; DEC-03, DEC-08 y DEC-10 ratificados. PR **#53** desde
 > `feat/fase-a-orden`, no desde `main`. El aviso de stock ya no estorba en el menú lateral: queda
 > en el header. Ideas nuevas registradas: MEJ-023, MEJ-024 y MEJ-025. En esta rama se añade
-> el exportador XML DIAN (MEJ-026), que prepara el terreno para MEJ-019.
+> el exportador XML DIAN (MEJ-026), que prepara el terreno para MEJ-019. El detalle de facturación
+> por tema está en el [inventario](FACTURACION.md).
 
 ## Todas las mejoras
 
@@ -93,6 +94,7 @@ Orden sugerido por fase y dependencias. El ID es el identificador estable.
 ## Enlaces
 
 - [Checklist](CHECKLIST-MEJORAS.md)
+- [Inventario de facturación](FACTURACION.md)
 - [Operación](../OPERACION.md)
 - [Política de seguridad](../../SECURITY.md)
 - [Contrato OpenAPI](../api/openapi.json)

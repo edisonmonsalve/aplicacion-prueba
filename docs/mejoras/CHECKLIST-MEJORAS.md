@@ -13,6 +13,7 @@
 - Las configuraciones se reconocen como tal y quedan documentadas con su efecto.
 - Antes de cerrar una mejora se revisa a qué otras partes afecta y si comparte piezas con otra mejora.
 - Si una mejora destapa una parte incompleta, se cierra dentro de la misma fase.
+- El [inventario de facturación](FACTURACION.md) lista las ideas por tema; las ideas nuevas esperan a entrar en una fase para recibir ID.
 
 ## Resumen
 
@@ -164,6 +165,7 @@
 ## Enlaces
 
 - [Tablero](README.md)
+- [Inventario de mejoras de facturación](FACTURACION.md)
 - [Operación](../OPERACION.md)
 - [Política de seguridad](../../SECURITY.md)
 - [Contrato OpenAPI](../api/openapi.json)
