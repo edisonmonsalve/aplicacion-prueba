@@ -13,9 +13,15 @@ import { rowToLine } from "./invoices.shared.js";
 const dinero = (valor: unknown) => roundMoney(Number(valor ?? 0)).toFixed(2);
 
 function escapar(valor: unknown) {
-  return String(valor ?? "")
-    // Los caracteres de control rompen el documento XML.
-    .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, "")
+  const limpio = String(valor ?? "")
+    .split("")
+    // Los caracteres de control rompen el documento XML; conservamos tabulación y saltos.
+    .filter((caracter) => {
+      const codigo = caracter.charCodeAt(0);
+      return codigo >= 32 || codigo === 9 || codigo === 10 || codigo === 13;
+    })
+    .join("");
+  return limpio
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;")
