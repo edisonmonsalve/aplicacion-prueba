@@ -13,7 +13,7 @@ import {
   Tag,
   Typography,
 } from "antd";
-import { PrinterOutlined } from "@ant-design/icons";
+import { DownloadOutlined, PrinterOutlined } from "@ant-design/icons";
 import { isAxiosError } from "axios";
 import { useNavigate, useParams } from "react-router-dom";
 import { useAuth } from "@/context/AuthContext";
@@ -23,9 +23,11 @@ import {
   cancelInvoicePayment,
   confirmInvoice,
   getInvoice,
+  getInvoiceXmlDian,
 } from "@/services/invoicesService";
 import { getFinanceAccounts } from "@/services/financeService";
 import { canWriteFinance } from "@/utils/roles";
+import { downloadXml } from "@/utils/xml";
 import type {
   FinanceAccount,
   InvoiceAdjustment,
@@ -38,6 +40,7 @@ import type {
 import { InvoiceEstadoTag, InvoiceTipoTag, fmtDate, money } from "./InvoiceUtils";
 import PaymentModal from "./PaymentModal";
 import InvoiceAdjustmentModal from "./InvoiceAdjustmentModal";
+import ValidacionCompraPanel from "./ValidacionCompraPanel";
 import PageHeader from "@/components/PageHeader";
 import EmptyState from "@/components/EmptyState";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
@@ -106,6 +109,23 @@ export default function InvoiceDetailPage() {
         ? (e.response?.data as { message?: string } | undefined)?.message
         : undefined;
       message.error(msg ?? "No se pudo completar la acción");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const descargarXml = async () => {
+    setBusy(true);
+    try {
+      const xml = await getInvoiceXmlDian(invoiceId);
+      const numero = (invoice?.numero ?? String(invoiceId)).replace(/[^A-Za-z0-9-]/g, "_");
+      downloadXml(`factura-${numero}.xml`, xml);
+      message.success("XML DIAN descargado");
+    } catch (e) {
+      const msg = isAxiosError(e)
+        ? (e.response?.data as { message?: string } | undefined)?.message
+        : undefined;
+      message.error(msg ?? "No se pudo generar el XML");
     } finally {
       setBusy(false);
     }
@@ -302,6 +322,14 @@ export default function InvoiceDetailPage() {
             >
               Imprimir
             </Button>
+            <Button
+              icon={<DownloadOutlined />}
+              disabled={busy}
+              title="Borrador UBL 2.1 para revisión: sin CUFE ni firma"
+              onClick={() => void descargarXml()}
+            >
+              Exportar XML DIAN
+            </Button>
             {canOperate && isDraft && (
               <>
                 <Button type="primary" disabled={busy} onClick={openConfirm}>
@@ -484,6 +512,8 @@ export default function InvoiceDetailPage() {
           </div>
         </div>
       </Card>
+
+      {invoice.tipo === "compra" && <ValidacionCompraPanel invoiceId={invoiceId} />}
 
       {isConfirmed && esCredito && (
         <Card

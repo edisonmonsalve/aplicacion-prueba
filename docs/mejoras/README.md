@@ -7,18 +7,19 @@
 
 ## Progreso
 
-**14 de 29 cerradas (48 %).** Quedan 15 pendientes.
+**15 de 30 cerradas (50 %).** Quedan 15 pendientes.
 
 | Fase | Hechas / total | Avance |
 | --- | :---: | :---: |
 | Base entregada | 4 / 4 | 100 % |
 | A · Orden y quick wins | 7 / 7 | 100 % |
-| B · Inventario y automatización | 3 / 3 | 100 % |
+| B · Inventario y automatización | 4 / 4 | 100 % |
 | C · Comunicaciones y estabilidad | 0 / 7 | 0 % |
 | D · Condicionados | 0 / 8 | 0 % |
-| **Total** | **14 / 29** | **48 %** |
+| **Total** | **15 / 30** | **50 %** |
 
-> Estado: ✅ Hecho · ○ Pendiente.
+> Estado: ✅ Hecho · ○ Pendiente. Criterio de mejora continua: una funcionalidad se entrega completa y
+> se revisa qué otras partes afecta; las configuraciones se documentan como tal.
 
 ## Próximo foco
 
@@ -29,7 +30,8 @@
 
 > Fase A cerrada: 7 mejoras hechas; DEC-03, DEC-08 y DEC-10 ratificados. PR **#53** desde
 > `feat/fase-a-orden`, no desde `main`. El aviso de stock ya no estorba en el menú lateral: queda
-> en el header. Ideas nuevas registradas: MEJ-023, MEJ-024 y MEJ-025.
+> en el header. Ideas nuevas registradas: MEJ-023, MEJ-024 y MEJ-025. En esta rama se añade
+> el exportador XML DIAN (MEJ-026), que prepara el terreno para MEJ-019.
 
 ## Todas las mejoras
 
@@ -47,21 +49,22 @@ Orden sugerido por fase y dependencias. El ID es el identificador estable.
 | 8 | MEJ-008 | Promedio ponderado de inventario | B | ✅ Hecho | DEC-01, DEC-02 |
 | 9 | MEJ-009 | Importación XML de proveedores | B | ✅ Hecho | DEC-04 |
 | 10 | MEJ-010 | Pruebas de carga con k6 | B | ✅ Hecho | — |
-| 11 | MEJ-011 | Envío por correo (no fiscal) | C | ○ Pendiente | DEC-05 |
-| 12 | MEJ-012 | Regresión visual | C | ○ Pendiente | — |
-| 13 | MEJ-014 | Cookie `HttpOnly` + CSRF | C | ○ Pendiente | — |
-| 14 | MEJ-015 | Monitorización de errores | C | ○ Pendiente | DEC-09 |
-| 15 | MEJ-016 | Rate limiting compartido | C | ○ Pendiente | — |
-| 16 | MEJ-013 | Correo entrante de facturas | C | ○ Pendiente | DEC-04 |
-| 17 | MEJ-023 | Centro de notificaciones y acciones | C | ○ Pendiente | DEC-11 |
-| 18 | MEJ-017 | API `/v1` | D | ○ Pendiente | DEC-06 |
-| 19 | MEJ-020 | Vencimientos de producto/lotes | D | ○ Pendiente | DEC-07 |
-| 20 | MEJ-021 | Prometheus y trazas | D | ○ Pendiente | — |
-| 21 | MEJ-022 | Preview público por PR | D | ○ Pendiente | — |
-| 22 | MEJ-018 | OCR para PDF/físicas | D | ○ Pendiente | — |
-| 23 | MEJ-019 | Facturación electrónica DIAN vía PAC | D | ○ Pendiente | — |
-| 24 | MEJ-024 | Asistente IA en la aplicación | D | ○ Pendiente | DEC-12 |
-| 25 | MEJ-025 | Onboarding/welcome con chat IA | D | ○ Pendiente | DEC-13 |
+| 11 | MEJ-026 | Exportar factura en XML DIAN | B | ✅ Hecho | MEJ-019 |
+| 12 | MEJ-011 | Envío por correo (no fiscal) | C | ○ Pendiente | DEC-05 |
+| 13 | MEJ-012 | Regresión visual | C | ○ Pendiente | — |
+| 14 | MEJ-014 | Cookie `HttpOnly` + CSRF | C | ○ Pendiente | — |
+| 15 | MEJ-015 | Monitorización de errores | C | ○ Pendiente | DEC-09 |
+| 16 | MEJ-016 | Rate limiting compartido | C | ○ Pendiente | — |
+| 17 | MEJ-013 | Correo entrante de facturas | C | ○ Pendiente | DEC-04 |
+| 18 | MEJ-023 | Centro de notificaciones y acciones | C | ○ Pendiente | DEC-11 |
+| 19 | MEJ-017 | API `/v1` | D | ○ Pendiente | DEC-06 |
+| 20 | MEJ-020 | Vencimientos de producto/lotes | D | ○ Pendiente | DEC-07 |
+| 21 | MEJ-021 | Prometheus y trazas | D | ○ Pendiente | — |
+| 22 | MEJ-022 | Preview público por PR | D | ○ Pendiente | — |
+| 23 | MEJ-018 | OCR para PDF/físicas | D | ○ Pendiente | — |
+| 24 | MEJ-019 | Facturación electrónica DIAN vía PAC | D | ○ Pendiente | — |
+| 25 | MEJ-024 | Asistente IA en la aplicación | D | ○ Pendiente | DEC-12 |
+| 26 | MEJ-025 | Onboarding/welcome con chat IA | D | ○ Pendiente | DEC-13 |
 
 ## Decisiones que bloquean
 

@@ -7470,6 +7470,71 @@
         }
       }
     },
+    "/api/invoices/{id}/xml-dian": {
+      "get": {
+        "operationId": "getApiInvoicesIdXmlDian",
+        "tags": [
+          "Facturación y cartera"
+        ],
+        "summary": "Exportar la factura como XML UBL 2.1 de la DIAN",
+        "description": "Devuelve application/xml con la estructura UBL 2.1 de la DIAN. Es un borrador para revisión: no incluye CUFE, firma ni autorización de numeración; para transmitirla se necesita un PAC.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/IdParam"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operación completada"
+          },
+          "400": {
+            "description": "Datos inválidos (errores de validación)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Token ausente, inválido o expirado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Rol sin permiso para esta operación",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error interno del servidor",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/invoices/{id}": {
       "get": {
         "operationId": "getApiInvoicesId",
@@ -7984,7 +8049,7 @@
         "tags": [
           "Precios de compra"
         ],
-        "summary": "Importar un XML de ejemplo como borrador de compra (MEJ-009)",
+        "summary": "Importar un XML de compra como borrador: etiquetas en español, Invoice/LineItems o UBL 2.1 de la DIAN (MEJ-009)",
         "parameters": [],
         "responses": {
           "201": {

@@ -272,44 +272,71 @@ export async function importarFacturaXml(input: ImportInput, actor: AuthUser) {
     throw new HttpError(400, (err as Error).message, { code: CODIGOS_COMPRA.XML_INVALIDO });
   }
 
-  // Un mismo SKU repetido se agrupa solo si el precio coincide; si difiere,
-  // elegir uno sería inventar una cifra contable.
-  const lineas = new Map<string, { sku: string; cantidad: number; precio_unitario: number }>();
+  // La referencia de cada línea es el SKU o, si el XML no lo trae, su
+  // descripción exacta. Se agrupa solo si precio e impuesto coinciden: elegir
+  // uno entre varios sería inventar una cifra contable.
+  const lineas = new Map<string, (typeof factura.items)[number]>();
   for (const linea of factura.items) {
-    const actual = lineas.get(linea.sku);
+    const referencia = (linea.sku ?? linea.descripcion)!;
+    const clave = referencia.trim().toLowerCase();
+    const actual = lineas.get(clave);
     if (!actual) {
-      lineas.set(linea.sku, { ...linea });
+      lineas.set(clave, { ...linea });
       continue;
     }
-    if (actual.precio_unitario !== linea.precio_unitario) {
-      throw new HttpError(400, `El SKU ${linea.sku} tiene precios distintos en el XML`, {
+    if (
+      actual.precio_unitario !== linea.precio_unitario ||
+      actual.impuesto_pct !== linea.impuesto_pct
+    ) {
+      throw new HttpError(400, `La referencia ${referencia} tiene valores distintos en el XML`, {
         code: CODIGOS_COMPRA.XML_INVALIDO,
       });
     }
     actual.cantidad += linea.cantidad;
   }
 
-  const skus = [...lineas.keys()];
-  const marcadores = skus.map(() => "?").join(", ");
+  const referencias = [...lineas.keys()];
+  const condiciones = referencias.map(() => "(LOWER(sku) = ? OR LOWER(nombre) = ?)").join(" OR ");
   const [productos] = await pool.query<RowDataPacket[]>(
-    `SELECT id, sku FROM products WHERE sku IN (${marcadores})`,
-    skus
+    `SELECT id, sku, nombre FROM products WHERE ${condiciones}`,
+    referencias.flatMap((referencia) => [referencia, referencia])
   );
-  const porSku = new Map(productos.map((p) => [String(p.sku), Number(p.id)]));
-  const faltantes = skus.filter((sku) => !porSku.has(sku));
-  if (faltantes.length > 0) {
-    throw new HttpError(400, `SKUs no encontrados en el catálogo: ${faltantes.join(", ")}`, {
-      code: CODIGOS_COMPRA.XML_INVALIDO,
-    });
+  const coincidencias = new Map<string, number[]>();
+  for (const producto of productos) {
+    for (const valor of [String(producto.sku), String(producto.nombre)]) {
+      const clave = valor.trim().toLowerCase();
+      const ids = coincidencias.get(clave) ?? [];
+      ids.push(Number(producto.id));
+      coincidencias.set(clave, ids);
+    }
+  }
+  const productosPorLinea = new Map<string, number>();
+  for (const clave of referencias) {
+    const linea = lineas.get(clave)!;
+    const referencia = linea.sku ?? linea.descripcion!;
+    const ids = [...new Set(coincidencias.get(clave) ?? [])];
+    if (ids.length === 0) {
+      throw new HttpError(400, `Producto no encontrado en el catálogo: ${referencia}`, {
+        code: CODIGOS_COMPRA.XML_INVALIDO,
+      });
+    }
+    if (ids.length > 1) {
+      throw new HttpError(
+        400,
+        `Varios productos coinciden con "${referencia}"; usa el SKU en el XML`,
+        { code: CODIGOS_COMPRA.XML_INVALIDO }
+      );
+    }
+    productosPorLinea.set(clave, ids[0]);
   }
 
   const { createInvoiceSchema } = await import("../invoices/invoices.schema.js");
   const { createInvoice } = await import("../invoices/invoices.service.js");
-  const items = [...lineas.values()].map((linea) => ({
-    product_id: porSku.get(linea.sku)!,
+  const items = [...lineas.entries()].map(([clave, linea]) => ({
+    product_id: productosPorLinea.get(clave)!,
     cantidad: linea.cantidad,
     precio_unitario: linea.precio_unitario,
-    impuesto_pct: 0,
+    impuesto_pct: linea.impuesto_pct,
   }));
 
   const invoiceInput = createInvoiceSchema.parse({
@@ -334,7 +361,8 @@ export async function importarFacturaXml(input: ImportInput, actor: AuthUser) {
       numero: invoice.numero,
       adjunto_id: adjunto.id,
       lineas_importadas: items.length,
-      total_declarado: factura.total_declarado,
+      // El operador revisa el borrador, pero no ve importes (DEC-03).
+      total_declarado: actor.rol === "operador" ? null : factura.total_declarado,
       validacion,
     };
   } catch (err) {

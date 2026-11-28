@@ -886,6 +886,7 @@ export type ApiRoutes =
   | "POST /api/invoices/{id}/notas/{adjustmentId}/anular"
   | "GET /api/invoices"
   | "POST /api/invoices"
+  | "GET /api/invoices/{id}/xml-dian"
   | "GET /api/invoices/{id}"
   | "PUT /api/invoices/{id}"
   | "DELETE /api/invoices/{id}"
@@ -1134,6 +1135,7 @@ export type ApiOperationId =
   | "postApiInvoicesIdNotasAdjustmentIdAnular"
   | "getApiInvoices"
   | "postApiInvoices"
+  | "getApiInvoicesIdXmlDian"
   | "getApiInvoicesId"
   | "putApiInvoicesId"
   | "deleteApiInvoicesId"
@@ -1254,6 +1256,7 @@ export const apiEndpoints = {
   "postApiInvoicesIdNotasAdjustmentIdAnular": { method: "POST", path: "/api/invoices/{id}/notas/{adjustmentId}/anular" },
   "getApiInvoices": { method: "GET", path: "/api/invoices" },
   "postApiInvoices": { method: "POST", path: "/api/invoices" },
+  "getApiInvoicesIdXmlDian": { method: "GET", path: "/api/invoices/{id}/xml-dian" },
   "getApiInvoicesId": { method: "GET", path: "/api/invoices/{id}" },
   "putApiInvoicesId": { method: "PUT", path: "/api/invoices/{id}" },
   "deleteApiInvoicesId": { method: "DELETE", path: "/api/invoices/{id}" },

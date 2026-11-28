@@ -24,6 +24,12 @@ export const getInvoice = async (id: number) =>
     params: { id },
   })).data;
 
+/** MEJ-026: XML UBL 2.1 de la DIAN para revisión, sin CUFE ni firma. */
+export const getInvoiceXmlDian = async (id: number) =>
+  (await apiRequest<"GET /api/invoices/{id}/xml-dian", string>("GET /api/invoices/{id}/xml-dian", {
+    params: { id },
+  })).data;
+
 export const createInvoice = async (input: InvoiceInput) =>
   (
     await apiRequest<"POST /api/invoices", { id: number; numero: string; tipo: string }>(

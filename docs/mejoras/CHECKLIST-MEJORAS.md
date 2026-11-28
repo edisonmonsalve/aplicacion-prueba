@@ -7,16 +7,23 @@
 
 **Estado:** ✅ Hecho · ○ Pendiente.
 
+## Principio de mejora continua
+
+- Una mejora funcional se entrega completa: se puede usar desde la aplicación, no solo desde la API.
+- Las configuraciones se reconocen como tal y quedan documentadas con su efecto.
+- Antes de cerrar una mejora se revisa a qué otras partes afecta y si comparte piezas con otra mejora.
+- Si una mejora destapa una parte incompleta, se cierra dentro de la misma fase.
+
 ## Resumen
 
 | Fase | Total | Hechas | Pendientes |
 | --- | ---: | ---: | ---: |
 | Base entregada | 4 | 4 | 0 |
 | A · Orden | 7 | 7 | 0 |
-| B · Inventario | 3 | 1 | 2 |
+| B · Inventario | 4 | 4 | 0 |
 | C · Comunicaciones | 7 | 0 | 7 |
 | D · Condicionados | 8 | 0 | 8 |
-| **Total** | **29** | **12** | **17** |
+| **Total** | **30** | **15** | **15** |
 
 ## Base entregada
 
@@ -47,8 +54,30 @@
 | ID | Mejora | Estado | Siguiente paso | Decisión | Registro |
 | --- | --- | :---: | --- | --- | --- |
 | MEJ-008 | Promedio ponderado | ✅ Hecho | — | DEC-01, DEC-02 | `feat/fase-b-inventario` |
-| MEJ-009 | Importación XML de proveedores | ✅ Hecho | — | DEC-04 | `feat/fase-b-inventario` |
+| MEJ-009 | Importación XML de proveedores | ✅ Hecho | — | DEC-04 | `feat/fase-b-inventario` (API, pantalla y E2E; español, Invoice y UBL 2.1) |
 | MEJ-010 | Pruebas de carga con k6 | ✅ Hecho | — | — | `scripts/k6/` |
+| MEJ-026 | Exportar factura en XML DIAN | ✅ Hecho | — | MEJ-019 | `feat/fase-b-inventario` (endpoint y descarga en el detalle) |
+
+### Formatos admitidos por el importador
+
+| Formato | Identificación del proveedor | Impuesto |
+| --- | --- | --- |
+| Etiquetas en español (`factura`, `proveedor`, `item`) | `razon_social` o `proveedor` | `impuesto_pct` por línea, opcional |
+| `Invoice` / `LineItems` | `Supplier/Name` y `TaxId` | `TaxRate` por línea, opcional |
+| UBL 2.1 de la DIAN | `AccountingSupplierParty/RegistrationName` y `CompanyID` | `TaxTotal/Percent`, global |
+
+- El producto se resuelve por SKU o por descripción exacta; si hay ambigüedad, el XML debe usar el SKU.
+- Las cantidades deben ser enteras positivas porque alimentan movimientos de stock.
+- La factura toma el consecutivo de la aplicación; el número del XML se guarda en las notas.
+- El piloto no emite ni valida firma digital, CUFE ni el Anexo Técnico; eso corresponde a MEJ-019.
+
+### Alcance del exportador XML DIAN
+
+- `GET /api/invoices/{id}/xml-dian` devuelve UBL 2.1 con emisor, adquiriente, impuestos por tasa y totales.
+- En ventas emite la empresa configurada; en compras emite el proveedor y la empresa aparece como adquiriente.
+- Usa el consecutivo de la aplicación, `ProfileExecutionID=2` (pruebas) y el total neto como `PayableAmount`.
+- No incluye CUFE, firma, rango de autorización ni validación del Anexo Técnico: para transmitir se necesita un PAC (MEJ-019).
+- Botón «Exportar XML DIAN» en el detalle, disponible para los cuatro roles.
 
 ## Fase C · Comunicaciones
 
@@ -59,7 +88,7 @@
 | MEJ-014 | Cookie `HttpOnly` + CSRF | ○ Pendiente | Diseñar compatibilidad | — | — |
 | MEJ-015 | Monitorización de errores | ○ Pendiente | Elegir proveedor | DEC-09 | — |
 | MEJ-016 | Rate limiting compartido | ○ Pendiente | Confirmar réplicas | — | — |
-| MEJ-013 | Correo entrante de facturas | ○ Pendiente | Crear buzón dedicado | DEC-04 | — |
+| MEJ-013 | Correo entrante de facturas | ○ Pendiente | Reutilizar el importador de MEJ-009 | DEC-04 | — |
 | MEJ-023 | Centro de notificaciones y acciones | ○ Pendiente | Decidir tiempo real y agrupación | DEC-11 | — |
 
 ## Fase D · Condicionados
@@ -74,6 +103,16 @@
 | MEJ-019 | Facturación electrónica vía PAC | ○ Pendiente | Seleccionar PAC | — | — |
 | MEJ-024 | Asistente IA en la aplicación | ○ Pendiente | Definir caso de uso, proveedor y privacidad | DEC-12 | — |
 | MEJ-025 | Onboarding/welcome con chat IA | ○ Pendiente | Definir guion y alcance del chat | DEC-13 | — |
+
+## Relaciones entre mejoras
+
+| Origen | Afecta a | Efecto compartido |
+| --- | --- | --- |
+| MEJ-008 | Balance, rotación, dashboard, COGS y conciliación | Todos valoran con `costo_promedio` desde V034 |
+| MEJ-009 | MEJ-003 y MEJ-013 | El XML se convierte en borrador y pasa por la validación de precios; el futuro correo entrante reutilizará el mismo importador |
+| MEJ-009 | Detalle de factura | La validación de compra y las aprobaciones ya se pueden ver y gestionar en la pantalla |
+| MEJ-010 | Ninguna pantalla | Es una herramienta externa: scripts y documentación, sin cambios en la UI |
+| MEJ-026 | MEJ-019, detalle de factura, CompanySettings | Reutiliza los totales y los datos de la empresa; el futuro PAC tomará este XML como punto de partida |
 
 ## Decisiones
 
@@ -117,6 +156,10 @@
 | 2026-11-28 | MEJ-008 implementada: V034, valoración con promedio y contrato OpenAPI actualizado |
 | 2026-11-28 | DEC-04 ratificada: piloto de XML de ejemplo; k6 se ejecuta en local con datos sintéticos |
 | 2026-11-28 | MEJ-009 y MEJ-010 implementadas: importador piloto y scripts k6 |
+| 2026-11-28 | Principio de mejora continua y relaciones entre mejoras registrados; importación y aprobación usables desde la UI |
+| 2026-11-28 | Importador ampliado con el formato Invoice/LineItems real: descripción, IVA y PayableAmount |
+| 2026-11-28 | Importador ampliado con UBL 2.1 de la DIAN: emisor, impuesto global, líneas y ejemplos en la pantalla |
+| 2026-11-28 | MEJ-026: exportación de facturas a XML UBL 2.1 de la DIAN desde el detalle |
 
 ## Enlaces
 
