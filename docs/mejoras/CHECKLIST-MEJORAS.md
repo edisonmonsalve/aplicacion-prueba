@@ -22,9 +22,9 @@
 | Base entregada | 4 | 4 | 0 |
 | A · Orden | 7 | 7 | 0 |
 | B · Inventario | 4 | 4 | 0 |
-| C · Comunicaciones | 7 | 6 | 1 |
+| C · Comunicaciones | 7 | 7 | 0 |
 | D · Condicionados | 8 | 0 | 8 |
-| **Total** | **30** | **21** | **9** |
+| **Total** | **30** | **22** | **8** |
 
 ## Base entregada
 
@@ -88,14 +88,15 @@
 | ID | Mejora | Estado | Siguiente paso | Decisión | Registro |
 | --- | --- | :---: | --- | --- | --- |
 | MEJ-011 | Envío por correo (no fiscal) | ✅ Hecho | Bandeja local, vista previa, reintento y SMTP opcional | DEC-05 | PR #55 |
-| MEJ-012 | Regresión visual | ○ Pendiente | Capturas de pantallas estables | — | — |
+| MEJ-012 | Regresión visual | ✅ Hecho | Tres capturas estables en Playwright | — | PR #55 |
 | MEJ-014 | Cookie `HttpOnly` + CSRF | ✅ Hecho | Refresco en cookie y cabecera en mutaciones | — | PR #55 |
 | MEJ-015 | Monitorización de errores | ✅ Hecho | Eventos en base, sin secretos y solo para administrador | DEC-09 | PR #55 |
 | MEJ-016 | Límite compartido de peticiones | ✅ Hecho | Contador en MariaDB; mismas cabeceras y respuestas | — | PR #55 |
 | MEJ-013 | Correo entrante de facturas | ✅ Hecho | XML suelto, ZIP con XML y PDF, y archivos .eml | DEC-04, DEC-05 | PR #55 |
 | MEJ-023 | Centro de notificaciones | ✅ Hecho | SSE, sondeo de respaldo y preferencias por tipo | DEC-11 | PR #55 |
 
-> MEJ-012 queda pendiente de forma explícita: las capturas estables se revisarán antes de cerrar la fase.
+> **Fase C cerrada:** 7 de 7 mejoras. MEJ-012 cubre login, importación desde correo y bandeja con
+> capturas estables; las imágenes se renuevan con `npx playwright test e2e/visual.spec.ts --update-snapshots`.
 
 ### Criterio de aceptación y orden
 

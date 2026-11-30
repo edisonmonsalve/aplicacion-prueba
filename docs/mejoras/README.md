@@ -7,7 +7,7 @@
 
 ## Progreso
 
-**21 de 30 cerradas (70 %).** Quedan 9 pendientes.
+**22 de 30 cerradas (73 %).** Quedan 8 pendientes.
 
 | Fase | Hechas / total | Avance |
 | --- | :---: | :---: |

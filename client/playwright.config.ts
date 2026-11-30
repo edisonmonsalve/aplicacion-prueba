@@ -20,8 +20,24 @@ export default defineConfig({
   forbidOnly: isCI,
   retries: isCI ? 2 : 0,
   reporter: isCI ? [["github"], ["html", { open: "never" }]] : "list",
+  // MEJ-012: una sola baseline por navegador, sin sufijo de sistema operativo.
+  // Las fuentes de la interfaz se sirven desde la propia aplicación, así que
+  // Linux y Windows renderizan el mismo texto con la misma tipografía.
+  snapshotPathTemplate: "{testDir}/visual-snapshots/{testFilePath}/{arg}-{projectName}.png",
+  expect: {
+    toHaveScreenshot: {
+      animations: "disabled",
+      caret: "hide",
+      // CSS evita depender del factor de escala del dispositivo; el esquema
+      // claro fija el entorno aunque el CI use otro tema del sistema.
+      scale: "css",
+      maxDiffPixelRatio: 0.02,
+      threshold: 0.2,
+    },
+  },
   use: {
     baseURL: webBaseURL,
+    colorScheme: "light",
     trace: "on-first-retry",
     screenshot: "only-on-failure",
     // En local se puede usar el Chrome instalado con PLAYWRIGHT_CHANNEL=chrome
