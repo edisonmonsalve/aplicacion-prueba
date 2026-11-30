@@ -3,7 +3,7 @@
 > Vista de una página. El detalle está en el [checklist](CHECKLIST-MEJORAS.md).
 
 - **Actualizado:** 2026-11-30
-- **Base:** `main` (`2a79e9c`) · Fase C fusionada en #55
+- **Base:** `main` (`ce86240`) · Fase D fusionada en #56
 
 ## Progreso
 
@@ -33,9 +33,10 @@
 
 > Fase A cerrada: 7 mejoras hechas; PR **#53**. Fase B cerrada: 4 mejoras hechas; PR **#54**.
 > Fase C cerrada: 7 mejoras hechas; PR **#55**, fusionada en `2a79e9c`. El aviso de stock vive en el
-> header y el detalle de facturación está en el [inventario](FACTURACION.md). Fase D deja hechas
-> MEJ-017 (alias `/api/v1`), MEJ-020 (modelo de lotes sin UI completa) y MEJ-021 (Prometheus +
-> OpenTelemetry opt-in); las otras cinco esperan proveedor u hosting.
+> header y el detalle de facturación está en el [inventario](FACTURACION.md). Fase D cerrada en su
+> parte desbloqueada: PR **#56**, fusionada en `ce86240`, con MEJ-017 (alias `/api/v1`), MEJ-020
+> (modelo de lotes sin UI completa) y MEJ-021 (Prometheus + OpenTelemetry opt-in); las otras cinco
+> esperan proveedor u hosting.
 
 ## Todas las mejoras
 
