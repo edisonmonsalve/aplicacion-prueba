@@ -1,8 +1,19 @@
 import { useCallback, useEffect, useState } from "react";
-import { Button, Form, Input, InputNumber, Modal, Radio, Typography, message, Alert } from "antd";
+import {
+  Alert,
+  Button,
+  DatePicker,
+  Form,
+  Input,
+  InputNumber,
+  Modal,
+  Radio,
+  Typography,
+  message,
+} from "antd";
 import { ReloadOutlined } from "@ant-design/icons";
 import { isAxiosError } from "axios";
-import dayjs from "dayjs";
+import dayjs, { type Dayjs } from "dayjs";
 import { createMovement, type MovementInput } from "@/services/movementsService";
 import { getAvailability, listBudgets } from "@/services/financeService";
 import { useAuth } from "@/context/AuthContext";
@@ -18,7 +29,10 @@ interface Props {
   onSaved: (newStock: number) => void;
 }
 
-type FormValues = Omit<MovementInput, "product_id">;
+type FormValues = Omit<MovementInput, "product_id" | "fecha_vencimiento"> & {
+  /** El DatePicker trabaja con Dayjs; al enviar se convierte a AAAA-MM-DD. */
+  fecha_vencimiento?: Dayjs;
+};
 
 export default function MovementFormModal({ product, onClose, onSaved }: Props) {
   const { user } = useAuth();
@@ -35,6 +49,8 @@ export default function MovementFormModal({ product, onClose, onSaved }: Props) 
   // El operador no pertenece al módulo financiero: no se le consultan importes
   // ni cierres, y se le avisa de que las validaciones se aplican al guardar.
   const puedeVerFinanzas = canAccessFinance(user?.rol);
+  // MEJ-020: los productos perecederos piden lote y vencimiento en cada entrada.
+  const manejaLote = Boolean(Number(product.maneja_lote));
 
   const costoEfectivo =
     puedeFijarCosto && tipo === "entrada" && costoWatch !== undefined
@@ -127,6 +143,12 @@ export default function MovementFormModal({ product, onClose, onSaved }: Props) 
           ? { costo_unitario: values.costo_unitario }
           : {}),
         motivo: values.motivo || undefined,
+        ...(manejaLote && values.tipo === "entrada"
+          ? {
+              lote: values.lote,
+              fecha_vencimiento: values.fecha_vencimiento?.format("YYYY-MM-DD"),
+            }
+          : {}),
       });
       onSaved(result.stock_actual);
     } catch (err) {
@@ -257,6 +279,35 @@ export default function MovementFormModal({ product, onClose, onSaved }: Props) 
         >
           <InputNumber {...integerInputProps} min={1} />
         </Form.Item>
+
+        {manejaLote && tipo === "entrada" && (
+          <>
+            <Form.Item
+              label="Lote"
+              name="lote"
+              tooltip="Identificador del lote que entra al inventario."
+              rules={[
+                { required: true, message: "Ingresa el lote" },
+                { max: 80, message: "Máximo 80 caracteres" },
+              ]}
+              extra="Se guarda con la entrada y aparece en el historial."
+            >
+              <Input placeholder="Ej. L-2026-11" maxLength={80} />
+            </Form.Item>
+            <Form.Item
+              label="Fecha de vencimiento"
+              name="fecha_vencimiento"
+              tooltip="Fecha en la que el lote deja de ser apto para la venta."
+              rules={[{ required: true, message: "Selecciona la fecha de vencimiento" }]}
+            >
+              <DatePicker
+                format="DD/MM/YYYY"
+                placeholder="DD/MM/AAAA"
+                style={{ width: "100%" }}
+              />
+            </Form.Item>
+          </>
+        )}
 
         <Form.Item label="Motivo (opcional)" name="motivo" rules={[{ max: 255 }]} tooltip="Motivo del movimiento de stock.">
           <Input.TextArea rows={2} />

@@ -59,6 +59,8 @@ export interface Product {
   costo_promedio?: number | null; // promedio ponderado, oculto para el operador
   stock_actual: number;
   stock_minimo: number;
+  /** 1/true si el producto es perecedero y sus entradas piden lote y vencimiento. */
+  maneja_lote: number | boolean;
   activo: number;
   created_at: string;
 }
@@ -77,6 +79,9 @@ export interface StockMovement {
   costo_unitario: number | null; // costo histórico; oculto (null) para el rol operador
   precio_unitario: number | null; // precio de venta; oculto (null) para el rol operador
   motivo: string | null;
+  /** MEJ-020: lote y vencimiento de la entrada; null en salidas o productos sin lote. */
+  lote: string | null;
+  fecha_vencimiento: string | null;
   invoice_id: number | null;
   quote_id: number | null;
   usuario: string;

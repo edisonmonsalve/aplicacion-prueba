@@ -661,6 +661,7 @@ métricas) está en [`docs/OPERACION.md`](docs/OPERACION.md).
 - [Pruebas E2E con Playwright](docs/MEJORAS-E2E.md) — arquitectura, ejecución local y CI.
 - [Política de seguridad](SECURITY.md) — reporte, medidas implementadas y despliegue.
 - [Operación](docs/OPERACION.md) — copias de seguridad, restauración, migraciones, logs y métricas.
+- [Preview por PR](docs/PREVIEW.md) — Vercel para el cliente y API de staging.
 - [Tablero de mejoras](docs/mejoras/README.md) — estado, próximos pasos y enlaces al detalle.
 - [Manual de usuario](docs/MANUAL-USUARIO.md) — flujos pantalla por pantalla y glosario.
 - [Sistema visual Signal](docs/ESTILO-SIGNAL.md) — tokens, paleta, tipografía y movimiento.
@@ -677,8 +678,8 @@ El detalle, la prioridad y el seguimiento están en el
 [tablero de mejoras](docs/mejoras/README.md).
 
 - Facturación electrónica y envío de documentos por correo.
-- Preview público por Pull Request (requiere definir el proveedor de despliegue; el workflow
-  actual construye y prueba la pila de producción sin publicar una URL).
+- Preview público por Pull Request (Vercel elegido en [`docs/PREVIEW.md`](docs/PREVIEW.md); falta
+  crear el proyecto y la URL de la API de staging).
 - Exportador de métricas para Prometheus y trazas distribuidas.
 - Notificaciones automáticas de vencimientos y alertas de stock.
 - Valuación de inventario por promedio ponderado.

@@ -114,9 +114,9 @@
 | ID | Mejora | Estado | Siguiente paso | Decisión | Registro |
 | --- | --- | :---: | --- | --- | --- |
 | MEJ-017 | API `/v1` | ✅ Hecho | Alias `/api/v1` con `/api` como compatibilidad | DEC-06 | PR #56 |
-| MEJ-020 | Vencimientos de producto/lotes | ✅ Hecho | Modelo preparado; UI completa pendiente | DEC-07 | PR #56 |
+| MEJ-020 | Vencimientos de producto/lotes | ✅ Hecho | Captura en entradas e historial; alertas por lote después | DEC-07 | PR #56 + este PR |
 | MEJ-021 | Prometheus y trazas | ✅ Hecho | Texto Prometheus y OTel OTLP opt-in | — | PR #56 |
-| MEJ-022 | Preview público por PR | ○ Pendiente | Elegir hosting | — | — |
+| MEJ-022 | Preview público por PR | ○ Pendiente | Vercel elegido; falta crear el proyecto y la API staging | DEC-14 | — |
 | MEJ-018 | OCR para PDF/físicas | ○ Pendiente | Medir volumen sin XML | — | — |
 | MEJ-019 | Facturación electrónica vía PAC | ○ Pendiente | Seleccionar PAC | — | — |
 | MEJ-024 | Asistente IA en la aplicación | ○ Pendiente | Definir caso de uso, proveedor y privacidad | DEC-12 | — |
@@ -126,8 +126,10 @@
 
 - **DEC-06 ratificada:** `/api/v1` es la ruta versionada y `/api` se conserva como alias; la spec
   OpenAPI mantiene `/api` como canónica para no duplicar operaciones.
-- **DEC-07 ratificada:** se prepara el modelo (producto con `maneja_lote`, movimiento con `lote` y
-  `fecha_vencimiento`) y la UI completa de lotes/alertas se activa más adelante.
+- **DEC-07 ratificada:** el modelo (producto con `maneja_lote`, movimiento con `lote` y
+  `fecha_vencimiento`) está listo y la UI de captura e historial se activó el 2026-11-30. Las
+  alertas por lote esperan a que exista stock por lote; hoy el vencimiento se muestra en el
+  historial y se resalta a 30 días.
 - **MEJ-021:** `/api/metrics/prometheus` sirve texto Prometheus; `METRICS_TOKEN` permite que el
   recolector lo lea sin JWT. Las trazas OpenTelemetry son opt-in (`OTEL_ENABLED=1`) y no cargan
   dependencias cuando están apagadas.
@@ -157,13 +159,14 @@
 | DEC-04 | Volumen de compras y porcentaje en XML | MEJ-013 | Ratificada el 2026-11-28: piloto con XML de ejemplo |
 | DEC-05 | SMTP propio o proveedor transaccional | MEJ-011 | Ratificada el 2026-11-28: bandeja local por defecto y SMTP opcional por entorno |
 | DEC-06 | ¿Hay clientes externos para `/api/v1`? | MEJ-017 | Ratificada el 2026-11-30: alias `/api/v1` y `/api` compatible |
-| DEC-07 | ¿Existen productos perecederos? | MEJ-020 | Ratificada el 2026-11-30: modelo preparado, UI completa después |
+| DEC-07 | ¿Existen productos perecederos? | MEJ-020 | Ratificada el 2026-11-30: modelo y UI de captura/historial activos; alertas por lote después |
 | DEC-08 | ¿La documentación de API sigue pública? | MEJ-005 | Ratificado el 2026-11-26: `404` en producción |
 | DEC-09 | Proveedor de errores y retención | MEJ-015 | Ratificada el 2026-11-28: eventos locales, sin secretos y retención de 30 días |
 | DEC-10 | ¿Se habilita Dependency graph? | MEJ-001 | Ratificada el 2026-11-28: grafo y variable activos |
 | DEC-11 | ¿Notificaciones en tiempo real y con acciones? | MEJ-023 | Ratificada el 2026-11-28: SSE con sondeo de respaldo cada 30 segundos |
 | DEC-12 | ¿Proveedor y límites de privacidad para IA? | MEJ-024 | Definir caso de uso y datos permitidos |
 | DEC-13 | ¿Alcance del chat en el onboarding? | MEJ-025 | Definir guion y escalado a MEJ-024 |
+| DEC-14 | ¿Vercel o Cloudflare Pages para el preview? | MEJ-022 | Ratificada el 2026-11-30: Vercel para el cliente; falta URL de API staging |
 
 ## Riesgos
 
@@ -197,6 +200,9 @@
 | 2026-11-30 | Fase C fusionada en #55; Fase D iniciada en `feat/fase-d-condicionados` |
 | 2026-11-30 | DEC-06 y DEC-07 ratificadas; MEJ-017, MEJ-020 y MEJ-021 implementadas |
 | 2026-11-30 | Fase D fusionada en #56 (`ce86240`); quedan 5 mejoras condicionadas |
+| 2026-11-30 | MEJ-020: UI de lotes/vencimientos en productos y movimientos |
+| 2026-11-30 | MEJ-022: propuesta Vercel y arquitectura de preview en `docs/PREVIEW.md`; DEC-14 abierta |
+| 2026-11-30 | DEC-14 ratificada: Vercel para el preview del cliente |
 
 ## Enlaces
 

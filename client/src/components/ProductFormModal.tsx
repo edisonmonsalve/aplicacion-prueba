@@ -14,6 +14,7 @@ import {
   Row,
   Segmented,
   Select,
+  Switch,
   Tag,
   Tooltip,
   Typography,
@@ -171,8 +172,9 @@ export default function ProductFormModal({ product, categories, onClose, onSaved
                 precio: product.precio,
                 costo: product.costo ?? 0,
                 stock_minimo: product.stock_minimo,
+                maneja_lote: Boolean(product.maneja_lote),
               }
-            : { stock_minimo: 0, costo: 0 }
+            : { stock_minimo: 0, costo: 0, maneja_lote: false }
         }
       >
         <Row gutter={16}>
@@ -395,23 +397,38 @@ export default function ProductFormModal({ product, categories, onClose, onSaved
           </>
         )}
 
-        <Form.Item
-          label="Stock mínimo"
-          name="stock_minimo"
-          tooltip="Umbral para marcar el producto con stock bajo."
-          rules={[
-            { required: true, message: "Ingresa el stock mínimo" },
-            {
-              type: "integer",
-              min: 0,
-              max: MAX_STOCK,
-              message: "Debe ser un entero entre 0 y 1.000.000",
-            },
-          ]}
-          extra="El stock actual solo cambia registrando movimientos."
-        >
-          <InputNumber min={0} max={MAX_STOCK} precision={0} style={{ width: "100%" }} />
-        </Form.Item>
+        <Row gutter={16}>
+          <Col xs={24} sm={12}>
+            <Form.Item
+              label="Stock mínimo"
+              name="stock_minimo"
+              tooltip="Umbral para marcar el producto con stock bajo."
+              rules={[
+                { required: true, message: "Ingresa el stock mínimo" },
+                {
+                  type: "integer",
+                  min: 0,
+                  max: MAX_STOCK,
+                  message: "Debe ser un entero entre 0 y 1.000.000",
+                },
+              ]}
+              extra="El stock actual solo cambia registrando movimientos."
+            >
+              <InputNumber min={0} max={MAX_STOCK} precision={0} style={{ width: "100%" }} />
+            </Form.Item>
+          </Col>
+          <Col xs={24} sm={12}>
+            <Form.Item
+              label="Maneja lote y vencimiento"
+              name="maneja_lote"
+              valuePropName="checked"
+              tooltip="Actívalo para productos perecederos o que se rastrean por lote."
+              extra="Las entradas pedirán lote y fecha de vencimiento."
+            >
+              <Switch aria-label="Maneja lote y vencimiento" />
+            </Form.Item>
+          </Col>
+        </Row>
       </Form>
     </Modal>
   );

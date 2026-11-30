@@ -39,6 +39,7 @@ export interface ProductInput {
   precio: number;
   costo?: number;
   stock_minimo: number;
+  maneja_lote?: boolean;
 }
 
 export async function getProducts(params: ProductsQuery) {

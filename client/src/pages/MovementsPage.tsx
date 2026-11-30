@@ -21,6 +21,7 @@ import { useAuth } from "@/context/AuthContext";
 import { getErrorMessage } from "@/utils/errors";
 import EmptyState from "@/components/EmptyState";
 import { formatCurrency, formatNumber } from "@/utils/format";
+import { formatDateDisplay } from "@/utils/dates";
 import { canSeeCosts } from "@/utils/roles";
 import { fetchAllPages } from "@/utils/csv";
 import { exportReportCsv, printReport, type ReportColumn, type ReportDocument } from "@/utils/reportExport";
@@ -108,6 +109,8 @@ function buildReportDoc(
     { header: "Tipo" },
     { header: "Origen" },
     { header: "Cantidad", format: "number", align: "right" },
+    { header: "Lote" },
+    { header: "Vence", format: "date" },
     ...(verCosto
       ? [
           { header: "Costo unitario", format: "money" as const, align: "right" as const },
@@ -139,6 +142,8 @@ function buildReportDoc(
           m.tipo === "entrada" ? "Entrada" : "Salida",
           ORIGEN_META[m.origen]?.label ?? m.origen,
           m.cantidad,
+          m.lote ?? "",
+          m.fecha_vencimiento ?? "",
           ...(verCosto
             ? [
                 m.costo_unitario,
@@ -450,6 +455,42 @@ export default function MovementsPage() {
       render: (_, m) =>
         m.tipo === "entrada" ? `+${formatNumber(m.cantidad)}` : `−${formatNumber(m.cantidad)}`,
     },
+    {
+      title: <ColumnTitle hint="Lote registrado en la entrada">Lote</ColumnTitle>,
+      dataIndex: "lote",
+      responsive: ["md"],
+      render: (value: string | null) =>
+        value ? value : <Typography.Text type="secondary">—</Typography.Text>,
+    },
+    {
+      title: <ColumnTitle hint="Fecha de vencimiento del lote">Vence</ColumnTitle>,
+      dataIndex: "fecha_vencimiento",
+      responsive: ["md"],
+      render: (value: string | null) => {
+        if (!value) return <Typography.Text type="secondary">—</Typography.Text>;
+        const dias = dayjs(value).startOf("day").diff(dayjs().startOf("day"), "day");
+        const label = formatDateDisplay(value);
+        if (dias < 0) {
+          return (
+            <Tooltip title={`Vencido hace ${Math.abs(dias)} día(s)`}>
+              <Tag color="red" style={{ marginInlineEnd: 0 }}>
+                {label}
+              </Tag>
+            </Tooltip>
+          );
+        }
+        if (dias <= 30) {
+          return (
+            <Tooltip title={dias === 0 ? "Vence hoy" : `Vence en ${dias} día(s)`}>
+              <Tag color="orange" style={{ marginInlineEnd: 0 }}>
+                {label}
+              </Tag>
+            </Tooltip>
+          );
+        }
+        return <span>{label}</span>;
+      },
+    },
     ...(verCosto
       ? ([
           {
@@ -560,7 +601,7 @@ export default function MovementsPage() {
         <FilterField label="Buscar" width={300}>
           <Input.Search
             allowClear
-            placeholder="SKU, producto, motivo o usuario"
+            placeholder="SKU, producto, lote, motivo o usuario"
             aria-label="Buscar movimientos"
             value={text}
             onChange={(e) => setText(e.target.value)}

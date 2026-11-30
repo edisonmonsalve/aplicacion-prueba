@@ -25,6 +25,7 @@ test("crea un producto, registra una entrada y ve el stock actualizado", async (
   await categoriaSelect.fill(categoria);
   await categoriaSelect.press("Enter");
   await modal.getByLabel("Precio de venta").fill("100");
+  await modal.getByRole("switch", { name: "Maneja lote y vencimiento" }).click();
   await modal.getByRole("button", { name: "Crear producto" }).click();
 
   await expect(adminPage.getByText("Producto creado")).toBeVisible();
@@ -34,8 +35,20 @@ test("crea un producto, registra una entrada y ve el stock actualizado", async (
   await fila.getByRole("button", { name: "Movimiento" }).click();
   const movimiento = adminPage.getByRole("dialog");
   await movimiento.getByLabel("Cantidad").fill("5");
+  const lote = `LOTE-${suffix.toUpperCase()}`;
+  await movimiento.getByLabel("Lote").fill(lote);
+  const vencimiento = movimiento.getByLabel("Fecha de vencimiento");
+  await vencimiento.fill("31/12/2027");
+  await vencimiento.press("Enter");
   await movimiento.getByRole("button", { name: "Registrar" }).click();
 
   await expect(adminPage.getByText("Movimiento registrado. Nuevo stock: 5")).toBeVisible();
   await expect(adminPage.locator("tr").filter({ hasText: sku })).toContainText("5");
+
+  // MEJ-020: el lote y el vencimiento quedan visibles en el historial.
+  const productos = await adminApi.get(`/api/products?q=${sku}`);
+  const productId = (await productos.json()).data[0].id as number;
+  await adminPage.goto(`/movements?product_id=${productId}`);
+  const historial = adminPage.locator("tr").filter({ hasText: lote });
+  await expect(historial).toContainText("31/12/2027");
 });
