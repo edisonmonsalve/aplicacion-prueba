@@ -2,8 +2,8 @@
 
 > Seguimiento simple por ID. Para una vista resumida, usa el [tablero](README.md).
 
-- **Actualizado:** 2026-11-28
-- **Base:** `main` (`aff2c96`) · funcionalidad en merge #34 (`b64d260`)
+- **Actualizado:** 2026-11-30
+- **Base:** `main` (`2a79e9c`) · Fase C fusionada en #55 · Fase D en curso
 
 **Estado:** ✅ Hecho · ○ Pendiente.
 
@@ -23,8 +23,8 @@
 | A · Orden | 7 | 7 | 0 |
 | B · Inventario | 4 | 4 | 0 |
 | C · Comunicaciones | 7 | 7 | 0 |
-| D · Condicionados | 8 | 0 | 8 |
-| **Total** | **30** | **22** | **8** |
+| D · Condicionados | 8 | 3 | 5 |
+| **Total** | **30** | **25** | **5** |
 
 ## Base entregada
 
@@ -113,14 +113,29 @@
 
 | ID | Mejora | Estado | Siguiente paso | Decisión | Registro |
 | --- | --- | :---: | --- | --- | --- |
-| MEJ-017 | API `/v1` | ○ Pendiente | Confirmar clientes externos | DEC-06 | — |
-| MEJ-020 | Vencimientos de producto/lotes | ○ Pendiente | Revisar catálogo | DEC-07 | — |
-| MEJ-021 | Prometheus y trazas | ○ Pendiente | Confirmar necesidad | — | — |
+| MEJ-017 | API `/v1` | ✅ Hecho | Alias `/api/v1` con `/api` como compatibilidad | DEC-06 | PR Fase D |
+| MEJ-020 | Vencimientos de producto/lotes | ✅ Hecho | Modelo preparado; UI completa pendiente | DEC-07 | PR Fase D |
+| MEJ-021 | Prometheus y trazas | ✅ Hecho | Texto Prometheus y OTel OTLP opt-in | — | PR Fase D |
 | MEJ-022 | Preview público por PR | ○ Pendiente | Elegir hosting | — | — |
 | MEJ-018 | OCR para PDF/físicas | ○ Pendiente | Medir volumen sin XML | — | — |
 | MEJ-019 | Facturación electrónica vía PAC | ○ Pendiente | Seleccionar PAC | — | — |
 | MEJ-024 | Asistente IA en la aplicación | ○ Pendiente | Definir caso de uso, proveedor y privacidad | DEC-12 | — |
 | MEJ-025 | Onboarding/welcome con chat IA | ○ Pendiente | Definir guion y alcance del chat | DEC-13 | — |
+
+### Criterio de aceptación y orden
+
+- **DEC-06 ratificada:** `/api/v1` es la ruta versionada y `/api` se conserva como alias; la spec
+  OpenAPI mantiene `/api` como canónica para no duplicar operaciones.
+- **DEC-07 ratificada:** se prepara el modelo (producto con `maneja_lote`, movimiento con `lote` y
+  `fecha_vencimiento`) y la UI completa de lotes/alertas se activa más adelante.
+- **MEJ-021:** `/api/metrics/prometheus` sirve texto Prometheus; `METRICS_TOKEN` permite que el
+  recolector lo lea sin JWT. Las trazas OpenTelemetry son opt-in (`OTEL_ENABLED=1`) y no cargan
+  dependencias cuando están apagadas.
+- **Excepción de dependencias:** MEJ-021 añade `@opentelemetry/api`, `@opentelemetry/sdk-node` y
+  `@opentelemetry/exporter-trace-otlp-http` como dependencias de ejecución. Solo se importan con
+  `OTEL_ENABLED=1`; el resto del proyecto sigue sin dependencias nuevas de runtime.
+- **Pendiente de infraestructura:** MEJ-018 (OCR), MEJ-019 (PAC), MEJ-022 (hosting), MEJ-024 y
+  MEJ-025 (proveedor de IA y privacidad) requieren una decisión externa antes de implementarse.
 
 ## Relaciones entre mejoras
 
@@ -141,8 +156,8 @@
 | DEC-03 | Umbral de variación y quién aprueba | MEJ-003 | Ratificada el 2026-11-26: 10 %, admin/contador |
 | DEC-04 | Volumen de compras y porcentaje en XML | MEJ-013 | Ratificada el 2026-11-28: piloto con XML de ejemplo |
 | DEC-05 | SMTP propio o proveedor transaccional | MEJ-011 | Ratificada el 2026-11-28: bandeja local por defecto y SMTP opcional por entorno |
-| DEC-06 | ¿Hay clientes externos para `/api/v1`? | MEJ-017 | Confirmar consumidores |
-| DEC-07 | ¿Existen productos perecederos? | MEJ-020 | Revisar catálogo |
+| DEC-06 | ¿Hay clientes externos para `/api/v1`? | MEJ-017 | Ratificada el 2026-11-30: alias `/api/v1` y `/api` compatible |
+| DEC-07 | ¿Existen productos perecederos? | MEJ-020 | Ratificada el 2026-11-30: modelo preparado, UI completa después |
 | DEC-08 | ¿La documentación de API sigue pública? | MEJ-005 | Ratificado el 2026-11-26: `404` en producción |
 | DEC-09 | Proveedor de errores y retención | MEJ-015 | Ratificada el 2026-11-28: eventos locales, sin secretos y retención de 30 días |
 | DEC-10 | ¿Se habilita Dependency graph? | MEJ-001 | Ratificada el 2026-11-28: grafo y variable activos |
@@ -179,6 +194,8 @@
 | 2026-11-28 | Importador ampliado con UBL 2.1 de la DIAN: emisor, impuesto global, líneas y ejemplos en la pantalla |
 | 2026-11-28 | MEJ-026: exportación de facturas a XML UBL 2.1 de la DIAN desde el detalle |
 | 2026-11-28 | Fase B fusionada en #54; Fase C registrada en el checklist con decisiones, orden y criterio de aceptación |
+| 2026-11-30 | Fase C fusionada en #55; Fase D iniciada en `feat/fase-d-condicionados` |
+| 2026-11-30 | DEC-06 y DEC-07 ratificadas; MEJ-017, MEJ-020 y MEJ-021 implementadas |
 
 ## Enlaces
 

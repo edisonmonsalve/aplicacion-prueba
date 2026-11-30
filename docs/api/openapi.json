@@ -10655,6 +10655,62 @@
           }
         }
       }
+    },
+    "/api/metrics/prometheus": {
+      "get": {
+        "operationId": "getApiMetricsPrometheus",
+        "tags": [
+          "Operación"
+        ],
+        "summary": "Métricas en formato de texto para Prometheus",
+        "description": "Si METRICS_TOKEN está definido, el recolector puede enviarlo como bearer en lugar de un JWT de administrador.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Operación completada"
+          },
+          "400": {
+            "description": "Datos inválidos (errores de validación)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Token ausente, inválido o expirado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Rol sin permiso para esta operación",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error interno del servidor",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -10904,6 +10960,9 @@
             "type": "integer",
             "minimum": 0,
             "maximum": 1000000
+          },
+          "maneja_lote": {
+            "type": "boolean"
           }
         },
         "required": [
@@ -10945,6 +11004,9 @@
             "type": "integer",
             "minimum": 0,
             "maximum": 1000000
+          },
+          "maneja_lote": {
+            "type": "boolean"
           }
         }
       },
@@ -11050,6 +11112,14 @@
           "motivo": {
             "type": "string",
             "maxLength": 255
+          },
+          "lote": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "fecha_vencimiento": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
           },
           "origen": {
             "default": "ajuste",
@@ -14492,6 +14562,12 @@
           "stock_minimo": {
             "type": "number"
           },
+          "maneja_lote": {
+            "type": [
+              "boolean",
+              "number"
+            ]
+          },
           "activo": {
             "type": [
               "boolean",
@@ -14516,6 +14592,7 @@
           "costo_promedio",
           "stock_actual",
           "stock_minimo",
+          "maneja_lote",
           "activo",
           "created_at"
         ]

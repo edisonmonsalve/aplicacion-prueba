@@ -62,6 +62,13 @@ async function applyMovement(
   if (input.tipo === "salida" && !["venta", "entrega", "merma", "ajuste"].includes(input.origen)) {
     throw new HttpError(400, "El origen no corresponde a una salida");
   }
+  // MEJ-020: el lote y el vencimiento describen la entrada de mercancía.
+  if (
+    input.tipo === "salida" &&
+    (input.lote !== undefined || input.fecha_vencimiento !== undefined)
+  ) {
+    throw new HttpError(400, "Solo las entradas registran lote y fecha de vencimiento");
+  }
 
   const stockAnterior = Number(product.stock_actual ?? 0);
   const delta = input.tipo === "entrada" ? input.cantidad : -input.cantidad;
@@ -118,8 +125,8 @@ async function applyMovement(
   const [res] = await conn.query<ResultSetHeader>(
     `INSERT INTO stock_movements
        (product_id, user_id, tipo, origen, cantidad, costo_unitario, precio_unitario,
-        motivo, invoice_id, invoice_adjustment_id, quote_id)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        motivo, lote, fecha_vencimiento, invoice_id, invoice_adjustment_id, quote_id)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     [
       input.product_id,
       actor.id,
@@ -129,6 +136,8 @@ async function applyMovement(
       costoUnitario,
       precioUnitario,
       input.motivo ?? null,
+      input.lote ?? null,
+      input.fecha_vencimiento ?? null,
       input.invoiceId ?? null,
       input.invoiceAdjustmentId ?? null,
       input.quoteId ?? null,
@@ -147,6 +156,8 @@ async function applyMovement(
     origen: input.origen,
     cantidad: input.cantidad,
     producto_id: input.product_id,
+    lote: input.lote ?? null,
+    fecha_vencimiento: input.fecha_vencimiento ?? null,
     invoice_id: input.invoiceId ?? null,
     quote_id: input.quoteId ?? null,
   });
@@ -284,7 +295,8 @@ export async function listMovements(query: z.infer<typeof listQuerySchema>, acto
   const [data] = await pool.query<RowDataPacket[]>(
     `SELECT m.id, m.product_id, p.sku, p.nombre AS producto, m.tipo,
             m.origen, m.cantidad, ${costoColumn}, ${precioColumn},
-            m.motivo, m.invoice_id, m.quote_id, u.nombre AS usuario, m.created_at
+            m.motivo, m.lote, m.fecha_vencimiento,
+            m.invoice_id, m.quote_id, u.nombre AS usuario, m.created_at
      FROM stock_movements m
      JOIN products p ON p.id = m.product_id
      JOIN users u ON u.id = m.user_id

@@ -2,21 +2,21 @@
 
 > Vista de una página. El detalle está en el [checklist](CHECKLIST-MEJORAS.md).
 
-- **Actualizado:** 2026-11-28
-- **Base:** `main` (`aff2c96`) · funcionalidad en merge #34 (`b64d260`)
+- **Actualizado:** 2026-11-30
+- **Base:** `main` (`2a79e9c`) · Fase C fusionada en #55
 
 ## Progreso
 
-**22 de 30 cerradas (73 %).** Quedan 8 pendientes.
+**25 de 30 cerradas (83 %).** Quedan 5 pendientes.
 
 | Fase | Hechas / total | Avance |
 | --- | :---: | :---: |
 | Base entregada | 4 / 4 | 100 % |
 | A · Orden y quick wins | 7 / 7 | 100 % |
 | B · Inventario y automatización | 4 / 4 | 100 % |
-| C · Comunicaciones y estabilidad | 6 / 7 | 86 % |
-| D · Condicionados | 0 / 8 | 0 % |
-| **Total** | **21 / 30** | **70 %** |
+| C · Comunicaciones y estabilidad | 7 / 7 | 100 % |
+| D · Condicionados | 3 / 8 | 38 % |
+| **Total** | **25 / 30** | **83 %** |
 
 > Estado: ✅ Hecho · ○ Pendiente. Criterio de mejora continua: una funcionalidad se entrega completa y
 > se revisa qué otras partes afecta; las configuraciones se documentan como tal.
@@ -25,15 +25,17 @@
 
 | ID | Tarea | Próximo paso | Bloqueo |
 | --- | --- | --- | --- |
-| MEJ-014 | Cookie `HttpOnly` + CSRF | Migrar refresco a cookie y exigir CSRF | — |
-| MEJ-011 | Envío por correo (no fiscal) | Bandeja local y plantilla | — |
-| MEJ-015 | Monitorización de errores | Eventos en base y panel de administración | — |
+| MEJ-018 | OCR para PDF/físicas | Falta medir volumen y elegir motor | Proveedor externo |
+| MEJ-019 | Facturación electrónica vía PAC | Falta seleccionar PAC y ambiente DIAN | Proveedor externo |
+| MEJ-022 | Preview público por PR | Falta elegir hosting | Hosting |
+| MEJ-024 | Asistente IA | Falta proveedor, caso de uso y privacidad (DEC-12) | Proveedor externo |
+| MEJ-025 | Onboarding con chat IA | Depende de MEJ-024 (DEC-13) | MEJ-024 |
 
-> Fase A cerrada: 7 mejoras hechas; DEC-03, DEC-08 y DEC-10 ratificados. PR **#53** desde
-> `feat/fase-a-orden`, no desde `main`. Fase B cerrada: 4 mejoras hechas; PR **#54** desde
-> `feat/fase-b-inventario`. El aviso de stock ya no estorba en el menú lateral: queda en el header.
-> El detalle de facturación por tema está en el [inventario](FACTURACION.md). Fase C se ejecuta en
-> `feat/fase-c-comunicaciones` con DEC-05, DEC-09 y DEC-11 ratificadas.
+> Fase A cerrada: 7 mejoras hechas; PR **#53**. Fase B cerrada: 4 mejoras hechas; PR **#54**.
+> Fase C cerrada: 7 mejoras hechas; PR **#55**, fusionada en `2a79e9c`. El aviso de stock vive en el
+> header y el detalle de facturación está en el [inventario](FACTURACION.md). Fase D deja hechas
+> MEJ-017 (alias `/api/v1`), MEJ-020 (modelo de lotes sin UI completa) y MEJ-021 (Prometheus +
+> OpenTelemetry opt-in); las otras cinco esperan proveedor u hosting.
 
 ## Todas las mejoras
 
@@ -53,15 +55,15 @@ Orden sugerido por fase y dependencias. El ID es el identificador estable.
 | 10 | MEJ-010 | Pruebas de carga con k6 | B | ✅ Hecho | — |
 | 11 | MEJ-026 | Exportar factura en XML DIAN | B | ✅ Hecho | MEJ-019 |
 | 12 | MEJ-011 | Envío por correo (no fiscal) | C | ✅ Hecho | DEC-05 |
-| 13 | MEJ-012 | Regresión visual | C | ○ Pendiente | — |
+| 13 | MEJ-012 | Regresión visual | C | ✅ Hecho | — |
 | 14 | MEJ-014 | Cookie `HttpOnly` + CSRF | C | ✅ Hecho | — |
 | 15 | MEJ-015 | Monitorización de errores | C | ✅ Hecho | DEC-09 |
 | 16 | MEJ-016 | Rate limiting compartido | C | ✅ Hecho | — |
 | 17 | MEJ-013 | Correo entrante de facturas | C | ✅ Hecho | DEC-04 |
 | 18 | MEJ-023 | Centro de notificaciones y acciones | C | ✅ Hecho | DEC-11 |
-| 19 | MEJ-017 | API `/v1` | D | ○ Pendiente | DEC-06 |
-| 20 | MEJ-020 | Vencimientos de producto/lotes | D | ○ Pendiente | DEC-07 |
-| 21 | MEJ-021 | Prometheus y trazas | D | ○ Pendiente | — |
+| 19 | MEJ-017 | API `/v1` | D | ✅ Hecho | DEC-06 |
+| 20 | MEJ-020 | Vencimientos de producto/lotes | D | ✅ Hecho | DEC-07 |
+| 21 | MEJ-021 | Prometheus y trazas | D | ✅ Hecho | — |
 | 22 | MEJ-022 | Preview público por PR | D | ○ Pendiente | — |
 | 23 | MEJ-018 | OCR para PDF/físicas | D | ○ Pendiente | — |
 | 24 | MEJ-019 | Facturación electrónica DIAN vía PAC | D | ○ Pendiente | — |
@@ -72,10 +74,11 @@ Orden sugerido por fase y dependencias. El ID es el identificador estable.
 
 | Prioridad | ID | Decisión | Bloquea |
 | --- | --- | --- | --- |
-| Media | DEC-06 | ¿Hay clientes externos para `/api/v1`? | MEJ-017 |
-| Media | DEC-07 | ¿Existen productos perecederos? | MEJ-020 |
 | Media | DEC-12 | ¿Proveedor y privacidad para el asistente IA? | MEJ-024 |
 | Baja | DEC-13 | ¿Alcance del chat en el onboarding? | MEJ-025 |
+
+> DEC-06 y DEC-07 quedaron ratificadas el 2026-11-30: `/api/v1` como alias versionado y modelo de
+> lotes preparado sin UI completa.
 
 ## Riesgos
 

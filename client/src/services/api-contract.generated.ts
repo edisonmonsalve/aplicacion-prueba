@@ -70,6 +70,7 @@ export type CreateProductRequest = {
   precio: number;
   costo?: number;
   stock_minimo?: number;
+  maneja_lote?: boolean;
 };
 
 /** Generado desde el esquema Zod `UpdateProductRequest`. */
@@ -80,6 +81,7 @@ export type UpdateProductRequest = {
   precio?: number;
   costo?: number;
   stock_minimo?: number;
+  maneja_lote?: boolean;
 };
 
 /** Generado desde el esquema Zod `ListProductsQuery`. */
@@ -107,6 +109,8 @@ export type CreateMovementRequest = {
   cantidad: number;
   costo_unitario?: number;
   motivo?: string;
+  lote?: string;
+  fecha_vencimiento?: string;
   origen?: "compra" | "venta" | "entrega" | "merma" | "ajuste";
   account_id?: number;
 };
@@ -945,6 +949,7 @@ export type ProductResponse = {
   costo_promedio: unknown;
   stock_actual: number;
   stock_minimo: number;
+  maneja_lote: unknown;
   activo: unknown;
   created_at: unknown;
 };
@@ -1100,7 +1105,8 @@ export type ApiRoutes =
   | "POST /api/notificaciones/{id}/leido"
   | "GET /api/error-events"
   | "POST /api/error-events/{id}/revisar"
-  | "GET /api/metrics";
+  | "GET /api/metrics"
+  | "GET /api/metrics/prometheus";
 
 /** Cuerpo esperado por cada operación que acepta JSON. */
 export interface ApiRequests {
@@ -1380,7 +1386,8 @@ export type ApiOperationId =
   | "postApiNotificacionesIdLeido"
   | "getApiErrorEvents"
   | "postApiErrorEventsIdRevisar"
-  | "getApiMetrics";
+  | "getApiMetrics"
+  | "getApiMetricsPrometheus";
 
 /** Puntos de entrada de la API, con la misma ruta que publica el servidor. */
 export const apiEndpoints = {
@@ -1515,4 +1522,5 @@ export const apiEndpoints = {
   "getApiErrorEvents": { method: "GET", path: "/api/error-events" },
   "postApiErrorEventsIdRevisar": { method: "POST", path: "/api/error-events/{id}/revisar" },
   "getApiMetrics": { method: "GET", path: "/api/metrics" },
+  "getApiMetricsPrometheus": { method: "GET", path: "/api/metrics/prometheus" },
 } as const;

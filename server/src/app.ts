@@ -1,7 +1,12 @@
-import express from "express";
+import express, { type RequestHandler } from "express";
 import { env } from "./config/env.js";
 import { pool } from "./config/Db.js";
-import { HEALTH_PATH, apiMounts } from "./routes.js";
+import {
+  HEALTH_PATH,
+  VERSIONED_HEALTH_PATH,
+  apiMounts,
+  versionedApiMounts,
+} from "./routes.js";
 import { errorHandler } from "./middlewares/error-handler.js";
 import { csrfProtection } from "./modules/auth/csrf.js";
 import { corsMiddleware, securityHeaders } from "./middlewares/security.js";
@@ -23,7 +28,7 @@ app.use(express.json({ limit: "7mb" }));
 // MEJ-014: exige CSRF solo cuando hay cookie de refresco (flujo del navegador).
 app.use(csrfProtection);
 
-app.get(HEALTH_PATH, async (_req, res) => {
+const healthHandler: RequestHandler = async (_req, res) => {
   const start = process.hrtime.bigint();
   try {
     await pool.query("SELECT 1");
@@ -41,7 +46,11 @@ app.get(HEALTH_PATH, async (_req, res) => {
       db: { status: "error" },
     });
   }
-});
+};
+
+// MEJ-017: la ruta canónica y su alias versionado comparten handler.
+app.get(HEALTH_PATH, healthHandler);
+app.get(VERSIONED_HEALTH_PATH, healthHandler);
 
 // Documentación: 404 en producción salvo override explícito. No se registra la
 // ruta para no revelar su existencia; la spec se construye solo cuando aplica.
@@ -55,6 +64,7 @@ if (env.API_DOCS_ENABLED === "1") {
   });
 }
 
-for (const mount of apiMounts) app.use(mount.path, mount.router);
+// MEJ-017: `/api` se mantiene como alias y `/api/v1` es la ruta versionada.
+for (const mount of [...apiMounts, ...versionedApiMounts]) app.use(mount.path, mount.router);
 
 app.use(errorHandler); // siempre al final

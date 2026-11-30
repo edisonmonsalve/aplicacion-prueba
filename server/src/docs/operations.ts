@@ -60,6 +60,15 @@ const entries: Record<string, Entry> = {
     "Métricas de uso, errores y latencia desde el arranque",
     { roles: ADMIN },
   ],
+  "GET /api/metrics/prometheus": [
+    OPS,
+    "Métricas en formato de texto para Prometheus",
+    {
+      roles: ADMIN,
+      description:
+        "Si METRICS_TOKEN está definido, el recolector puede enviarlo como bearer en lugar de un JWT de administrador.",
+    },
+  ],
   "GET /api/error-events": [
     MONITORIZACION,
     "Listar los errores inesperados registrados en local",

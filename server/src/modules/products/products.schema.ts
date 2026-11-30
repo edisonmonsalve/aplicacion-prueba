@@ -10,6 +10,9 @@ const productBase = z.object({
   precio: z.number().positive().max(9_999_999_999), // RN-07
   costo: z.number().min(0).max(9_999_999_999).optional(),
   stock_minimo: z.number().int().min(0).max(1_000_000).default(0),
+  // MEJ-020: marca el producto como perecedero. La UI de lotes se activa más
+  // adelante (DEC-07); el modelo ya queda preparado para capturar lote y fecha.
+  maneja_lote: z.boolean().optional(),
 });
 
 export const createProductSchema = productBase;
