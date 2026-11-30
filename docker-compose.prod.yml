@@ -54,6 +54,10 @@ services:
       SMTP_FROM: ${SMTP_FROM:-no-responder@localhost}
       SMTP_SECURE: ${SMTP_SECURE:-0}
       ERROR_RETENTION_DAYS: ${ERROR_RETENTION_DAYS:-30}
+      METRICS_TOKEN: ${METRICS_TOKEN:-}
+      OTEL_ENABLED: ${OTEL_ENABLED:-0}
+      OTEL_SERVICE_NAME: ${OTEL_SERVICE_NAME:-signal-api}
+      OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
     # Sin `ports`: el API solo se alcanza a través del proxy de Nginx.
     depends_on:
       db:

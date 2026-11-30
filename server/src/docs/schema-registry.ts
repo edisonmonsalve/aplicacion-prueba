@@ -183,6 +183,7 @@ const namedSchemas: NamedSchema[] = [
     costo_promedio: z.number().nullable(),
     stock_actual: z.number(),
     stock_minimo: z.number(),
+    maneja_lote: z.boolean().or(z.number()),
     activo: z.boolean().or(z.number()),
     created_at: z.string().nullable(),
   })],

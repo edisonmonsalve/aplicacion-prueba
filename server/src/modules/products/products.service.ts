@@ -83,7 +83,7 @@ export async function listProducts(query: z.infer<typeof listQuerySchema>, actor
   const [data] = await pool.query<RowDataPacket[]>(
     `SELECT p.id, p.sku, p.nombre, p.category_id, c.nombre AS categoria,
             p.precio, ${costoColumn}, ${promedioColumn}, p.stock_actual, p.stock_minimo,
-            p.activo, p.created_at
+            p.maneja_lote, p.activo, p.created_at
      FROM products p
      JOIN categories c ON c.id = p.category_id
      ${clause}
@@ -113,9 +113,19 @@ export async function createProduct(input: z.infer<typeof createProductSchema>, 
   const sku = input.sku || (await suggestSku(input.category_id));
 
   const [res] = await pool.query<ResultSetHeader>(
-    `INSERT INTO products (sku, nombre, category_id, precio, costo, costo_promedio, stock_minimo)
-     VALUES (?, ?, ?, ?, ?, ?, ?)`,
-    [sku, input.nombre, input.category_id, input.precio, costo, costo, input.stock_minimo]
+    `INSERT INTO products
+       (sku, nombre, category_id, precio, costo, costo_promedio, stock_minimo, maneja_lote)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+    [
+      sku,
+      input.nombre,
+      input.category_id,
+      input.precio,
+      costo,
+      costo,
+      input.stock_minimo,
+      input.maneja_lote ? 1 : 0,
+    ]
   );
   return { id: res.insertId };
 }
@@ -134,6 +144,8 @@ export async function updateProduct(
     // Cambiar la referencia no reescribe el promedio ya calculado (DEC-02).
     costo: actor.rol === "admin" ? input.costo : undefined,
     stock_minimo: input.stock_minimo,
+    maneja_lote:
+      input.maneja_lote === undefined ? undefined : input.maneja_lote ? 1 : 0,
   });
   if (!sql) throw new HttpError(400, "No hay nada que actualizar");
 

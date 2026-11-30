@@ -25,6 +25,14 @@ import { inboundInvoicesRouter } from "./modules/inbound-invoices/inbound-invoic
 /** Ruta de estado. Se comparte con la documentación para que no haya dos copias. */
 export const HEALTH_PATH = "/api/health";
 
+/**
+ * MEJ-017 / DEC-06: la versión estable vive en `/api/v1`. `/api` se conserva como
+ * alias para no romper al cliente web ni a scripts existentes. La spec OpenAPI
+ * sigue documentando `/api` (la ruta canónica) para no duplicar operaciones.
+ */
+export const VERSIONED_API_PREFIX = "/api/v1";
+export const VERSIONED_HEALTH_PATH = `${VERSIONED_API_PREFIX}/health`;
+
 /** Prefijos y routers de la API. `app.ts` y la spec OpenAPI leen esta misma lista. */
 export const apiMounts: ReadonlyArray<{ path: string; router: Router }> = [
   { path: "/api/auth", router: authRouter },
@@ -49,3 +57,10 @@ export const apiMounts: ReadonlyArray<{ path: string; router: Router }> = [
   { path: "/api/error-events", router: errorEventsRouter },
   { path: "/api", router: opsRouter },
 ];
+
+/** Los mismos routers bajo `/api/v1` (MEJ-017). Se montan en el orden de `apiMounts`. */
+export const versionedApiMounts: ReadonlyArray<{ path: string; router: Router }> =
+  apiMounts.map((mount) => ({
+    path: mount.path.replace(/^\/api/, VERSIONED_API_PREFIX),
+    router: mount.router,
+  }));

@@ -12,6 +12,9 @@ export const createMovementSchema = z.object({
   // Costo unitario de la entrada. Si se omite, se usa products.costo.
   costo_unitario: z.number().min(0).max(9_999_999_999).optional(),
   motivo: z.string().trim().max(255).optional(),
+  // MEJ-020: solo las entradas registran lote y vencimiento (DEC-07).
+  lote: z.string().trim().max(80).optional(),
+  fecha_vencimiento: isoDate.optional(),
   origen: z.enum(["compra", "venta", "entrega", "merma", "ajuste"]).default("ajuste"),
   // Cuenta de caja/banco que mueve el asiento automático (solo compras/ventas).
   account_id: z.number().int().positive().optional(),

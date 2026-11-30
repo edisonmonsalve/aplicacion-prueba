@@ -175,13 +175,51 @@ contraseñas, tokens, cabeceras de autorización ni cookies.
 | Endpoint | Acceso | Uso |
 | --- | --- | --- |
 | `GET /api/health` | Público | Liveness/readiness: estado de la API, uptime y latencia de `SELECT 1` |
-| `GET /api/metrics` | Solo `admin` | Totales, errores 5xx, latencia media/máxima y rutas más usadas |
+| `GET /api/metrics` | Solo `admin` | Totales, errores 5xx, latencia media/máxima y rutas más usadas (JSON) |
+| `GET /api/metrics/prometheus` | `admin` o `METRICS_TOKEN` | Las mismas métricas en formato de texto Prometheus |
 
 `/api/health` devuelve `503` con `status: "degraded"` si MariaDB no responde. El healthcheck de
 Docker usa ese endpoint.
 
-`/api/metrics` es en memoria y se reinicia con el proceso. Sirve para una lectura operativa
-básica; para series históricas hay que enviar los logs o añadir un exportador de Prometheus.
+`/api/metrics` es en memoria y se reinicia con el proceso. Para series históricas, Prometheus
+puede recolectar `/api/metrics/prometheus` (MEJ-021):
+
+```yaml
+scrape_configs:
+  - job_name: signal
+    metrics_path: /api/metrics/prometheus
+    authorization:
+      credentials: <METRICS_TOKEN>
+    static_configs:
+      - targets: ["signal:3000"]
+```
+
+- Si `METRICS_TOKEN` está definido (mínimo 16 caracteres), ese bearer basta para recolectar; si no,
+  se exige un JWT de administrador.
+- Los nombres de serie empiezan por `signal_` (`signal_requests_total`, `signal_route_*`,
+  `signal_request_duration_*`).
+- El endpoint es de solo lectura y no consulta la base.
+
+### Trazas OpenTelemetry (MEJ-021)
+
+El servidor puede exportar trazas por OTLP HTTP cuando `OTEL_ENABLED=1`. Sin esa variable no se
+carga ningún módulo de OpenTelemetry y el comportamiento es el mismo de siempre.
+
+| Variable | Valor por defecto | Uso |
+| --- | --- | --- |
+| `OTEL_ENABLED` | `0` | `1` activa el exportador de trazas |
+| `OTEL_SERVICE_NAME` | `signal-api` | Nombre del servicio en las trazas |
+| `OTEL_EXPORTER_OTLP_ENDPOINT` | `http://localhost:4318` | Base OTLP; el exportador añade `/v1/traces` |
+
+Cada petición HTTP genera un span con método, ruta, `X-Request-Id`, estado y duración. Las trazas
+se vuelcan al apagar el proceso. No se instrumentan las consultas SQL: si se necesitan spans de
+base de datos, se añade el auto-instrumentador de MySQL más adelante.
+
+### Versión de la API (MEJ-017)
+
+`/api/v1` es la ruta versionada estable (DEC-06) y `/api` se conserva como alias para no romper al
+cliente web ni a scripts existentes. Ambas comparten routers y datos. La especificación OpenAPI
+sigue publicando `/api` como ruta canónica para no duplicar operaciones.
 
 Consultas útiles:
 

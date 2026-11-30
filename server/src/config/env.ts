@@ -54,6 +54,21 @@ const envSchema = z.object({
   SMTP_SECURE: z.enum(["0", "1"]).default("0"),
   /** Días que se conservan los eventos de error antes de depurarlos. */
   ERROR_RETENTION_DAYS: z.coerce.number().int().min(1).max(365).default(30),
+
+  // MEJ-021. Prometheus puede recolectar `/api/metrics/prometheus` con este
+  // token en lugar de un JWT de administrador. Debe ser largo y aleatorio.
+  METRICS_TOKEN: z.preprocess(
+    (value) => (value === "" ? undefined : value),
+    z.string().min(16).optional()
+  ),
+  /** 1 = activa el exportador OTLP de trazas (OpenTelemetry). */
+  OTEL_ENABLED: z.enum(["0", "1"]).default("0"),
+  OTEL_SERVICE_NAME: z.string().min(1).default("signal-api"),
+  /** Endpoint base OTLP HTTP; el exportador añade `/v1/traces`. */
+  OTEL_EXPORTER_OTLP_ENDPOINT: z.preprocess(
+    (value) => (value === "" ? undefined : value),
+    z.string().url().optional()
+  ),
 });
 
 const parsed = envSchema.safeParse(process.env);
