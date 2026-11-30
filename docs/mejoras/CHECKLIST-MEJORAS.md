@@ -3,7 +3,7 @@
 > Seguimiento simple por ID. Para una vista resumida, usa el [tablero](README.md).
 
 - **Actualizado:** 2026-11-30
-- **Base:** `main` (`2a79e9c`) · Fase C fusionada en #55 · Fase D en curso
+- **Base:** `main` (`ce86240`) · Fase D fusionada en #56 · 5 mejoras condicionadas
 
 **Estado:** ✅ Hecho · ○ Pendiente.
 
@@ -113,9 +113,9 @@
 
 | ID | Mejora | Estado | Siguiente paso | Decisión | Registro |
 | --- | --- | :---: | --- | --- | --- |
-| MEJ-017 | API `/v1` | ✅ Hecho | Alias `/api/v1` con `/api` como compatibilidad | DEC-06 | PR Fase D |
-| MEJ-020 | Vencimientos de producto/lotes | ✅ Hecho | Modelo preparado; UI completa pendiente | DEC-07 | PR Fase D |
-| MEJ-021 | Prometheus y trazas | ✅ Hecho | Texto Prometheus y OTel OTLP opt-in | — | PR Fase D |
+| MEJ-017 | API `/v1` | ✅ Hecho | Alias `/api/v1` con `/api` como compatibilidad | DEC-06 | PR #56 |
+| MEJ-020 | Vencimientos de producto/lotes | ✅ Hecho | Modelo preparado; UI completa pendiente | DEC-07 | PR #56 |
+| MEJ-021 | Prometheus y trazas | ✅ Hecho | Texto Prometheus y OTel OTLP opt-in | — | PR #56 |
 | MEJ-022 | Preview público por PR | ○ Pendiente | Elegir hosting | — | — |
 | MEJ-018 | OCR para PDF/físicas | ○ Pendiente | Medir volumen sin XML | — | — |
 | MEJ-019 | Facturación electrónica vía PAC | ○ Pendiente | Seleccionar PAC | — | — |
@@ -196,6 +196,7 @@
 | 2026-11-28 | Fase B fusionada en #54; Fase C registrada en el checklist con decisiones, orden y criterio de aceptación |
 | 2026-11-30 | Fase C fusionada en #55; Fase D iniciada en `feat/fase-d-condicionados` |
 | 2026-11-30 | DEC-06 y DEC-07 ratificadas; MEJ-017, MEJ-020 y MEJ-021 implementadas |
+| 2026-11-30 | Fase D fusionada en #56 (`ce86240`); quedan 5 mejoras condicionadas |
 
 ## Enlaces
 
