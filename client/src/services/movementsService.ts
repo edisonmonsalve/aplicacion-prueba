@@ -42,6 +42,9 @@ export interface MovementInput {
   cantidad: number;
   costo_unitario?: number;
   motivo?: string;
+  /** MEJ-020: solo las entradas de productos con lote. */
+  lote?: string;
+  fecha_vencimiento?: string;
 }
 
 export async function getMovements(params: MovementsQuery) {

@@ -58,6 +58,13 @@ describe("Lotes y vencimientos (MEJ-020)", () => {
     const row = history.body.data[0] as MovementRow;
     expect(row.lote).toBe("L-2026-11");
     expect(row.fecha_vencimiento).toBe("2027-06-30");
+
+    // El buscador del historial también encuentra por lote.
+    const byLot = await request(app)
+      .get("/api/movements?q=L-2026-11")
+      .set(bearer(admin.token));
+    expect(byLot.body.total).toBe(1);
+    expect(byLot.body.data[0].lote).toBe("L-2026-11");
   });
 
   it("marca el producto como perecedero y permite desactivarlo", async () => {

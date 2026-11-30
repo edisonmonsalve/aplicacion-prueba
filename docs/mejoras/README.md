@@ -27,7 +27,7 @@
 | --- | --- | --- | --- |
 | MEJ-018 | OCR para PDF/físicas | Falta medir volumen y elegir motor | Proveedor externo |
 | MEJ-019 | Facturación electrónica vía PAC | Falta seleccionar PAC y ambiente DIAN | Proveedor externo |
-| MEJ-022 | Preview público por PR | Falta elegir hosting | Hosting |
+| MEJ-022 | Preview público por PR | Crear proyecto Vercel y API staging | API staging |
 | MEJ-024 | Asistente IA | Falta proveedor, caso de uso y privacidad (DEC-12) | Proveedor externo |
 | MEJ-025 | Onboarding con chat IA | Depende de MEJ-024 (DEC-13) | MEJ-024 |
 
@@ -35,8 +35,9 @@
 > Fase C cerrada: 7 mejoras hechas; PR **#55**, fusionada en `2a79e9c`. El aviso de stock vive en el
 > header y el detalle de facturación está en el [inventario](FACTURACION.md). Fase D cerrada en su
 > parte desbloqueada: PR **#56**, fusionada en `ce86240`, con MEJ-017 (alias `/api/v1`), MEJ-020
-> (modelo de lotes sin UI completa) y MEJ-021 (Prometheus + OpenTelemetry opt-in); las otras cinco
-> esperan proveedor u hosting.
+> (modelo y UI de captura/historial de lotes) y MEJ-021 (Prometheus + OpenTelemetry opt-in); las
+> otras cinco esperan proveedor u hosting. El preview tiene propuesta Vercel en
+> [`PREVIEW.md`](../PREVIEW.md).
 
 ## Todas las mejoras
 
@@ -65,7 +66,7 @@ Orden sugerido por fase y dependencias. El ID es el identificador estable.
 | 19 | MEJ-017 | API `/v1` | D | ✅ Hecho | DEC-06 |
 | 20 | MEJ-020 | Vencimientos de producto/lotes | D | ✅ Hecho | DEC-07 |
 | 21 | MEJ-021 | Prometheus y trazas | D | ✅ Hecho | — |
-| 22 | MEJ-022 | Preview público por PR | D | ○ Pendiente | — |
+| 22 | MEJ-022 | Preview público por PR | D | ○ Pendiente | API staging |
 | 23 | MEJ-018 | OCR para PDF/físicas | D | ○ Pendiente | — |
 | 24 | MEJ-019 | Facturación electrónica DIAN vía PAC | D | ○ Pendiente | — |
 | 25 | MEJ-024 | Asistente IA en la aplicación | D | ○ Pendiente | DEC-12 |
@@ -78,8 +79,9 @@ Orden sugerido por fase y dependencias. El ID es el identificador estable.
 | Media | DEC-12 | ¿Proveedor y privacidad para el asistente IA? | MEJ-024 |
 | Baja | DEC-13 | ¿Alcance del chat en el onboarding? | MEJ-025 |
 
-> DEC-06 y DEC-07 quedaron ratificadas el 2026-11-30: `/api/v1` como alias versionado y modelo de
-> lotes preparado sin UI completa.
+> DEC-06, DEC-07 y DEC-14 quedaron ratificadas el 2026-11-30: `/api/v1` como alias versionado,
+> modelo y UI de captura/historial de lotes, y Vercel como hosting del preview. MEJ-022 solo espera
+> la API de staging y la creación del proyecto.
 
 ## Riesgos
 

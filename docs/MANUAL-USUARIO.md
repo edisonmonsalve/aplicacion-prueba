@@ -46,17 +46,24 @@ Resumen del estado de la empresa:
 
 - **Filtros**: búsqueda por nombre/SKU, categoría, estado y “solo stock bajo”. Botón “Limpiar filtros”.
 - **Acciones por producto**: Movimiento (registrar entrada/salida), Historial, Editar, Activar/Desactivar.
+- **Maneja lote y vencimiento**: actívalo en productos perecederos. La tabla marca esos productos en
+  la columna **Lote** y sus entradas piden lote y fecha de vencimiento.
 - **Indicador visual** “Bajo” en rojo cuando el stock está por debajo del mínimo.
 - **Empty state**: invita a crear el primer producto cuando no hay datos.
 
 ## 5. Movimientos de stock
 
-- Historial de entradas y salidas con fecha, producto, tipo, origen, cantidad, costo histórico, precio de venta y motivo.
+- Historial de entradas y salidas con fecha, producto, tipo, origen, cantidad, lote, vencimiento,
+  costo histórico, precio de venta y motivo.
+- Las columnas **Lote** y **Vence** resaltan en naranja los vencimientos de los próximos 30 días y en
+  rojo los ya vencidos. La búsqueda también encuentra por lote.
 - **Filtros**: producto, tipo, origen y, si se llega desde una factura/cotización, por ese documento.
 - La columna **Documento** enlaza a la factura o cotización que originó el movimiento.
 - El costo histórico y el precio de venta solo se muestran a admin, contador y consulta (el operador no los ve).
 - Registrar un movimiento desde Productos → “Movimiento”:
   - Entrada suma stock; salida lo descuenta y valida stock suficiente.
+  - En productos con lote, la entrada pide **Lote** y **Fecha de vencimiento**; ambos quedan en el
+    historial. Las salidas no los piden.
   - Si hay presupuesto activo, muestra el disponible y avisa si la compra lo excede.
   - Si hoy está en un periodo cerrado, se bloquea el egreso automático de entradas con costo.
 

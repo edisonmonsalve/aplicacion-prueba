@@ -187,6 +187,10 @@ export default function ProductsPage() {
           : []),
         { header: "Stock actual", value: (p) => p.stock_actual },
         { header: "Stock mínimo", value: (p) => p.stock_minimo },
+        {
+          header: "Maneja lote",
+          value: (p) => (Number(p.maneja_lote) !== 0 ? "Sí" : "No"),
+        },
         { header: "Valor del stock", value: (p) => p.precio * p.stock_actual },
         { header: "Estado", value: (p) => (p.activo ? "Activo" : "Inactivo") },
         { header: "Creado", value: (p) => dayjs(p.created_at).format("DD/MM/YYYY HH:mm") },
@@ -285,6 +289,23 @@ export default function ProductsPage() {
       dataIndex: "categoria",
       responsive: ["md"],
       render: (value: string) => <Typography.Text type="secondary">{value}</Typography.Text>,
+    },
+    {
+      title: (
+        <Tooltip title="Producto perecedero: sus entradas registran lote y fecha de vencimiento">
+          Lote
+        </Tooltip>
+      ),
+      dataIndex: "maneja_lote",
+      responsive: ["md"],
+      render: (value: number | boolean) =>
+        Number(value) !== 0 ? (
+          <Tag color="geekblue" style={{ marginInlineEnd: 0 }}>
+            Sí
+          </Tag>
+        ) : (
+          <Typography.Text type="secondary">—</Typography.Text>
+        ),
     },
     {
       title: "Precio",

@@ -238,9 +238,9 @@ export async function listMovements(query: z.infer<typeof listQuerySchema>, acto
     const term = `%${escapeLike(query.q)}%`;
     const like = "LIKE ? ESCAPE '\\\\'";
     where.push(
-      `(p.sku ${like} OR p.nombre ${like} OR m.motivo ${like} OR u.nombre ${like})`
+      `(p.sku ${like} OR p.nombre ${like} OR m.motivo ${like} OR m.lote ${like} OR u.nombre ${like})`
     );
-    params.push(term, term, term, term);
+    params.push(term, term, term, term, term);
   }
   if (query.desde) {
     // Columna directa: permite usar idx_movements_created_tipo.
