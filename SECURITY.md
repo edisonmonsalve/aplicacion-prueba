@@ -26,7 +26,8 @@ No incluyas secretos reales, datos personales ni volcados de producción en el r
   alta de usuarios, al cambio propio y al seed de administrador.
 - **Sesiones:** token de acceso JWT firmado con HS256, emisor y audiencia fijos, y 15 minutos de
   vida. Refresh token opaco de 7 días, guardado solo como hash SHA-256 y rotado en cada uso; la
-  reutilización de uno ya rotado cierra todas las sesiones del usuario.
+  reutilización de uno ya rotado cierra todas las sesiones del usuario. Desde Fase C el refresh
+  viaja en cookie `HttpOnly` y las mutaciones del navegador exigen cabecera CSRF (`X-CSRF-Token`).
 - **Revocación:** cada petición autenticada comprueba que el usuario siga activo y usa el rol
   actual de la base, no solo el que venía en el token. Cambiar la contraseña revoca los refresh
   tokens.
@@ -96,13 +97,11 @@ No incluyas secretos reales, datos personales ni volcados de producción en el r
 
 ## Limitaciones conocidas
 
-- El token de acceso y el refresh token se guardan en `localStorage`; una XSS podría
-  exfiltrarlos. El cliente estático aplica una CSP con `script-src 'self'`, lo que bloquea scripts
-  externos, pero no elimina el riesgo de una inyección propia. A medio plazo, valorar cookies
-  `HttpOnly` con protección CSRF. Los tokens de acceso son de 15 minutos y los refresh rotan, lo
-  que reduce la ventana de abuso.
-- El rate limiting por IP es en memoria: con varias réplicas hay que usar un almacén compartido.
-  El bloqueo por cuenta sí persiste en MariaDB.
+- El token de acceso sigue en `localStorage`; una XSS podría exfiltrarlo durante sus 15 minutos de
+  vida. El refresh ya no está expuesto: vive en cookie `HttpOnly` y se rota en cada uso. La CSP con
+  `script-src 'self'` bloquea scripts externos, pero no elimina el riesgo de una inyección propia.
+- El rate limiting por IP pasó a MariaDB en Fase C, así que el contador es compartido entre
+  réplicas. El bloqueo por cuenta también persiste en la base.
 - Las métricas de `/api/metrics` son en memoria y se reinician con el proceso; para histórico hay
   que enviar los logs a un colector.
 - La suite E2E usa credenciales demo y una base desechable; no debe apuntar a producción.

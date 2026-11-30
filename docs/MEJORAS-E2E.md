@@ -12,6 +12,8 @@ datos dedicada. No comparte datos con el desarrollo ni con las pruebas unitarias
   mensaje de éxito y el stock en la tabla.
 - **Permisos:** un `operador` no ve los menús de Usuarios/Finanzas y es redirigido al inicio si
   intenta abrir esas rutas.
+- **Regresión visual (MEJ-012):** tres capturas de referencia: login, modal de importación desde
+  correo y bandeja de correo vacía.
 
 ## Arquitectura
 
@@ -72,3 +74,27 @@ está desactivado en CI para garantizar una base limpia.
 - Si se añade una ruta protegida nueva, ampliar `roles.spec.ts` para verificar el menú y la
   redirección.
 - Los artefactos en `test-results/`, `playwright-report/` y `blob-report/` están ignorados por Git.
+
+## Regresión visual (MEJ-012)
+
+Las imágenes de referencia viven en `client/e2e/visual-snapshots/` y las produce
+`client/e2e/visual.spec.ts`. Cubren tres pantallas con datos controlados:
+
+- `login-chromium.png`: acceso sin sesión.
+- `importar-correo-chromium.png`: modal de importación desde correo.
+- `bandeja-correo-chromium.png`: bandeja vacía; el reloj en vivo del header se enmascara.
+
+La configuración de Playwright desactiva animaciones y el cursor, guarda **una sola imagen por
+navegador** (sin sufijo de sistema operativo) y admite hasta un 2 % de píxeles distintos. Las
+fuentes de la interfaz se sirven desde la propia aplicación, así que Linux y Windows renderizan el
+mismo texto. Para comparar con el mismo motor que usa CI, no hace falta fijar `PLAYWRIGHT_CHANNEL`.
+
+Si un cambio visual es intencionado, regenera las referencias y revísalas antes de commitearlas:
+
+```bash
+cd client
+npx playwright test e2e/visual.spec.ts --update-snapshots
+```
+
+No actualices las imágenes solo para que la prueba pase: revisa primero que el cambio sea el
+esperado.

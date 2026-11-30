@@ -40,6 +40,9 @@ const CLOSURES = "Cierres fiscales";
 const AUDIT = "Auditoría";
 const COMPANY = "Empresa";
 const OPS = "Operación";
+const MONITORIZACION = "Monitorización";
+const NOTIFICACIONES = "Notificaciones";
+const CORREO = "Correo";
 
 /**
  * Metadata declarativa de cada operación. Las rutas NO se enumeran aquí: se leen
@@ -57,6 +60,90 @@ const entries: Record<string, Entry> = {
     "Métricas de uso, errores y latencia desde el arranque",
     { roles: ADMIN },
   ],
+  "GET /api/error-events": [
+    MONITORIZACION,
+    "Listar los errores inesperados registrados en local",
+    { roles: ADMIN, query: "ListErrorEventsQuery", response: "ErrorEventListResponse" },
+  ],
+  "POST /api/error-events/{id}/revisar": [
+    MONITORIZACION,
+    "Marcar como revisado un evento de error",
+    {
+      roles: ADMIN,
+      params: { id: "IdParam" },
+      response: "ReviewErrorResponse",
+    },
+  ],
+  "GET /api/notificaciones": [
+    NOTIFICACIONES,
+    "Listar las notificaciones del usuario y el total de no leídas",
+    { query: "ListNotificationsQuery", response: "NotificationListResponse" },
+  ],
+  "GET /api/notificaciones/stream": [
+    NOTIFICACIONES,
+    "Flujo SSE de notificaciones con sondeo de respaldo en el cliente",
+    { query: "StreamQuery" },
+  ],
+  "GET /api/notificaciones/preferencias": [
+    NOTIFICACIONES,
+    "Consultar las preferencias por tipo de notificación",
+    { response: "PreferencesResponse" },
+  ],
+  "PUT /api/notificaciones/preferencias": [
+    NOTIFICACIONES,
+    "Actualizar las preferencias por tipo de notificación",
+    { body: "PreferencesRequest", response: "PreferencesResponse" },
+  ],
+  "POST /api/notificaciones/leer-todas": [
+    NOTIFICACIONES,
+    "Marcar como leídas todas las notificaciones del usuario",
+    { response: "MarkAllReadResponse" },
+  ],
+  "POST /api/notificaciones/{id}/leido": [
+    NOTIFICACIONES,
+    "Marcar como leída una notificación",
+    { params: { id: "NotificationParams" }, response: "MarkReadResponse" },
+  ],
+  "POST /api/invoices/{id}/enviar-correo": [
+    CORREO,
+    "Enviar el comprobante de una factura por correo (documento no fiscal)",
+    {
+      roles: INVOICE_WRITE.filter((rol) => rol !== "operador"),
+      params: { id: "IdParam" },
+      body: "SendInvoiceEmailRequest",
+      response: "OutboxResponse",
+      status: 201,
+      description:
+        "Sin SMTP configurado el mensaje queda en la bandeja local para revisarlo o reintentarlo.",
+    },
+  ],
+  "GET /api/correo/bandeja": [
+    CORREO,
+    "Listar los mensajes de la bandeja de salida",
+    { roles: WRITE, response: "OutboxListResponse" },
+  ],
+  "GET /api/correo/{id}": [
+    CORREO,
+    "Ver un mensaje de la bandeja de salida",
+    { roles: WRITE, params: { id: "IdParam" }, response: "OutboxResponse" },
+  ],
+  "POST /api/correo/{id}/reenviar": [
+    CORREO,
+    "Reintentar el envío de un mensaje de la bandeja",
+    { roles: WRITE, params: { id: "IdParam" }, response: "RetryEmailResponse" },
+  ],
+  "POST /api/correo-entrante/importar": [
+    CORREO,
+    "Importar una factura desde un correo con XML suelto, ZIP o .eml",
+    {
+      roles: INVOICE_WRITE,
+      body: "InboundImportRequest",
+      response: "InboundImportResponse",
+      status: 201,
+      description:
+        "El XML es el documento fiscal; el PDF se guarda solo como apoyo. No se validan firma, CUFE ni Anexo Técnico.",
+    },
+  ],
   "POST /api/auth/login": [
     SESSION,
     "Iniciar sesión y obtener un token JWT",
@@ -64,13 +151,24 @@ const entries: Record<string, Entry> = {
   ],
   "POST /api/auth/refresh": [
     SESSION,
-    "Renovar el token de acceso con un refresh token",
-    { roles: "public", body: "RefreshTokenRequest", response: "LoginResponse" },
+    "Renovar el token de acceso con la cookie de refresco o un refresh token",
+    {
+      roles: "public",
+      body: "RefreshTokenRequest",
+      response: "LoginResponse",
+      description:
+        "El navegador envía la cookie HttpOnly y la cabecera X-CSRF-Token. El cuerpo sigue admitiendo `refreshToken` para clientes de API.",
+    },
   ],
   "POST /api/auth/logout": [
     SESSION,
-    "Cerrar la sesión y revocar el refresh token",
-    { roles: "public", body: "RefreshTokenRequest", status: 204 },
+    "Cerrar la sesión, revocar el refresco y borrar las cookies",
+    {
+      roles: "public",
+      body: "RefreshTokenRequest",
+      status: 204,
+      description: "El cuerpo es opcional cuando se usa la cookie HttpOnly.",
+    },
   ],
   "GET /api/auth/me": [
     SESSION,

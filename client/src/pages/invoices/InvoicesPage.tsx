@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Button, Card, Input, Select, Space, Table, Tag, Tooltip, Typography, message } from "antd";
-import { DownloadOutlined, ImportOutlined, PlusOutlined } from "@ant-design/icons";
+import { DownloadOutlined, ImportOutlined, MailOutlined, PlusOutlined } from "@ant-design/icons";
 import dayjs from "dayjs";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { listInvoices } from "@/services/invoicesService";
@@ -17,6 +17,7 @@ import { useDateRange } from "@/hooks/useDateRange";
 import { useAuth } from "@/context/AuthContext";
 import { downloadCsv, fetchAllPages } from "@/utils/csv";
 import ImportarXmlModal from "./ImportarXmlModal";
+import ImportarCorreoModal from "./ImportarCorreoModal";
 
 const SORT_KEYS: InvoiceSortKey[] = [
   "numero",
@@ -84,6 +85,7 @@ export default function InvoicesPage() {
   const [loading, setLoading] = useState(true);
   const [exporting, setExporting] = useState(false);
   const [importOpen, setImportOpen] = useState(false);
+  const [importCorreoOpen, setImportCorreoOpen] = useState(false);
   const [refreshKey, setRefreshKey] = useState(0);
   const [text, setText] = useState(q);
 
@@ -205,10 +207,15 @@ export default function InvoicesPage() {
                 Exportar CSV
               </Button>
             </Tooltip>
-            {user && user.rol !== "consulta" && (
-              <Button icon={<ImportOutlined />} onClick={() => setImportOpen(true)}>
-                Importar XML
-              </Button>
+            {user && ["admin", "contador", "operador"].includes(user.rol) && (
+              <>
+                <Button icon={<ImportOutlined />} onClick={() => setImportOpen(true)}>
+                  Importar XML
+                </Button>
+                <Button icon={<MailOutlined />} onClick={() => setImportCorreoOpen(true)}>
+                  Importar correo
+                </Button>
+              </>
             )}
             {canOperate && (
               <Button type="primary" icon={<PlusOutlined />} onClick={() => navigate("/facturas/nuevo")}>
@@ -413,6 +420,11 @@ export default function InvoicesPage() {
       <ImportarXmlModal
         open={importOpen}
         onCancel={() => setImportOpen(false)}
+        onImported={() => setRefreshKey((k) => k + 1)}
+      />
+      <ImportarCorreoModal
+        open={importCorreoOpen}
+        onCancel={() => setImportCorreoOpen(false)}
         onImported={() => setRefreshKey((k) => k + 1)}
       />
     </>

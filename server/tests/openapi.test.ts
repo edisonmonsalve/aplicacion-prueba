@@ -117,7 +117,9 @@ describe("especificación OpenAPI", () => {
     });
 
     const schemas = doc.components.schemas as AnyRecord;
-    expect(schemas.LoginResponse).toMatchObject({ required: ["token", "refreshToken", "user"] });
+    expect(schemas.LoginResponse).toMatchObject({
+      required: ["token", "refreshToken", "csrfToken", "user"],
+    });
     expect(schemas.MessageResponse).toMatchObject({ required: ["message"] });
   });
 

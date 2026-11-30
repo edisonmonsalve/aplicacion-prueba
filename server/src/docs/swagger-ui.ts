@@ -41,6 +41,10 @@ export const swaggerUiHtml = `<!doctype html>
         requestInterceptor: function (request) {
           var token = localStorage.getItem("token");
           if (token) request.headers.Authorization = "Bearer " + token;
+          var match = document.cookie.match(/(?:^|; )signal_csrf=([^;]*)/);
+          if (match && !["GET", "HEAD", "OPTIONS"].includes(request.method)) {
+            request.headers["X-CSRF-Token"] = decodeURIComponent(match[1]);
+          }
           return request;
         }
       });

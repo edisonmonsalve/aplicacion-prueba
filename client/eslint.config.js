@@ -3,7 +3,9 @@ import reactHooks from "eslint-plugin-react-hooks";
 import tseslint from "typescript-eslint";
 
 export default [
-  { ignores: ["dist", "node_modules"] },
+  // Los artefactos de Playwright se crean y borran entre ejecuciones; ESLint no
+  // debe intentar leerlos mientras la suite E2E los está regenerando.
+  { ignores: ["dist", "node_modules", "test-results", "playwright-report", "blob-report"] },
   js.configs.recommended,
   ...tseslint.configs.recommended,
   {

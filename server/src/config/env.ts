@@ -44,6 +44,16 @@ const envSchema = z.object({
   LOCKOUT_MINUTES: z.coerce.number().int().min(1).max(1440).default(15),
   /** Nivel mínimo de log: debug, info, warn, error o silent. */
   LOG_LEVEL: z.enum(["debug", "info", "warn", "error", "silent"]).optional(),
+
+  // Correo de Fase C. Sin SMTP_HOST los mensajes quedan en la bandeja local.
+  SMTP_HOST: z.string().optional(),
+  SMTP_PORT: z.coerce.number().int().min(1).max(65535).default(587),
+  SMTP_USER: z.string().optional(),
+  SMTP_PASSWORD: z.string().optional(),
+  SMTP_FROM: z.string().min(1).default("no-responder@localhost"),
+  SMTP_SECURE: z.enum(["0", "1"]).default("0"),
+  /** Días que se conservan los eventos de error antes de depurarlos. */
+  ERROR_RETENTION_DAYS: z.coerce.number().int().min(1).max(365).default(30),
 });
 
 const parsed = envSchema.safeParse(process.env);

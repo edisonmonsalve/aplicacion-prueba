@@ -22,9 +22,9 @@
 | Base entregada | 4 | 4 | 0 |
 | A · Orden | 7 | 7 | 0 |
 | B · Inventario | 4 | 4 | 0 |
-| C · Comunicaciones | 7 | 0 | 7 |
+| C · Comunicaciones | 7 | 7 | 0 |
 | D · Condicionados | 8 | 0 | 8 |
-| **Total** | **30** | **15** | **15** |
+| **Total** | **30** | **22** | **8** |
 
 ## Base entregada
 
@@ -82,15 +82,32 @@
 
 ## Fase C · Comunicaciones
 
+> Registrada el 2026-11-28. Se ejecuta en un PR desde `main`, en la rama `feat/fase-c-comunicaciones`.
+> Sin dependencias nuevas de ejecución ni servicios externos.
+
 | ID | Mejora | Estado | Siguiente paso | Decisión | Registro |
 | --- | --- | :---: | --- | --- | --- |
-| MEJ-011 | Envío por correo (no fiscal) | ○ Pendiente | Elegir proveedor | DEC-05 | — |
-| MEJ-012 | Regresión visual | ○ Pendiente | Elegir pantallas estables | — | — |
-| MEJ-014 | Cookie `HttpOnly` + CSRF | ○ Pendiente | Diseñar compatibilidad | — | — |
-| MEJ-015 | Monitorización de errores | ○ Pendiente | Elegir proveedor | DEC-09 | — |
-| MEJ-016 | Rate limiting compartido | ○ Pendiente | Confirmar réplicas | — | — |
-| MEJ-013 | Correo entrante de facturas | ○ Pendiente | Reutilizar el importador de MEJ-009 | DEC-04 | — |
-| MEJ-023 | Centro de notificaciones y acciones | ○ Pendiente | Decidir tiempo real y agrupación | DEC-11 | — |
+| MEJ-011 | Envío por correo (no fiscal) | ✅ Hecho | Bandeja local, vista previa, reintento y SMTP opcional | DEC-05 | PR #55 |
+| MEJ-012 | Regresión visual | ✅ Hecho | Tres capturas estables en Playwright | — | PR #55 |
+| MEJ-014 | Cookie `HttpOnly` + CSRF | ✅ Hecho | Refresco en cookie y cabecera en mutaciones | — | PR #55 |
+| MEJ-015 | Monitorización de errores | ✅ Hecho | Eventos en base, sin secretos y solo para administrador | DEC-09 | PR #55 |
+| MEJ-016 | Límite compartido de peticiones | ✅ Hecho | Contador en MariaDB; mismas cabeceras y respuestas | — | PR #55 |
+| MEJ-013 | Correo entrante de facturas | ✅ Hecho | XML suelto, ZIP con XML y PDF, y archivos .eml | DEC-04, DEC-05 | PR #55 |
+| MEJ-023 | Centro de notificaciones | ✅ Hecho | SSE, sondeo de respaldo y preferencias por tipo | DEC-11 | PR #55 |
+
+> **Fase C cerrada:** 7 de 7 mejoras. MEJ-012 cubre login, importación desde correo y bandeja con
+> capturas estables; las imágenes se renuevan con `npx playwright test e2e/visual.spec.ts --update-snapshots`.
+
+### Criterio de aceptación y orden
+
+- **DEC-05 ratificada:** sin proveedor externo. Modo local con bandeja de salida y vista previa; transporte SMTP opcional por variables de entorno.
+- **DEC-09 ratificada:** errores en tabla local, sin secretos, con panel solo para administrador y retención de 30 días.
+- **DEC-11 ratificada:** notificaciones con Server-Sent Events y sondeo de respaldo cada 30 segundos, agrupadas por tipo.
+- **Orden:** base y migración → MEJ-014 → estabilidad (MEJ-015, MEJ-016, MEJ-012) → comunicaciones (MEJ-011, MEJ-013, MEJ-023) → cierre con OpenAPI, contrato y pruebas.
+- **MEJ-014:** el refresco vive en cookie `HttpOnly`; las peticiones que cambian datos exigen CSRF; compatibilidad temporal con `Authorization`.
+- **MEJ-011:** envío desde el detalle de factura; sin SMTP el mensaje queda en la bandeja y se puede reintentar.
+- **MEJ-013:** el correo puede traer el XML suelto, o un ZIP con XML y PDF. Se toma el **XML como documento fiscal** y el PDF solo como representación gráfica; se abre el ZIP, se elige el XML y se convierte en borrador con el importador de MEJ-009. El remitente y el nombre del archivo quedan en notas. El PDF se guarda como adjunto de apoyo, nunca como fuente de los datos. No se valida firma digital, CUFE ni Anexo Técnico (DEC-04). Referencia real: el flujo de facturas electrónicas enviadas desde Siigo e importadas como compra o gasto desde XML o ZIP.
+- **MEJ-023:** campana con aprobaciones, stock y cobros; se puede marcar como leído y elegir los tipos que se muestran.
 
 ## Fase D · Condicionados
 
@@ -123,13 +140,13 @@
 | DEC-02 | ¿Se recalcula el histórico o se aplica desde la migración? | — | Ratificada el 2026-11-28: desde la migración |
 | DEC-03 | Umbral de variación y quién aprueba | MEJ-003 | Ratificada el 2026-11-26: 10 %, admin/contador |
 | DEC-04 | Volumen de compras y porcentaje en XML | MEJ-013 | Ratificada el 2026-11-28: piloto con XML de ejemplo |
-| DEC-05 | SMTP propio o proveedor transaccional | MEJ-011 | Comparar costos y límites |
+| DEC-05 | SMTP propio o proveedor transaccional | MEJ-011 | Ratificada el 2026-11-28: bandeja local por defecto y SMTP opcional por entorno |
 | DEC-06 | ¿Hay clientes externos para `/api/v1`? | MEJ-017 | Confirmar consumidores |
 | DEC-07 | ¿Existen productos perecederos? | MEJ-020 | Revisar catálogo |
 | DEC-08 | ¿La documentación de API sigue pública? | MEJ-005 | Ratificado el 2026-11-26: `404` en producción |
-| DEC-09 | Proveedor de errores y retención | MEJ-015 | Comparar opciones |
+| DEC-09 | Proveedor de errores y retención | MEJ-015 | Ratificada el 2026-11-28: eventos locales, sin secretos y retención de 30 días |
 | DEC-10 | ¿Se habilita Dependency graph? | MEJ-001 | Ratificada el 2026-11-28: grafo y variable activos |
-| DEC-11 | ¿Notificaciones en tiempo real y con acciones? | MEJ-023 | Elegir SSE/WebSocket o polling |
+| DEC-11 | ¿Notificaciones en tiempo real y con acciones? | MEJ-023 | Ratificada el 2026-11-28: SSE con sondeo de respaldo cada 30 segundos |
 | DEC-12 | ¿Proveedor y límites de privacidad para IA? | MEJ-024 | Definir caso de uso y datos permitidos |
 | DEC-13 | ¿Alcance del chat en el onboarding? | MEJ-025 | Definir guion y escalado a MEJ-024 |
 
@@ -161,6 +178,7 @@
 | 2026-11-28 | Importador ampliado con el formato Invoice/LineItems real: descripción, IVA y PayableAmount |
 | 2026-11-28 | Importador ampliado con UBL 2.1 de la DIAN: emisor, impuesto global, líneas y ejemplos en la pantalla |
 | 2026-11-28 | MEJ-026: exportación de facturas a XML UBL 2.1 de la DIAN desde el detalle |
+| 2026-11-28 | Fase B fusionada en #54; Fase C registrada en el checklist con decisiones, orden y criterio de aceptación |
 
 ## Enlaces
 

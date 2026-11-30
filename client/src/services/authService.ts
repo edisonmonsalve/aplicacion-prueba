@@ -5,13 +5,14 @@ export async function login(email: string, password: string) {
   return data;
 }
 
-export async function refreshSession(refreshToken: string) {
-  const { data } = await apiRequest("POST /api/auth/refresh", { refreshToken });
+/** El refresco viaja en cookie HttpOnly; el cuerpo queda vacío. */
+export async function refreshSession() {
+  const { data } = await apiRequest("POST /api/auth/refresh", {});
   return data;
 }
 
-export async function logout(refreshToken: string) {
-  await apiRequest("POST /api/auth/logout", { refreshToken });
+export async function logout() {
+  await apiRequest("POST /api/auth/logout", {});
 }
 
 export async function changePassword(currentPassword: string, newPassword: string) {

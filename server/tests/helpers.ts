@@ -53,6 +53,14 @@ export async function resetDb() {
   await pool.query("DELETE FROM products");
   await pool.query("DELETE FROM categories");
   await pool.query("DELETE FROM audit_log");
+  // Fase C: las tablas nuevas no tienen claves foráneas, pero se limpian antes
+  // que usuarios y facturas para dejar cada prueba con un estado conocido.
+  await pool.query("DELETE FROM notification_preferences");
+  await pool.query("DELETE FROM notifications");
+  await pool.query("DELETE FROM email_inbound");
+  await pool.query("DELETE FROM email_outbox");
+  await pool.query("DELETE FROM error_events");
+  await pool.query("DELETE FROM rate_limit_counters");
   // Los datos del emisor vuelven a los valores por defecto del servicio.
   await pool.query("DELETE FROM company_settings");
   await pool.query("DELETE FROM users");

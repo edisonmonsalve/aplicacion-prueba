@@ -26,6 +26,9 @@ const allowedOrigins = env.CORS_ORIGINS.split(",")
 export const corsMiddleware = cors({
   origin: allowedOrigins.length > 0 ? allowedOrigins : false,
   methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
-  allowedHeaders: ["Content-Type", "Authorization"],
+  allowedHeaders: ["Content-Type", "Authorization", "X-CSRF-Token"],
+  // MEJ-014: la cookie HttpOnly de refresco debe viajar entre orígenes
+  // permitidos; el cliente usa la misma cookie en el proxy de Vite.
+  credentials: true,
   maxAge: 600,
 });

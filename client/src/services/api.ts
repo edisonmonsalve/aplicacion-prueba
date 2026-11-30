@@ -8,11 +8,34 @@ import {
 
 export const api = axios.create({
   baseURL: "/api", // el proxy de Vite lo envía a Express
+  withCredentials: true, // MEJ-014: envía la cookie HttpOnly de refresco
 });
 
 // Cliente sin interceptores para renovar la sesión: evita bucles y que un 401
 // del propio refresh dispare otro refresh.
-const authApi = axios.create({ baseURL: "/api" });
+const authApi = axios.create({ baseURL: "/api", withCredentials: true });
+
+const SAFE_METHODS = new Set(["get", "head", "options"]);
+
+/** La cookie CSRF es legible por el cliente; la de refresco es HttpOnly. */
+function csrfToken(): string | undefined {
+  const match = document.cookie
+    .split(";")
+    .map((part) => part.trim())
+    .find((part) => part.startsWith("signal_csrf="));
+  if (!match) return undefined;
+  return decodeURIComponent(match.slice("signal_csrf=".length));
+}
+
+// El refresh no pasa por el interceptor principal para evitar bucles, así que
+// debe adjuntar la cabecera CSRF por su cuenta cuando existe sesión de navegador.
+authApi.interceptors.request.use((config) => {
+  const csrf = csrfToken();
+  if (csrf && !SAFE_METHODS.has((config.method ?? "get").toLowerCase())) {
+    config.headers["X-CSRF-Token"] = csrf;
+  }
+  return config;
+});
 
 interface RetryConfig extends InternalAxiosRequestConfig {
   _retry?: boolean;
@@ -22,6 +45,7 @@ let refreshing: Promise<string | null> | null = null;
 
 function clearSession() {
   localStorage.removeItem("token");
+  // El refresh ya no se guarda; se limpia el valor heredado de versiones previas.
   localStorage.removeItem("refreshToken");
   localStorage.removeItem("user");
 }
@@ -35,13 +59,10 @@ function expireSession() {
 /** Renueva el token de acceso. Varias peticiones simultáneas comparten la misma promesa. */
 function renewAccessToken(): Promise<string | null> {
   refreshing ??= (async () => {
-    const refreshToken = localStorage.getItem("refreshToken");
-    if (!refreshToken) return null;
-
     try {
-      const { data } = await authApi.post("/auth/refresh", { refreshToken });
+      // Sin cuerpo: el refresco viaja en la cookie HttpOnly.
+      const { data } = await authApi.post("/auth/refresh", {});
       localStorage.setItem("token", data.token);
-      localStorage.setItem("refreshToken", data.refreshToken);
       if (data.user) localStorage.setItem("user", JSON.stringify(data.user));
       return data.token as string;
     } catch {
@@ -54,10 +75,14 @@ function renewAccessToken(): Promise<string | null> {
   return refreshing;
 }
 
-// Adjunta el token en cada petición
+// Adjunta el token de acceso y, en mutaciones del navegador, el token CSRF.
 api.interceptors.request.use((config) => {
   const token = localStorage.getItem("token");
   if (token) config.headers.Authorization = `Bearer ${token}`;
+  const csrf = csrfToken();
+  if (csrf && !SAFE_METHODS.has((config.method ?? "get").toLowerCase())) {
+    config.headers["X-CSRF-Token"] = csrf;
+  }
   return config;
 });
 

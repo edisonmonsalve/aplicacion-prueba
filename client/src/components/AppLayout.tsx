@@ -3,13 +3,18 @@ import {
   Avatar,
   Badge,
   Button,
+  Checkbox,
+  Divider,
   Dropdown,
+  Empty,
   Input,
   Layout,
+  List,
   Menu,
   Popover,
   Space,
   Switch,
+  Tabs,
   Tooltip,
   Typography,
   message,
@@ -18,7 +23,12 @@ import {
 } from "antd";
 import { Outlet, useLocation, useNavigate, useNavigationType } from "react-router-dom";
 import { useAuth } from "@/context/AuthContext";
-import { useStockAlerts } from "@/context/StockAlertsContext";
+import { useNotifications } from "@/context/NotificationsContext";
+import type {
+  Notificacion,
+  NotificationTipo,
+  PreferenciasNotificaciones,
+} from "@/services/notificationsService";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import ChangePasswordModal from "@/components/ChangePasswordModal";
 import {
@@ -33,6 +43,7 @@ import {
   FundOutlined,
   KeyOutlined,
   LogoutOutlined,
+  MailOutlined,
   MenuOutlined,
   MoonOutlined,
   SearchOutlined,
@@ -137,9 +148,193 @@ const filterNavItems = (nodes: NavItem[], term: string): NavItem[] => {
   });
 };
 
+const STOCK_HREF = "/products?bajoStock=1&activo=1";
+
+const TIPO_NOTIFICACION: Record<NotificationTipo, string> = {
+  stock: "Stock",
+  aprobacion: "Aprobaciones",
+  cobro: "Cobros",
+};
+
+function fechaNotificacion(valor: string) {
+  const fecha = new Date(valor);
+  return Number.isNaN(fecha.getTime())
+    ? valor
+    : fecha.toLocaleString("es-CO", { dateStyle: "medium", timeStyle: "short" });
+}
+
+interface NotificacionesPanelProps {
+  items: Notificacion[];
+  noLeidas: number;
+  cargando: boolean;
+  error: string | null;
+  preferencias: PreferenciasNotificaciones;
+  onRecargar: () => void;
+  onMarcarLeido: (id: number) => Promise<void>;
+  onMarcarTodas: () => Promise<void>;
+  onGuardarPreferencias: (tipos: Partial<PreferenciasNotificaciones>) => Promise<void>;
+  onIrA: (href: string) => void;
+}
+
+/** Centro unificado de MEJ-023, ubicado dentro de la campana del header. */
+function NotificacionesPanel({
+  items,
+  noLeidas,
+  cargando,
+  error,
+  preferencias,
+  onRecargar,
+  onMarcarLeido,
+  onMarcarTodas,
+  onGuardarPreferencias,
+  onIrA,
+}: NotificacionesPanelProps) {
+  const [tab, setTab] = useState<"todas" | NotificationTipo>("todas");
+  const visibles = tab === "todas" ? items : items.filter((item) => item.tipo === tab);
+
+  const marcar = (id: number) => {
+    void onMarcarLeido(id).catch(() => undefined);
+  };
+
+  const lista = visibles.length ? (
+    <List
+      size="small"
+      dataSource={visibles}
+      renderItem={(item) => (
+        <List.Item
+          actions={
+            item.leido
+              ? [<Typography.Text key="leida" type="secondary">Leída</Typography.Text>]
+              : [
+                  <Button
+                    key="marcar"
+                    type="link"
+                    size="small"
+                    onClick={() => marcar(item.id)}
+                  >
+                    Marcar como leída
+                  </Button>,
+                ]
+          }
+        >
+          <List.Item.Meta
+            title={
+              <Button
+                type="link"
+                size="small"
+                style={{ padding: 0, height: "auto", textAlign: "left" }}
+                onClick={() => {
+                  marcar(item.id);
+                  if (item.href) onIrA(item.href);
+                }}
+              >
+                {item.titulo}
+              </Button>
+            }
+            description={
+              <div>
+                {item.cuerpo}
+                <div>
+                  <Typography.Text type="secondary" style={{ fontSize: 12 }}>
+                    {fechaNotificacion(item.created_at)}
+                  </Typography.Text>
+                </div>
+              </div>
+            }
+          />
+        </List.Item>
+      )}
+    />
+  ) : (
+    <Empty
+      image={Empty.PRESENTED_IMAGE_SIMPLE}
+      description={
+        tab === "todas" ? "No hay notificaciones" : `No hay notificaciones de ${TIPO_NOTIFICACION[tab].toLowerCase()}`
+      }
+    />
+  );
+
+  return (
+    <div style={{ width: 400, maxWidth: "100%" }}>
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
+        <Typography.Text strong>{noLeidas} sin leer</Typography.Text>
+        <Space size={2}>
+          <Button type="text" size="small" onClick={onRecargar} aria-label="Actualizar notificaciones">
+            Actualizar
+          </Button>
+          <Button
+            type="link"
+            size="small"
+            disabled={noLeidas === 0}
+            onClick={() => void onMarcarTodas().catch(() => undefined)}
+          >
+            Marcar todas como leídas
+          </Button>
+        </Space>
+      </div>
+      {cargando && (
+        <Typography.Text type="secondary" style={{ fontSize: 12 }}>
+          Cargando notificaciones…
+        </Typography.Text>
+      )}
+      {error && (
+        <Typography.Text type="danger" role="alert" style={{ fontSize: 12, display: "block" }}>
+          {error}
+        </Typography.Text>
+      )}
+      <Tabs
+        size="small"
+        aria-label="Tipos de notificaciones"
+        activeKey={tab}
+        onChange={(key) => setTab(key as "todas" | NotificationTipo)}
+        items={[
+          { key: "todas", label: "Todas", children: tab === "todas" ? lista : null },
+          ...(Object.keys(TIPO_NOTIFICACION) as NotificationTipo[]).map((tipo) => ({
+            key: tipo,
+            label: TIPO_NOTIFICACION[tipo],
+            children: tab === tipo ? lista : null,
+          })),
+        ]}
+      />
+      {tab === "stock" && (
+        <Button type="link" size="small" style={{ paddingLeft: 0 }} onClick={() => onIrA(STOCK_HREF)}>
+          Ver productos con stock bajo
+        </Button>
+      )}
+      <Divider titlePlacement="start" plain style={{ margin: "8px 0" }}>
+        Preferencias
+      </Divider>
+      <Space wrap size={4}>
+        {(Object.keys(TIPO_NOTIFICACION) as NotificationTipo[]).map((tipo) => (
+          <Checkbox
+            key={tipo}
+            checked={preferencias[tipo]}
+            aria-label={`Recibir notificaciones de ${TIPO_NOTIFICACION[tipo]}`}
+            onChange={(evento) =>
+              void onGuardarPreferencias({ [tipo]: evento.target.checked }).catch(() => undefined)
+            }
+          >
+            {TIPO_NOTIFICACION[tipo]}
+          </Checkbox>
+        ))}
+      </Space>
+    </div>
+  );
+}
+
 export default function AppLayout() {
   const { user, signOut } = useAuth();
-  const { count: lowStockCount, items: lowStockItems } = useStockAlerts();
+  const {
+    items: notificaciones,
+    noLeidas,
+    cargando,
+    error: errorNotificaciones,
+    recargar,
+    marcarLeido,
+    marcarTodas,
+    preferencias,
+    guardarPreferencias,
+  } = useNotifications();
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const navigationType = useNavigationType();
@@ -263,6 +458,9 @@ export default function AppLayout() {
               { key: "/empresa", icon: <ShopOutlined />, label: "Empresa" },
               { key: "/users", icon: <TeamOutlined />, label: "Usuarios" },
             ]
+          : []),
+        ...(user?.rol === "admin" || user?.rol === "contador"
+          ? [{ key: "/correo/bandeja", icon: <MailOutlined />, label: "Bandeja de correo" }]
           : []),
         { key: "/perfil", icon: <UserOutlined />, label: "Mi perfil" },
       ],
@@ -409,42 +607,32 @@ export default function AppLayout() {
             <Popover
               trigger="click"
               placement="bottomRight"
-              title="Stock bajo"
+              title="Notificaciones"
               content={
-                lowStockCount === 0 ? (
-                  <Typography.Text type="secondary">Sin productos bajo el mínimo</Typography.Text>
-                ) : (
-                  <div className="ui-stock-popover">
-                    {lowStockItems.slice(0, 3).map((product) => (
-                      <div key={product.id} className="ui-stock-popover__item">
-                        <strong>{product.sku}</strong> · {product.nombre}
-                        <Typography.Text type="secondary">
-                          {" "}
-                          ({product.stock_actual}/{product.stock_minimo})
-                        </Typography.Text>
-                      </div>
-                    ))}
-                    <Button
-                      type="link"
-                      size="small"
-                      onClick={() => {
-                        setNavQuery("");
-                        navigate("/products?bajoStock=1&activo=1");
-                        if (isMobile) setCollapsed(true);
-                      }}
-                    >
-                      Ver todos
-                    </Button>
-                  </div>
-                )
+                <NotificacionesPanel
+                  items={notificaciones}
+                  noLeidas={noLeidas}
+                  cargando={cargando}
+                  error={errorNotificaciones}
+                  preferencias={preferencias}
+                  onRecargar={() => void recargar()}
+                  onMarcarLeido={marcarLeido}
+                  onMarcarTodas={marcarTodas}
+                  onGuardarPreferencias={guardarPreferencias}
+                  onIrA={(href) => {
+                    setNavQuery("");
+                    navigate(href);
+                    if (isMobile) setCollapsed(true);
+                  }}
+                />
               }
             >
-              <Tooltip title={`${lowStockCount} producto(s) con stock bajo`}>
-                <Badge count={lowStockCount} overflowCount={99} size="small">
+              <Tooltip title={noLeidas ? `Notificaciones: ${noLeidas} sin leer` : "Notificaciones"}>
+                <Badge count={noLeidas} overflowCount={99} size="small">
                   <Button
                     type="text"
                     icon={<BellOutlined />}
-                    aria-label={`Stock bajo: ${lowStockCount} productos`}
+                    aria-label={`Notificaciones: ${noLeidas} sin leer`}
                   />
                 </Badge>
               </Tooltip>

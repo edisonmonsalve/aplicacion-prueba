@@ -19,8 +19,10 @@ export const changePasswordSchema = z.object({
   newPassword: passwordSchema,
 });
 
+// El cuerpo es opcional porque el navegador envía el refresh en una cookie
+// HttpOnly. Se conserva el campo para clientes de API existentes.
 export const refreshTokenSchema = z.object({
-  refreshToken: z.string().min(20).max(200),
+  refreshToken: z.string().min(20).max(200).optional(),
 });
 
 interface UserRow extends RowDataPacket {

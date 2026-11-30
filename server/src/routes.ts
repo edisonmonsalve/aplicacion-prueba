@@ -17,6 +17,10 @@ import { periodClosuresRouter } from "./modules/period-closures/period-closures.
 import { auditRouter } from "./modules/audit/audit.routes.js";
 import { companyRouter } from "./modules/company/company.routes.js";
 import { opsRouter } from "./modules/ops/ops.routes.js";
+import { errorEventsRouter } from "./modules/error-events/error-events.routes.js";
+import { notificationsRouter } from "./modules/notifications/notifications.routes.js";
+import { mailRouter } from "./modules/mail/mail.routes.js";
+import { inboundInvoicesRouter } from "./modules/inbound-invoices/inbound-invoices.routes.js";
 
 /** Ruta de estado. Se comparte con la documentación para que no haya dos copias. */
 export const HEALTH_PATH = "/api/health";
@@ -39,5 +43,9 @@ export const apiMounts: ReadonlyArray<{ path: string; router: Router }> = [
   { path: "/api/period-closures", router: periodClosuresRouter },
   { path: "/api/audit", router: auditRouter },
   { path: "/api/company", router: companyRouter },
+  { path: "/api/correo", router: mailRouter },
+  { path: "/api/correo-entrante", router: inboundInvoicesRouter },
+  { path: "/api/notificaciones", router: notificationsRouter },
+  { path: "/api/error-events", router: errorEventsRouter },
   { path: "/api", router: opsRouter },
 ];
