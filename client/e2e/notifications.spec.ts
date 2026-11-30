@@ -38,7 +38,11 @@ test("abre la campana, consulta el panel y marca una notificación como leída",
   await adminPage.getByRole("tab", { name: "Stock" }).click();
   await expect(adminPage.getByRole("checkbox", { name: "Recibir notificaciones de Stock" })).toBeChecked();
 
-  const alerta = adminPage.locator(".ant-list-item").filter({ hasText: `Stock bajo: ${sku}` });
+  const alerta = adminPage
+    .getByRole("tabpanel", { name: "Stock" })
+    .getByRole("listitem")
+    .filter({ hasText: `Stock bajo: ${sku}` })
+    .first();
   await expect(alerta).toBeVisible();
   await alerta.getByRole("button", { name: "Marcar como leída" }).click();
   await expect(alerta).toContainText("Leída");

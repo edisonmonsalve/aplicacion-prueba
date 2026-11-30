@@ -288,11 +288,11 @@ function NotificacionesPanel({
         activeKey={tab}
         onChange={(key) => setTab(key as "todas" | NotificationTipo)}
         items={[
-          { key: "todas", label: "Todas", children: lista },
+          { key: "todas", label: "Todas", children: tab === "todas" ? lista : null },
           ...(Object.keys(TIPO_NOTIFICACION) as NotificationTipo[]).map((tipo) => ({
             key: tipo,
             label: TIPO_NOTIFICACION[tipo],
-            children: lista,
+            children: tab === tipo ? lista : null,
           })),
         ]}
       />
