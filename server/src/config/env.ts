@@ -12,6 +12,12 @@ const envSchema = z.object({
   DB_USER: z.string().min(1, "DB_USER es obligatorio"),
   DB_PASSWORD: z.string().default(""),
   DB_NAME: z.string().min(1, "DB_NAME es obligatorio"),
+  /** 1 = conexión TLS a MariaDB/MySQL (necesario en Aiven y otros gestionados). */
+  DB_SSL: z.enum(["0", "1"]).default("0"),
+  /** 0 = no verificar el certificado del servidor (solo staging/desarrollo). */
+  DB_SSL_REJECT_UNAUTHORIZED: z.enum(["0", "1"]).default("1"),
+  /** Certificado CA en base64 (opcional; si se omite y DB_SSL=1, se usa el del sistema). */
+  DB_SSL_CA: z.string().optional(),
   JWT_SECRET: z
     .string()
     .min(32, "JWT_SECRET debe tener al menos 32 caracteres")

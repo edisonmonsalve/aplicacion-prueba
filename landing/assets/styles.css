@@ -1,5 +1,5 @@
-/* ============================================================
-   Signal — landing pública
+﻿/* ============================================================
+   Signal â€” landing pÃºblica
    Tokens espejo de client/src/styles/tokens.css (sin dependencias)
    ============================================================ */
 
@@ -277,12 +277,36 @@ button {
 
 .hero {
   position: relative;
-  overflow: hidden;
-  padding: 96px 0 84px;
+  overflow: clip;
+  padding: 112px 0 92px;
+  background: var(--bg);
+  isolation: isolate;
+}
+
+.hero__bg {
+  position: absolute;
+  inset: -6% 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.hero__bg img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 45%;
+  filter: saturate(0.28) brightness(0.78);
+  transform: scale(1.04);
+  will-change: transform;
+}
+
+.hero__bg::after {
+  content: "";
+  position: absolute;
+  inset: 0;
   background:
-    radial-gradient(900px 460px at 78% 8%, var(--brand-soft), transparent 70%),
-    radial-gradient(620px 380px at 12% 96%, color-mix(in srgb, var(--electric) 10%, transparent), transparent 72%),
-    var(--bg);
+    linear-gradient(180deg, rgba(246,245,242,.28) 0%, rgba(246,245,242,.58) 38%, rgba(246,245,242,.94) 78%, var(--bg) 100%),
+    linear-gradient(90deg, rgba(246,245,242,.9) 0%, rgba(246,245,242,.42) 46%, rgba(246,245,242,.72) 100%);
 }
 
 .hero::before,
@@ -294,11 +318,13 @@ button {
 }
 
 .hero::before {
-  background: linear-gradient(180deg, transparent 60%, var(--bg-deep));
+  z-index: 1;
+  background: linear-gradient(180deg, transparent 65%, var(--bg));
 }
 
 .hero__grid {
-  opacity: 0.16;
+  z-index: 1;
+  opacity: 0.1;
   background-image:
     linear-gradient(to right, var(--line) 1px, transparent 1px),
     linear-gradient(to bottom, var(--line) 1px, transparent 1px);
@@ -306,9 +332,47 @@ button {
   mask-image: radial-gradient(ellipse at 70% 20%, #000 0%, transparent 72%);
 }
 
+.hero__canvas {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  opacity: 0.4;
+}
+
+.scroll-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 3px;
+  width: 0%;
+  z-index: 100;
+  pointer-events: none;
+  background: linear-gradient(90deg, var(--brand), var(--electric), var(--violet));
+  box-shadow: 0 0 12px var(--brand-soft);
+}
+
+.card,
+.flow__step {
+  transition: transform 0.15s ease, box-shadow 0.2s ease;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero__canvas {
+    display: none;
+  }
+  .scroll-progress {
+    display: none;
+  }
+}
+
 .hero__inner {
   position: relative;
-  z-index: 1;
+  z-index: 2;
   display: grid;
   grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
   align-items: center;
@@ -375,13 +439,13 @@ button {
   align-items: center;
   justify-content: center;
   gap: 10px;
-  min-height: 46px;
-  padding: 0 22px;
+  min-height: 48px;
+  padding: 0 24px;
   border: 1px solid transparent;
-  border-radius: var(--radius);
+  border-radius: 999px;
   font-size: 14px;
   font-weight: 700;
-  transition: transform 140ms ease-out, border-color 140ms ease-out, background-color 140ms ease-out;
+  transition: transform 180ms var(--ease), border-color 180ms var(--ease), background-color 180ms var(--ease), box-shadow 180ms var(--ease);
 }
 
 .button:hover {
@@ -404,12 +468,14 @@ button {
 
 .button--ghost {
   border-color: var(--line-strong);
-  background: var(--surface);
+  background: rgba(255,255,255,.72);
   color: var(--ink);
+  backdrop-filter: blur(4px);
 }
 
 .button--ghost:hover {
-  border-color: var(--brand);
+  border-color: #bfc9c4;
+  background: #fff;
 }
 
 .hero__facts {
@@ -598,7 +664,7 @@ button {
   font-size: 14px;
 }
 
-/* ---------- Tarjetas de módulos ---------- */
+/* ---------- Tarjetas de mÃ³dulos ---------- */
 
 .cards {
   display: grid;
@@ -677,7 +743,7 @@ button {
   background: var(--brand);
 }
 
-/* ---------- Galería ---------- */
+/* ---------- GalerÃ­a ---------- */
 
 .gallery {
   display: grid;
@@ -762,14 +828,51 @@ button {
 /* ---------- CTA y pie ---------- */
 
 .cta {
-  padding: 90px 0;
-  background:
-    radial-gradient(700px 300px at 88% 0%, var(--brand-soft), transparent 70%),
-    var(--surface);
+  position: relative;
+  padding: 112px 0;
+  background: var(--bg);
   border-top: 1px solid var(--line);
+  overflow: clip;
+  isolation: isolate;
+}
+
+.cta__bg {
+  position: absolute;
+  inset: -8% 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.cta__bg img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 55%;
+  filter: saturate(0.22) brightness(0.62);
+  transform: scale(1.04);
+}
+
+.cta__bg::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(246,245,242,.93) 0%, rgba(246,245,242,.72) 22%, rgba(246,245,242,.72) 78%, rgba(246,245,242,.96) 100%);
+}
+
+:root[data-theme="dark"] .hero__bg img { filter: saturate(0.2) brightness(0.35); }
+:root[data-theme="dark"] .hero__bg::after {
+  background:
+    linear-gradient(180deg, rgba(13,20,19,.35) 0%, rgba(13,20,19,.62) 38%, rgba(13,20,19,.94) 78%, var(--bg) 100%),
+    linear-gradient(90deg, rgba(13,20,19,.88) 0%, rgba(13,20,19,.45) 46%, rgba(13,20,19,.72) 100%);
+}
+:root[data-theme="dark"] .cta__bg img { filter: saturate(0.15) brightness(0.3); }
+:root[data-theme="dark"] .cta__bg::after {
+  background: linear-gradient(180deg, rgba(13,20,19,.92) 0%, rgba(13,20,19,.72) 22%, rgba(13,20,19,.72) 78%, rgba(13,20,19,.96) 100%);
 }
 
 .cta__inner {
+  position: relative;
+  z-index: 1;
   display: flex;
   align-items: flex-end;
   justify-content: space-between;

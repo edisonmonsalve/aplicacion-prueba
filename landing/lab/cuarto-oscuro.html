@@ -1,0 +1,1924 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#08090a" />
+    <meta name="robots" content="noindex, nofollow" />
+
+    <title>Signal — Cuarto oscuro · laboratorio de diseño</title>
+    <meta
+      name="description"
+      content="Variante cinematográfica de la landing de Signal: las capturas del producto son la única luz."
+    />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Fraunces:ital,wght@0,300;0,400;1,300;1,400&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+
+    <script>
+      document.documentElement.classList.add("js");
+    </script>
+
+    <style>
+      :root {
+        --ink: #08090a;
+        --ink-2: #0d0f10;
+        --ink-3: #121516;
+        --paper: #f2ede4;
+        --paper-dim: #c9c2b6;
+        --silver: #9aa0a6;
+        --amber: #e0a458;
+        --teal: #2dd4bf;
+        --line: rgba(242, 237, 228, 0.14);
+        --line-soft: rgba(242, 237, 228, 0.07);
+        --serif: "Fraunces", Georgia, "Times New Roman", serif;
+        --sans: "DM Sans", system-ui, -apple-system, sans-serif;
+        --mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", monospace;
+        --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+        --shell: min(1200px, calc(100vw - 48px));
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      html {
+        scroll-behavior: smooth;
+      }
+
+      body {
+        margin: 0;
+        background: var(--ink);
+        color: var(--paper);
+        font-family: var(--sans);
+        font-size: 16px;
+        line-height: 1.6;
+        -webkit-font-smoothing: antialiased;
+        overflow-x: hidden;
+      }
+
+      img {
+        max-width: 100%;
+        display: block;
+      }
+
+      a {
+        color: inherit;
+      }
+
+      :focus-visible {
+        outline: 2px solid var(--teal);
+        outline-offset: 3px;
+      }
+
+      .shell {
+        width: var(--shell);
+        margin-inline: auto;
+      }
+
+      .skip {
+        position: absolute;
+        top: -100px;
+        left: 16px;
+        z-index: 100;
+        padding: 10px 16px;
+        background: var(--amber);
+        color: var(--ink);
+        font-family: var(--mono);
+        font-size: 12px;
+        text-decoration: none;
+      }
+
+      .skip:focus {
+        top: 16px;
+      }
+
+      .progress {
+        position: fixed;
+        inset: 0 auto auto 0;
+        width: 0;
+        height: 2px;
+        z-index: 90;
+        background: linear-gradient(90deg, var(--amber), var(--teal));
+      }
+
+      .grain {
+        position: fixed;
+        inset: 0;
+        z-index: 60;
+        pointer-events: none;
+        opacity: 0.045;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+      }
+
+      .aperture {
+        position: fixed;
+        top: 0;
+        left: 0;
+        z-index: 70;
+        width: 34px;
+        height: 34px;
+        margin: -17px 0 0 -17px;
+        border: 1px solid var(--amber);
+        border-radius: 50%;
+        pointer-events: none;
+        opacity: 0;
+        transform: translate3d(-100px, -100px, 0);
+        transition: opacity 180ms ease, width 180ms var(--ease), height 180ms var(--ease),
+          margin 180ms var(--ease);
+        mix-blend-mode: difference;
+      }
+
+      .aperture.is-on {
+        opacity: 1;
+        width: 64px;
+        height: 64px;
+        margin: -32px 0 0 -32px;
+      }
+
+      /* ---------- Header ---------- */
+
+      .top {
+        position: fixed;
+        inset: 0 0 auto 0;
+        z-index: 50;
+        display: flex;
+        align-items: center;
+        gap: 24px;
+        padding: 14px 24px;
+        background: rgba(8, 9, 10, 0.74);
+        border-bottom: 1px solid var(--line-soft);
+        backdrop-filter: blur(12px) saturate(1.1);
+      }
+
+      .brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 12px;
+        text-decoration: none;
+        flex: 0 0 auto;
+      }
+
+      .brand__mark {
+        display: grid;
+        place-items: center;
+        width: 30px;
+        height: 30px;
+        border: 1px solid var(--amber);
+        color: var(--amber);
+        font-family: var(--mono);
+        font-size: 12px;
+        letter-spacing: 0.02em;
+      }
+
+      .brand__text {
+        display: grid;
+        line-height: 1.1;
+      }
+
+      .brand__text strong {
+        font-family: var(--mono);
+        font-size: 13px;
+        letter-spacing: 0.22em;
+        font-weight: 500;
+      }
+
+      .brand__text small {
+        color: var(--silver);
+        font-family: var(--mono);
+        font-size: 9px;
+        letter-spacing: 0.16em;
+      }
+
+      .top nav {
+        display: flex;
+        align-items: center;
+        gap: 22px;
+        margin-left: auto;
+      }
+
+      .top nav a {
+        color: var(--paper-dim);
+        font-family: var(--mono);
+        font-size: 10.5px;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        text-decoration: none;
+        transition: color 180ms ease;
+      }
+
+      .top nav a:hover {
+        color: var(--amber);
+      }
+
+      .top nav .back {
+        color: var(--ink);
+        background: var(--paper);
+        padding: 8px 14px;
+        transition: background 180ms ease, color 180ms ease;
+      }
+
+      .top nav .back:hover {
+        background: var(--amber);
+        color: var(--ink);
+      }
+
+      /* ---------- Hero ---------- */
+
+      .hero {
+        position: relative;
+        min-height: 100vh;
+        min-height: 100svh;
+        display: grid;
+        align-items: center;
+        padding: 140px 0 90px;
+        background:
+          radial-gradient(760px 420px at 76% 18%, rgba(224, 164, 88, 0.1), transparent 68%),
+          radial-gradient(620px 420px at 8% 92%, rgba(45, 212, 191, 0.06), transparent 70%),
+          var(--ink);
+      }
+
+      .hero__inner {
+        display: grid;
+        grid-template-columns: minmax(0, 1.02fr) minmax(0, 0.98fr);
+        gap: 64px;
+        align-items: center;
+      }
+
+      .kicker {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        margin: 0 0 22px;
+        color: var(--amber);
+        font-family: var(--mono);
+        font-size: 10.5px;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+      }
+
+      .kicker::before {
+        content: "";
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: var(--teal);
+        box-shadow: 0 0 0 4px rgba(45, 212, 191, 0.12);
+      }
+
+      h1 {
+        margin: 0;
+        font-family: var(--serif);
+        font-size: clamp(3.2rem, 6.6vw, 6rem);
+        font-weight: 300;
+        line-height: 0.94;
+        letter-spacing: -0.025em;
+        text-wrap: balance;
+      }
+
+      h1 em {
+        font-style: italic;
+        color: var(--amber);
+      }
+
+      .lead {
+        max-width: 48ch;
+        margin: 28px 0 0;
+        color: var(--paper-dim);
+        font-size: 17px;
+        line-height: 1.65;
+        text-wrap: pretty;
+      }
+
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-top: 34px;
+      }
+
+      .button {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        min-height: 46px;
+        padding: 0 22px;
+        border: 1px solid transparent;
+        font-family: var(--mono);
+        font-size: 11.5px;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        text-decoration: none;
+        transition: transform 180ms var(--ease), background 180ms ease,
+          border-color 180ms ease, color 180ms ease;
+      }
+
+      .button:hover {
+        transform: translateY(-2px);
+      }
+
+      .button--primary {
+        background: var(--amber);
+        color: var(--ink);
+      }
+
+      .button--primary:hover {
+        background: #f0b96f;
+      }
+
+      .button--ghost {
+        border-color: var(--line);
+        color: var(--paper);
+      }
+
+      .button--ghost:hover {
+        border-color: var(--amber);
+        color: var(--amber);
+      }
+
+      .facts {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 18px;
+        margin: 46px 0 0;
+        padding: 20px 0 0;
+        border-top: 1px solid var(--line-soft);
+      }
+
+      .facts dt {
+        color: var(--silver);
+        font-family: var(--mono);
+        font-size: 9.5px;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+      }
+
+      .facts dd {
+        margin: 6px 0 0;
+        font-family: var(--serif);
+        font-size: 30px;
+        font-weight: 300;
+        line-height: 1;
+        font-variant-numeric: tabular-nums;
+      }
+
+      /* ---------- Plate ---------- */
+
+      .plate {
+        margin: 0;
+        position: relative;
+      }
+
+      .plate__frame {
+        position: relative;
+        padding: 10px;
+        background: var(--ink-2);
+        border: 1px solid var(--line);
+        box-shadow: 0 40px 90px rgba(0, 0, 0, 0.55);
+        overflow: hidden;
+      }
+
+      .plate__frame::after {
+        content: "";
+        position: absolute;
+        inset: 10px;
+        background: var(--ink);
+        transform-origin: top;
+        animation: curtain 1.15s var(--ease) 0.15s both;
+      }
+
+      .plate__frame img {
+        width: 100%;
+        height: auto;
+        aspect-ratio: 16 / 10;
+        object-fit: cover;
+        object-position: top center;
+        filter: grayscale(0.55) brightness(0.82);
+        animation: develop 1.6s var(--ease) 0.35s both;
+      }
+
+      @keyframes curtain {
+        to {
+          transform: scaleY(0);
+        }
+      }
+
+      @keyframes develop {
+        to {
+          filter: grayscale(0) brightness(1);
+        }
+      }
+
+      .plate__scan {
+        position: absolute;
+        inset: 10px;
+        pointer-events: none;
+        background: repeating-linear-gradient(
+          to bottom,
+          transparent 0 3px,
+          rgba(0, 0, 0, 0.16) 3px 4px
+        );
+        opacity: 0.35;
+      }
+
+      .corner {
+        position: absolute;
+        width: 14px;
+        height: 14px;
+        border-color: var(--amber);
+        border-style: solid;
+        opacity: 0.75;
+      }
+
+      .corner--tl {
+        top: 4px;
+        left: 4px;
+        border-width: 1px 0 0 1px;
+      }
+
+      .corner--tr {
+        top: 4px;
+        right: 4px;
+        border-width: 1px 1px 0 0;
+      }
+
+      .corner--bl {
+        bottom: 4px;
+        left: 4px;
+        border-width: 0 0 1px 1px;
+      }
+
+      .corner--br {
+        bottom: 4px;
+        right: 4px;
+        border-width: 0 1px 1px 0;
+      }
+
+      .plate figcaption {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 10px 16px;
+        margin-top: 12px;
+        color: var(--silver);
+        font-family: var(--mono);
+        font-size: 9.5px;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+      }
+
+      .plate__open {
+        padding: 0 0 2px;
+        border: 0;
+        border-bottom: 1px dotted var(--amber);
+        background: none;
+        color: var(--amber);
+        font: inherit;
+        letter-spacing: inherit;
+        text-transform: inherit;
+        cursor: pointer;
+      }
+
+      .plate__open:hover {
+        color: var(--paper);
+        border-bottom-color: var(--paper);
+      }
+
+      .scroll-cue {
+        position: absolute;
+        left: 50%;
+        bottom: 22px;
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        transform: translateX(-50%);
+        color: var(--silver);
+        font-family: var(--mono);
+        font-size: 9px;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        text-decoration: none;
+      }
+
+      .scroll-cue i {
+        display: block;
+        width: 1px;
+        height: 28px;
+        background: linear-gradient(var(--amber), transparent);
+        transform-origin: top;
+        animation: cue 2.4s ease-in-out infinite;
+      }
+
+      @keyframes cue {
+        0%,
+        100% {
+          transform: scaleY(0.35);
+          opacity: 0.4;
+        }
+        50% {
+          transform: scaleY(1);
+          opacity: 1;
+        }
+      }
+
+      /* ---------- Sections ---------- */
+
+      .section {
+        padding: 108px 0;
+        border-top: 1px solid var(--line-soft);
+        scroll-margin-top: 74px;
+      }
+
+      .section__head {
+        display: grid;
+        grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+        gap: 40px;
+        align-items: end;
+        margin-bottom: 48px;
+      }
+
+      .section__head h2 {
+        margin: 0;
+        font-family: var(--serif);
+        font-size: clamp(2.1rem, 4.4vw, 3.6rem);
+        font-weight: 300;
+        line-height: 1.02;
+        letter-spacing: -0.02em;
+        text-wrap: balance;
+      }
+
+      .section__head p {
+        margin: 0;
+        color: var(--paper-dim);
+        font-size: 15.5px;
+        max-width: 46ch;
+      }
+
+      .section__head .kicker {
+        margin-bottom: 14px;
+      }
+
+      .reveal {
+        opacity: 1;
+        transform: none;
+      }
+
+      .js .reveal {
+        opacity: 0;
+        transform: translateY(18px);
+        transition: opacity 620ms var(--ease), transform 620ms var(--ease);
+      }
+
+      .js .reveal.is-visible {
+        opacity: 1;
+        transform: none;
+      }
+
+      /* ---------- Filmstrip ---------- */
+
+      .strip-wrap {
+        position: relative;
+      }
+
+      .strip-wrap::after {
+        content: "";
+        position: absolute;
+        top: 12px;
+        right: 0;
+        bottom: 76px;
+        width: 90px;
+        background: linear-gradient(90deg, transparent, var(--ink));
+        pointer-events: none;
+        opacity: 1;
+        transition: opacity 240ms ease;
+      }
+
+      .strip-wrap.is-end::after {
+        opacity: 0;
+      }
+
+      .rail {
+        height: 12px;
+        background-image: radial-gradient(circle, var(--line) 1.6px, transparent 2px);
+        background-size: 22px 12px;
+        background-position: center;
+        background-repeat: repeat-x;
+      }
+
+      .strip {
+        display: flex;
+        gap: 16px;
+        overflow-x: auto;
+        padding: 18px 2px 24px;
+        scroll-snap-type: x mandatory;
+        scrollbar-color: var(--amber) transparent;
+      }
+
+      .take {
+        flex: 0 0 clamp(250px, 32vw, 430px);
+        scroll-snap-align: start;
+        padding: 0;
+        border: 0;
+        background: none;
+        color: inherit;
+        text-align: left;
+        cursor: pointer;
+      }
+
+      .take {
+        font: inherit;
+      }
+
+      .take__frame {
+        display: block;
+        position: relative;
+        padding: 8px;
+        background: var(--ink-2);
+        border: 1px solid var(--line);
+        overflow: hidden;
+        transition: border-color 220ms ease, transform 320ms var(--ease);
+      }
+
+      .take__frame img {
+        width: 100%;
+        height: auto;
+        aspect-ratio: 16 / 10;
+        object-fit: cover;
+        object-position: top center;
+        filter: grayscale(0.4) brightness(0.82);
+        transition: filter 420ms ease, transform 520ms var(--ease);
+      }
+
+      .take:hover .take__frame,
+      .take:focus-visible .take__frame {
+        border-color: var(--amber);
+        transform: translateY(-4px);
+      }
+
+      .take:hover img,
+      .take:focus-visible img {
+        filter: grayscale(0) brightness(1);
+        transform: scale(1.02);
+      }
+
+      .take__meta {
+        display: flex;
+        justify-content: flex-start;
+        align-items: baseline;
+        gap: 10px;
+        margin-top: 12px;
+      }
+
+      .take__index {
+        color: var(--amber);
+        font-family: var(--mono);
+        font-size: 9.5px;
+        letter-spacing: 0.14em;
+      }
+
+      .take__title {
+        font-family: var(--serif);
+        font-size: 19px;
+        font-weight: 300;
+      }
+
+      .take__exif {
+        display: block;
+        margin-top: 2px;
+        color: var(--silver);
+        font-family: var(--mono);
+        font-size: 9px;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+      }
+
+      .strip-nav {
+        display: flex;
+        justify-content: flex-end;
+        gap: 8px;
+        margin-top: 6px;
+      }
+
+      .strip-nav button {
+        width: 40px;
+        height: 40px;
+        border: 1px solid var(--line);
+        background: transparent;
+        color: var(--paper);
+        font-family: var(--mono);
+        font-size: 14px;
+        cursor: pointer;
+        transition: border-color 180ms ease, color 180ms ease;
+      }
+
+      .strip-nav button:hover {
+        border-color: var(--amber);
+        color: var(--amber);
+      }
+
+      .strip-hint {
+        margin: 10px 0 0;
+        color: var(--silver);
+        font-family: var(--mono);
+        font-size: 9.5px;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+      }
+
+      /* ---------- Wipe ---------- */
+
+      .wipe-block {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 280px;
+        gap: 40px;
+        align-items: center;
+      }
+
+      .wipe {
+        position: relative;
+        aspect-ratio: 16 / 10;
+        border: 1px solid var(--line);
+        overflow: hidden;
+        background: var(--ink-2);
+        --wipe: 52%;
+      }
+
+      .wipe img {
+        position: absolute;
+        inset: 0;
+        z-index: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: top center;
+      }
+
+      .wipe__mono {
+        z-index: 1;
+        filter: grayscale(1) contrast(1.05) brightness(0.72);
+        clip-path: inset(0 calc(100% - var(--wipe)) 0 0);
+      }
+
+      .wipe__line {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        left: var(--wipe);
+        z-index: 2;
+        width: 1px;
+        background: var(--amber);
+        box-shadow: 0 0 18px rgba(224, 164, 88, 0.7);
+        pointer-events: none;
+      }
+
+      .wipe__line::after {
+        content: "";
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 30px;
+        height: 30px;
+        margin: -15px 0 0 -15px;
+        border: 1px solid var(--amber);
+        border-radius: 50%;
+        background: rgba(8, 9, 10, 0.6);
+      }
+
+      .wipe__label {
+        position: absolute;
+        top: 14px;
+        z-index: 2;
+        padding: 4px 8px;
+        background: rgba(8, 9, 10, 0.72);
+        font-family: var(--mono);
+        font-size: 9px;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+      }
+
+      .wipe__label--left {
+        left: 14px;
+        color: var(--amber);
+      }
+
+      .wipe__label--right {
+        right: 14px;
+        color: var(--silver);
+      }
+
+      .wipe input[type="range"] {
+        position: absolute;
+        inset: 0;
+        z-index: 3;
+        width: 100%;
+        height: 100%;
+        margin: 0;
+        opacity: 0;
+        cursor: ew-resize;
+      }
+
+      .wipe:focus-within {
+        outline: 2px solid var(--teal);
+        outline-offset: 3px;
+      }
+
+      .wipe-copy h3 {
+        margin: 0 0 12px;
+        font-family: var(--serif);
+        font-size: 26px;
+        font-weight: 300;
+      }
+
+      .wipe-copy p {
+        margin: 0 0 18px;
+        color: var(--paper-dim);
+        font-size: 15px;
+      }
+
+      .wipe-copy dl {
+        margin: 0;
+        display: grid;
+        gap: 10px;
+        padding-top: 16px;
+        border-top: 1px solid var(--line-soft);
+      }
+
+      .wipe-copy dl div {
+        display: flex;
+        justify-content: space-between;
+        gap: 16px;
+      }
+
+      .wipe-copy dt {
+        color: var(--silver);
+        font-family: var(--mono);
+        font-size: 9.5px;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+      }
+
+      .wipe-copy dd {
+        margin: 0;
+        font-family: var(--mono);
+        font-size: 11px;
+      }
+
+      /* ---------- Modules ---------- */
+
+      .cards {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 16px;
+      }
+
+      .card {
+        position: relative;
+        padding: 28px 26px 26px;
+        background: var(--ink-2);
+        border: 1px solid var(--line-soft);
+        transition: border-color 220ms ease, transform 220ms var(--ease),
+          background 220ms ease;
+      }
+
+      .card::before {
+        content: "";
+        position: absolute;
+        inset: 0 auto auto 0;
+        width: 42px;
+        height: 1px;
+        background: var(--amber);
+        opacity: 0.5;
+        transition: width 260ms var(--ease), opacity 220ms ease;
+      }
+
+      .card:hover {
+        border-color: var(--line);
+        background: var(--ink-3);
+        transform: translateY(-4px);
+      }
+
+      .card:hover::before {
+        width: 100%;
+        opacity: 1;
+      }
+
+      .card__tag {
+        display: block;
+        margin-bottom: 18px;
+        color: var(--amber);
+        font-family: var(--mono);
+        font-size: 9.5px;
+        letter-spacing: 0.16em;
+      }
+
+      .card h3 {
+        margin: 0 0 10px;
+        font-family: var(--serif);
+        font-size: 24px;
+        font-weight: 300;
+        line-height: 1.1;
+      }
+
+      .card p {
+        margin: 0 0 16px;
+        color: var(--paper-dim);
+        font-size: 14px;
+        line-height: 1.55;
+      }
+
+      .card ul {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+        display: grid;
+        gap: 6px;
+      }
+
+      .card li {
+        position: relative;
+        padding-left: 14px;
+        color: var(--silver);
+        font-size: 12.5px;
+      }
+
+      .card li::before {
+        content: "";
+        position: absolute;
+        top: 0.62em;
+        left: 0;
+        width: 5px;
+        height: 1px;
+        background: var(--teal);
+      }
+
+      /* ---------- Roles ---------- */
+
+      .roles {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 0;
+        border-top: 1px solid var(--line-soft);
+      }
+
+      .role {
+        padding: 26px 22px 8px 0;
+        border-right: 1px solid var(--line-soft);
+      }
+
+      .role:last-child {
+        border-right: 0;
+      }
+
+      .role__num {
+        display: block;
+        margin-bottom: 14px;
+        color: var(--amber);
+        font-family: var(--mono);
+        font-size: 9.5px;
+        letter-spacing: 0.16em;
+      }
+
+      .role strong {
+        display: block;
+        margin-bottom: 8px;
+        font-family: var(--serif);
+        font-size: 22px;
+        font-weight: 300;
+      }
+
+      .role span:last-child {
+        color: var(--silver);
+        font-size: 13px;
+        line-height: 1.5;
+      }
+
+      /* ---------- CTA ---------- */
+
+      .cta {
+        padding: 120px 0;
+        border-top: 1px solid var(--line-soft);
+        scroll-margin-top: 74px;
+        background:
+          radial-gradient(700px 380px at 50% 0%, rgba(224, 164, 88, 0.12), transparent 70%),
+          var(--ink);
+        text-align: center;
+      }
+
+      .cta h2 {
+        margin: 0 auto 18px;
+        max-width: 18ch;
+        font-family: var(--serif);
+        font-size: clamp(2.4rem, 5.4vw, 4.6rem);
+        font-weight: 300;
+        line-height: 1;
+        letter-spacing: -0.02em;
+      }
+
+      .cta p {
+        margin: 0 auto;
+        max-width: 52ch;
+        color: var(--paper-dim);
+      }
+
+      .quickstart {
+        display: inline-flex;
+        align-items: center;
+        gap: 14px;
+        margin: 30px auto 0;
+        padding: 10px 10px 10px 18px;
+        border: 1px solid var(--line);
+        background: var(--ink-2);
+      }
+
+      .quickstart code {
+        color: var(--paper);
+        font-family: var(--mono);
+        font-size: 12px;
+      }
+
+      .quickstart button {
+        min-height: 34px;
+        padding: 0 14px;
+        border: 0;
+        background: var(--amber);
+        color: var(--ink);
+        font-family: var(--mono);
+        font-size: 10px;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        cursor: pointer;
+      }
+
+      .cta .actions {
+        justify-content: center;
+        margin-top: 26px;
+      }
+
+      /* ---------- Footer ---------- */
+
+      .foot {
+        padding: 28px 0 40px;
+        border-top: 1px solid var(--line-soft);
+      }
+
+      .foot__inner {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 16px;
+        color: var(--silver);
+        font-family: var(--mono);
+        font-size: 10px;
+        letter-spacing: 0.08em;
+      }
+
+      .foot a {
+        color: var(--paper-dim);
+        text-decoration: none;
+      }
+
+      .foot a:hover {
+        color: var(--amber);
+      }
+
+      /* ---------- Lightbox ---------- */
+
+      .lightbox {
+        width: min(1100px, 94vw);
+        max-width: none;
+        padding: 0;
+        border: 1px solid var(--line);
+        background: var(--ink-2);
+        color: var(--paper);
+      }
+
+      .lightbox::backdrop {
+        background: rgba(4, 5, 5, 0.94);
+        backdrop-filter: blur(8px);
+      }
+
+      .lightbox figure {
+        margin: 0;
+      }
+
+      .lightbox img {
+        width: 100%;
+        max-height: 78vh;
+        object-fit: contain;
+        background: var(--ink);
+      }
+
+      .lightbox figcaption {
+        padding: 14px 18px;
+        color: var(--silver);
+        font-family: var(--mono);
+        font-size: 10px;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+      }
+
+      .lightbox__close {
+        position: absolute;
+        top: 8px;
+        right: 8px;
+        z-index: 2;
+        width: 38px;
+        height: 38px;
+        border: 1px solid var(--line);
+        background: rgba(8, 9, 10, 0.8);
+        color: var(--paper);
+        font-size: 20px;
+        line-height: 1;
+        cursor: pointer;
+      }
+
+      .lightbox__close:hover {
+        border-color: var(--amber);
+        color: var(--amber);
+      }
+
+      /* ---------- Responsive ---------- */
+
+      @media (max-width: 1000px) {
+        .hero__inner {
+          grid-template-columns: 1fr;
+          gap: 48px;
+        }
+
+        .plate {
+          max-width: 640px;
+        }
+
+        .section__head {
+          grid-template-columns: 1fr;
+          gap: 18px;
+          align-items: start;
+        }
+
+        .wipe-block {
+          grid-template-columns: 1fr;
+        }
+
+        .cards {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .roles {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .role:nth-child(2n) {
+          border-right: 0;
+        }
+
+        .scroll-cue {
+          display: none;
+        }
+      }
+
+      @media (max-width: 860px) {
+        .top nav a:not(.back) {
+          display: none;
+        }
+
+        .hero {
+          padding-top: 120px;
+        }
+      }
+
+      @media (max-width: 620px) {
+        :root {
+          --shell: calc(100vw - 32px);
+        }
+
+        h1 {
+          font-size: clamp(2.9rem, 15vw, 4.4rem);
+        }
+
+        .facts {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .cards {
+          grid-template-columns: 1fr;
+        }
+
+        .roles {
+          grid-template-columns: 1fr;
+        }
+
+        .role {
+          border-right: 0;
+          border-bottom: 1px solid var(--line-soft);
+          padding: 20px 0;
+        }
+
+        .section {
+          padding: 76px 0;
+        }
+
+        .top {
+          padding: 12px 16px;
+        }
+
+        .brand__text small {
+          display: none;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        html {
+          scroll-behavior: auto;
+        }
+
+        *,
+        *::before,
+        *::after {
+          animation-duration: 0.001ms !important;
+          animation-delay: 0ms !important;
+          transition-duration: 0.001ms !important;
+        }
+
+        .js .reveal {
+          opacity: 1;
+          transform: none;
+        }
+
+        .aperture {
+          display: none;
+        }
+
+        .plate__frame::after {
+          display: none;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="progress" aria-hidden="true"></div>
+    <div class="grain" aria-hidden="true"></div>
+    <div class="aperture" aria-hidden="true"></div>
+    <a class="skip" href="#contenido">Saltar al contenido</a>
+
+    <header class="top">
+      <a class="brand" href="#inicio">
+        <span class="brand__mark" aria-hidden="true">S</span>
+        <span class="brand__text">
+          <strong>SIGNAL</strong>
+          <small>SERIE 01 · CUARTO OSCURO</small>
+        </span>
+      </a>
+
+      <nav aria-label="Navegación del laboratorio">
+        <a href="#contactos">Contactos</a>
+        <a href="#revelado">Revelado</a>
+        <a href="#modulos">Módulos</a>
+        <a href="#permisos">Permisos</a>
+        <a class="back" href="../index.html">Landing actual</a>
+      </nav>
+    </header>
+
+    <main id="contenido">
+      <section class="hero" id="inicio" aria-labelledby="hero-titulo">
+        <div class="shell hero__inner">
+          <div class="hero__copy">
+            <p class="kicker">Signal · serie 01 · ciclo comercial</p>
+            <h1 id="hero-titulo">La operación,<br /><em>revelada</em>.</h1>
+            <p class="lead">
+              Inventario, cotizaciones, facturas, cartera y finanzas en una sola
+              fuente de verdad. Aquí no hay diapositivas: hay capturas reales del
+              producto, con datos de demostración.
+            </p>
+            <div class="actions">
+              <a class="button button--primary" href="#contactos">
+                Ver la serie <span aria-hidden="true">→</span>
+              </a>
+              <a class="button button--ghost" href="#revelado">Comparar el revelado</a>
+            </div>
+            <dl class="facts" aria-label="Datos del proyecto">
+              <div><dt>Módulos</dt><dd>06</dd></div>
+              <div><dt>Roles</dt><dd>04</dd></div>
+              <div><dt>Reportes</dt><dd>08</dd></div>
+              <div><dt>Pruebas</dt><dd>325</dd></div>
+            </dl>
+          </div>
+
+          <a class="scroll-cue" href="#contactos">
+            <span>Desliza</span>
+            <i aria-hidden="true"></i>
+          </a>
+
+          <figure class="plate" data-cursor>
+            <div class="plate__frame">
+              <img
+                src="../assets/screenshots/01-inicio.png"
+                alt="Panel de inicio de Signal con indicadores de inventario, stock bajo y actividad reciente"
+                width="1440"
+                height="900"
+                fetchpriority="high"
+                decoding="async"
+              />
+              <span class="plate__scan" aria-hidden="true"></span>
+              <span class="corner corner--tl" aria-hidden="true"></span>
+              <span class="corner corner--tr" aria-hidden="true"></span>
+              <span class="corner corner--bl" aria-hidden="true"></span>
+              <span class="corner corner--br" aria-hidden="true"></span>
+            </div>
+            <figcaption>
+              <span>01 / Inicio</span>
+              <span>1440 × 900 · demo</span>
+              <button
+                class="plate__open"
+                type="button"
+                data-shot
+                data-full="../assets/screenshots/01-inicio.png"
+                data-caption="01 · Inicio — KPIs, stock bajo y actividad reciente"
+              >
+                Ampliar ↗
+              </button>
+            </figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section class="section" id="contactos" aria-labelledby="contactos-titulo">
+        <div class="shell">
+          <div class="section__head reveal">
+            <div>
+              <p class="kicker">01 · Contactos</p>
+              <h2 id="contactos-titulo">Ocho tomas de la misma verdad.</h2>
+            </div>
+            <p>
+              Cada pantalla conserva su número, su función y su documento. Pasa el
+              cursor para revelar el color; abre una toma para verla completa.
+            </p>
+          </div>
+
+          <div class="strip-wrap">
+            <div class="rail" aria-hidden="true"></div>
+            <div class="strip" id="strip" tabindex="0" aria-label="Tira de capturas del producto">
+              <button
+                class="take"
+                type="button"
+                data-shot
+                data-full="../assets/screenshots/02-productos.png"
+                data-caption="02 · Productos — catálogo, filtros y stock"
+                data-cursor
+              >
+                <span class="take__frame">
+                  <img src="../assets/screenshots/02-productos.png" alt="Listado de productos con filtros y stock" loading="lazy" width="1440" height="900" />
+                </span>
+                <span class="take__meta">
+                  <span class="take__index">02</span>
+                  <span class="take__title">Productos</span>
+                </span>
+                <span class="take__exif">Catálogo · filtros · stock</span>
+              </button>
+
+              <button
+                class="take"
+                type="button"
+                data-shot
+                data-full="../assets/screenshots/03-cotizaciones.png"
+                data-caption="03 · Cotizaciones — estados, vencimiento y acciones"
+                data-cursor
+              >
+                <span class="take__frame">
+                  <img src="../assets/screenshots/03-cotizaciones.png" alt="Listado de cotizaciones con estados y vencimiento" loading="lazy" width="1440" height="900" />
+                </span>
+                <span class="take__meta">
+                  <span class="take__index">03</span>
+                  <span class="take__title">Cotizaciones</span>
+                </span>
+                <span class="take__exif">Estados · validez · hitos</span>
+              </button>
+
+              <button
+                class="take"
+                type="button"
+                data-shot
+                data-full="../assets/screenshots/04-factura-formulario.png"
+                data-caption="04 · Nueva factura — líneas, IVA y detalle fiscal"
+                data-cursor
+              >
+                <span class="take__frame">
+                  <img src="../assets/screenshots/04-factura-formulario.png" alt="Formulario de factura con líneas, IVA y retenciones" loading="lazy" width="1440" height="900" />
+                </span>
+                <span class="take__meta">
+                  <span class="take__index">04</span>
+                  <span class="take__title">Nueva factura</span>
+                </span>
+                <span class="take__exif">Líneas · IVA · retención</span>
+              </button>
+
+              <button
+                class="take"
+                type="button"
+                data-shot
+                data-full="../assets/screenshots/05-factura-detalle.png"
+                data-caption="05 · Detalle de factura — totales, retenciones y asientos"
+                data-cursor
+              >
+                <span class="take__frame">
+                  <img src="../assets/screenshots/05-factura-detalle.png" alt="Detalle de una factura con totales y asientos contables" loading="lazy" width="1440" height="900" />
+                </span>
+                <span class="take__meta">
+                  <span class="take__index">05</span>
+                  <span class="take__title">Detalle fiscal</span>
+                </span>
+                <span class="take__exif">Totales · asientos · notas</span>
+              </button>
+
+              <button
+                class="take"
+                type="button"
+                data-shot
+                data-full="../assets/screenshots/06-impresion-fiscal.png"
+                data-caption="06 · Impresión fiscal — documento listo para PDF"
+                data-cursor
+              >
+                <span class="take__frame">
+                  <img src="../assets/screenshots/06-impresion-fiscal.png" alt="Vista de impresión fiscal de una factura" loading="lazy" width="1440" height="900" />
+                </span>
+                <span class="take__meta">
+                  <span class="take__index">06</span>
+                  <span class="take__title">Impresión</span>
+                </span>
+                <span class="take__exif">Papel · identidad · PDF</span>
+              </button>
+
+              <button
+                class="take"
+                type="button"
+                data-shot
+                data-full="../assets/screenshots/07-finanzas.png"
+                data-caption="07 · Finanzas — caja, utilidad, IVA y cuentas"
+                data-cursor
+              >
+                <span class="take__frame">
+                  <img src="../assets/screenshots/07-finanzas.png" alt="Resumen financiero con caja, utilidad e IVA" loading="lazy" width="1440" height="900" />
+                </span>
+                <span class="take__meta">
+                  <span class="take__index">07</span>
+                  <span class="take__title">Finanzas</span>
+                </span>
+                <span class="take__exif">Caja · utilidad · IVA</span>
+              </button>
+
+              <button
+                class="take"
+                type="button"
+                data-shot
+                data-full="../assets/screenshots/08-cartera.png"
+                data-caption="08 · Cartera — aging, saldos y alertas de cobro"
+                data-cursor
+              >
+                <span class="take__frame">
+                  <img src="../assets/screenshots/08-cartera.png" alt="Panel de cartera con aging y alertas de cobro" loading="lazy" width="1440" height="900" />
+                </span>
+                <span class="take__meta">
+                  <span class="take__index">08</span>
+                  <span class="take__title">Cartera</span>
+                </span>
+                <span class="take__exif">Aging · saldos · mora</span>
+              </button>
+
+              <button
+                class="take"
+                type="button"
+                data-shot
+                data-full="../assets/screenshots/09-tendencias.png"
+                data-caption="09 · Tendencias — evolución por periodo"
+                data-cursor
+              >
+                <span class="take__frame">
+                  <img src="../assets/screenshots/09-tendencias.png" alt="Gráfico de tendencias financieras por periodo" loading="lazy" width="1440" height="900" />
+                </span>
+                <span class="take__meta">
+                  <span class="take__index">09</span>
+                  <span class="take__title">Tendencias</span>
+                </span>
+                <span class="take__exif">Periodo · serie · comparación</span>
+              </button>
+            </div>
+            <div class="rail" aria-hidden="true"></div>
+            <div class="strip-nav">
+              <button type="button" data-strip="prev" aria-label="Toma anterior">←</button>
+              <button type="button" data-strip="next" aria-label="Toma siguiente">→</button>
+            </div>
+            <p class="strip-hint">Arrastra, usa la rueda o las flechas del teclado.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="revelado" aria-labelledby="revelado-titulo">
+        <div class="shell">
+          <div class="section__head reveal">
+            <div>
+              <p class="kicker">02 · Revelado</p>
+              <h2 id="revelado-titulo">El mismo dato, dos luces.</h2>
+            </div>
+            <p>
+              Mueve la manija para comparar la captura sin tratar con el revelado.
+              El dato no cambia: cambia la lectura.
+            </p>
+          </div>
+
+          <div class="wipe-block reveal">
+            <div class="wipe" data-wipe>
+              <img
+                class="wipe__mono"
+                src="../assets/screenshots/04-factura-formulario.png"
+                alt=""
+                aria-hidden="true"
+              />
+              <img
+                src="../assets/screenshots/04-factura-formulario.png"
+                alt="Formulario de factura de Signal con líneas, IVA y totales"
+              />
+              <span class="wipe__label wipe__label--left">Revelado</span>
+              <span class="wipe__label wipe__label--right">Original</span>
+              <span class="wipe__line" aria-hidden="true"></span>
+              <input
+                type="range"
+                min="0"
+                max="100"
+                value="52"
+                aria-label="Comparar la captura original con el revelado"
+              />
+            </div>
+
+            <div class="wipe-copy">
+              <h3>Factura, sin ruido.</h3>
+              <p>
+                El formulario real conserva su jerarquía: líneas, impuestos y
+                totales. El tratamiento cinematográfico no toca ni un número.
+              </p>
+              <dl>
+                <div><dt>Documento</dt><dd>FAC-0001</dd></div>
+                <div><dt>Resolución</dt><dd>1440 × 900</dd></div>
+                <div><dt>Tratamiento</dt><dd>Revelado</dd></div>
+                <div><dt>Dato</dt><dd>Intacto</dd></div>
+              </dl>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="modulos" aria-labelledby="modulos-titulo">
+        <div class="shell">
+          <div class="section__head reveal">
+            <div>
+              <p class="kicker">03 · Módulos</p>
+              <h2 id="modulos-titulo">Todo lo que la operación necesita, conectado.</h2>
+            </div>
+            <p>Seis módulos que comparten reglas, permisos y una única verdad contable.</p>
+          </div>
+
+          <div class="cards">
+            <article class="card reveal">
+              <span class="card__tag">INVENTARIO</span>
+              <h3>Stock que no se pierde</h3>
+              <p>Categorías, productos y movimientos transaccionales con alertas de stock bajo.</p>
+              <ul>
+                <li>SKU único y sugerencia automática</li>
+                <li>Costo histórico por salida</li>
+                <li>Lotes y vencimientos</li>
+              </ul>
+            </article>
+
+            <article class="card reveal">
+              <span class="card__tag">COTIZACIONES</span>
+              <h3>Propuestas claras</h3>
+              <p>Estados, vencimiento, auditoría de ediciones e impresión profesional.</p>
+              <ul>
+                <li>Descuento por línea e IVA</li>
+                <li>Varias facturas por cotización</li>
+                <li>Vínculo con facturas</li>
+              </ul>
+            </article>
+
+            <article class="card reveal">
+              <span class="card__tag">FACTURACIÓN</span>
+              <h3>Criterio fiscal desde el inicio</h3>
+              <p>Facturas FAC/COM con retenciones, IVA separado y asientos trazables.</p>
+              <ul>
+                <li>Cuenta de caja o banco</li>
+                <li>Notas crédito y débito</li>
+                <li>Impresión lista para PDF</li>
+              </ul>
+            </article>
+
+            <article class="card reveal">
+              <span class="card__tag">CARTERA</span>
+              <h3>Cobra con contexto</h3>
+              <p>Aging, saldos, prioridad por mora y seguimiento comercial sin tocar la contabilidad.</p>
+              <ul>
+                <li>Alertas crítica, alta, media y baja</li>
+                <li>Cobros y pagos con contrapartida</li>
+                <li>Promesas y próximo contacto</li>
+              </ul>
+            </article>
+
+            <article class="card reveal">
+              <span class="card__tag">FINANZAS</span>
+              <h3>La caja, explicada</h3>
+              <p>Presupuestos analíticos, transacciones inmutables y reportes con el mismo periodo.</p>
+              <ul>
+                <li>Resultados, flujo y balance</li>
+                <li>Rentabilidad y rotación</li>
+                <li>Conciliación bancaria</li>
+              </ul>
+            </article>
+
+            <article class="card reveal">
+              <span class="card__tag">CONTROL</span>
+              <h3>Trazabilidad de verdad</h3>
+              <p>Auditoría, cierres de ejercicio y salud de datos para dormir tranquilo.</p>
+              <ul>
+                <li>Snapshots inmutables</li>
+                <li>Reapertura motivada</li>
+                <li>Exportación CSV y PDF</li>
+              </ul>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="permisos" aria-labelledby="permisos-titulo">
+        <div class="shell">
+          <div class="section__head reveal">
+            <div>
+              <p class="kicker">04 · Permisos</p>
+              <h2 id="permisos-titulo">Cada rol ve lo que debe ver.</h2>
+            </div>
+            <p>
+              Los costos, la contabilidad y las acciones sensibles están limitados
+              por diseño, no por ocultar botones en la interfaz.
+            </p>
+          </div>
+
+          <div class="roles reveal">
+            <div class="role">
+              <span class="role__num">01</span>
+              <strong>Admin</strong>
+              <span>Control total de la operación, usuarios y empresa.</span>
+            </div>
+            <div class="role">
+              <span class="role__num">02</span>
+              <strong>Contador</strong>
+              <span>Finanzas completas, cartera y facturación; inventario en lectura.</span>
+            </div>
+            <div class="role">
+              <span class="role__num">03</span>
+              <strong>Operador</strong>
+              <span>Productos, movimientos, cotizaciones y facturas sin ver costos.</span>
+            </div>
+            <div class="role">
+              <span class="role__num">04</span>
+              <strong>Consulta</strong>
+              <span>Visión de lectura para auditar sin modificar datos.</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="cta" id="documentacion" aria-labelledby="cta-titulo">
+        <div class="shell">
+          <p class="kicker" style="justify-content: center">05 · Empieza</p>
+          <h2 id="cta-titulo">Abre el cuarto.</h2>
+          <p>
+            El README documenta reglas de negocio, API y puesta en marcha. El manual
+            de usuario recorre cada pantalla.
+          </p>
+          <div class="quickstart">
+            <code>docker compose up -d --build</code>
+            <button type="button" data-copy="docker compose up -d --build">Copiar</button>
+          </div>
+          <div class="actions">
+            <a class="button button--primary" href="https://github.com/edisonmonsalve/aplicacion-prueba#readme" target="_blank" rel="noopener">
+              Leer el README <span aria-hidden="true">↗</span>
+            </a>
+            <a class="button button--ghost" href="https://github.com/edisonmonsalve/aplicacion-prueba/blob/main/docs/MANUAL-USUARIO.md" target="_blank" rel="noopener">
+              Manual de usuario <span aria-hidden="true">↗</span>
+            </a>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <div class="shell foot__inner">
+        <span>SIGNAL · CUARTO OSCURO · LABORATORIO</span>
+        <span>React · TypeScript · Express · MariaDB</span>
+        <span><a href="../index.html">Volver a la landing actual</a></span>
+      </div>
+    </footer>
+
+    <dialog class="lightbox" id="lightbox" aria-label="Captura ampliada">
+      <button class="lightbox__close" type="button" aria-label="Cerrar imagen">×</button>
+      <figure>
+        <img id="lightbox-image" src="" alt="" />
+        <figcaption id="lightbox-caption"></figcaption>
+      </figure>
+    </dialog>
+
+    <script>
+      (function () {
+        var root = document.documentElement;
+        var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+        // Barra de progreso
+        var bar = document.querySelector(".progress");
+        function updateProgress() {
+          if (!bar) return;
+          var max = root.scrollHeight - root.clientHeight;
+          var value = max > 0 ? (root.scrollTop / max) * 100 : 0;
+          bar.style.width = Math.max(0, Math.min(100, value)) + "%";
+        }
+        window.addEventListener("scroll", updateProgress, { passive: true });
+        updateProgress();
+
+        // Reveals
+        var reveals = Array.prototype.slice.call(document.querySelectorAll(".reveal"));
+        if (reduced || !("IntersectionObserver" in window)) {
+          reveals.forEach(function (el) {
+            el.classList.add("is-visible");
+          });
+        } else {
+          var observer = new IntersectionObserver(
+            function (entries) {
+              entries.forEach(function (entry) {
+                if (entry.isIntersecting) {
+                  entry.target.classList.add("is-visible");
+                  observer.unobserve(entry.target);
+                }
+              });
+            },
+            { threshold: 0.12, rootMargin: "0px 0px -6% 0px" }
+          );
+          reveals.forEach(function (el) {
+            observer.observe(el);
+          });
+        }
+
+        // Parallax muy leve de la placa del hero
+        var plate = document.querySelector(".plate__frame");
+        if (plate && !reduced) {
+          var ticking = false;
+          window.addEventListener(
+            "scroll",
+            function () {
+              if (ticking) return;
+              ticking = true;
+              window.requestAnimationFrame(function () {
+                var y = Math.min(window.scrollY, window.innerHeight);
+                plate.style.transform = "translate3d(0," + y * -0.035 + "px,0)";
+                ticking = false;
+              });
+            },
+            { passive: true }
+          );
+        }
+
+        // Cursor de diafragma
+        var ring = document.querySelector(".aperture");
+        if (ring && !reduced && window.matchMedia("(pointer: fine)").matches) {
+          var pending = false;
+          var px = 0;
+          var py = 0;
+          window.addEventListener(
+            "pointermove",
+            function (event) {
+              px = event.clientX;
+              py = event.clientY;
+              if (pending) return;
+              pending = true;
+              window.requestAnimationFrame(function () {
+                ring.style.transform = "translate3d(" + (px - 17) + "px," + (py - 17) + "px,0)";
+                pending = false;
+              });
+            },
+            { passive: true }
+          );
+          document.querySelectorAll("[data-cursor]").forEach(function (el) {
+            el.addEventListener("pointerenter", function () {
+              ring.classList.add("is-on");
+            });
+            el.addEventListener("pointerleave", function () {
+              ring.classList.remove("is-on");
+            });
+          });
+        }
+
+        // Comparador antes/después
+        var wipe = document.querySelector("[data-wipe]");
+        if (wipe) {
+          var range = wipe.querySelector('input[type="range"]');
+          var apply = function (value) {
+            wipe.style.setProperty("--wipe", value + "%");
+          };
+          range.addEventListener("input", function () {
+            apply(range.value);
+          });
+          apply(range.value);
+        }
+
+        // Tira de capturas: flechas y fundido del borde
+        var strip = document.getElementById("strip");
+        var stripWrap = strip ? strip.closest(".strip-wrap") : null;
+        function updateStripFade() {
+          if (!strip || !stripWrap) return;
+          var atEnd = strip.scrollLeft + strip.clientWidth >= strip.scrollWidth - 8;
+          stripWrap.classList.toggle("is-end", atEnd);
+        }
+        if (strip) {
+          strip.addEventListener("scroll", updateStripFade, { passive: true });
+          updateStripFade();
+        }
+        document.querySelectorAll("[data-strip]").forEach(function (button) {
+          button.addEventListener("click", function () {
+            if (!strip) return;
+            var direction = button.dataset.strip === "next" ? 1 : -1;
+            strip.scrollBy({
+              left: direction * strip.clientWidth * 0.8,
+              behavior: reduced ? "auto" : "smooth",
+            });
+          });
+        });
+
+        // Copiar quickstart
+        document.querySelectorAll("[data-copy]").forEach(function (button) {
+          button.addEventListener("click", function () {
+            var text = button.dataset.copy;
+            var done = function () {
+              button.textContent = "Copiado";
+              window.setTimeout(function () {
+                button.textContent = "Copiar";
+              }, 1800);
+            };
+            var fallback = function () {
+              var input = document.createElement("textarea");
+              input.value = text;
+              input.setAttribute("readonly", "");
+              input.style.position = "fixed";
+              input.style.opacity = "0";
+              document.body.appendChild(input);
+              input.select();
+              try {
+                document.execCommand("copy");
+              } catch (_) {}
+              document.body.removeChild(input);
+              done();
+            };
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              navigator.clipboard.writeText(text).then(done).catch(fallback);
+            } else {
+              fallback();
+            }
+          });
+        });
+
+        // Lightbox
+        var dialog = document.getElementById("lightbox");
+        var image = document.getElementById("lightbox-image");
+        var caption = document.getElementById("lightbox-caption");
+        var lastTrigger = null;
+
+        document.querySelectorAll("[data-shot]").forEach(function (trigger) {
+          trigger.addEventListener("click", function () {
+            lastTrigger = trigger;
+            image.src = trigger.dataset.full;
+            image.alt = trigger.dataset.caption || "Captura ampliada de Signal";
+            caption.textContent = trigger.dataset.caption || "";
+            if (dialog && typeof dialog.showModal === "function") {
+              dialog.showModal();
+            }
+          });
+        });
+
+        if (dialog) {
+          dialog.addEventListener("click", function (event) {
+            if (event.target === dialog) dialog.close();
+          });
+          var close = dialog.querySelector(".lightbox__close");
+          if (close) {
+            close.addEventListener("click", function () {
+              dialog.close();
+            });
+          }
+          dialog.addEventListener("close", function () {
+            if (lastTrigger) lastTrigger.focus();
+          });
+        }
+      })();
+    </script>
+  </body>
+</html>
