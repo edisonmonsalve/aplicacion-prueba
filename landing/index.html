@@ -73,6 +73,7 @@
       .shell { width: var(--shell); margin-inline: auto; }
       .skip { position: absolute; top: -100px; left: 16px; z-index: 100; padding: 10px 16px; background: var(--brand-btn); color: #fff; border-radius: 8px; text-decoration: none; font-weight: 600; }
       .skip:focus { top: 16px; }
+      .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
       .progress { position: fixed; inset: 0 auto auto 0; width: 0; height: 3px; z-index: 90; background: linear-gradient(90deg, var(--brand), var(--electric)); }
 
       /* Topbar */
@@ -134,10 +135,14 @@
       .section__head.center .kicker { justify-content: center; }
       .kicker { display: inline-flex; align-items: center; gap: 8px; margin: 0; font-size: 12px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--brand-ink); }
       .kicker::before { content: ""; width: 24px; height: 2px; background: var(--brand); border-radius: 2px; }
+      .kicker--center { justify-content: center; }
       .section__head h2 { margin: 0; font-family: var(--display); font-size: clamp(2rem, 4.2vw, 3.2rem); line-height: 1.08; letter-spacing: -0.035em; text-wrap: balance; }
       .section__head h2 em { font-style: normal; color: var(--brand-ink); }
       .section__head p { margin: 0; font-size: 17px; color: var(--muted); max-width: 62ch; }
       .section__head.center p { margin-inline: auto; }
+      .section-title { margin: 0 0 16px; font-family: var(--display); font-size: clamp(2rem, 4.2vw, 3.2rem); line-height: 1.08; letter-spacing: -0.035em; text-wrap: balance; }
+      .section-title em { font-style: normal; color: var(--brand-ink); }
+      .section-copy { margin: 0; color: var(--muted); font-size: 17px; max-width: 58ch; }
 
       /* Product cards */
       .products { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 24px; }
@@ -159,11 +164,14 @@
       .stats div { padding: 16px; border-radius: 14px; background: var(--surface-2); border: 1px solid var(--line); }
       .stats dt { font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
       .stats dd { margin: 0; font-family: var(--display); font-size: 24px; font-weight: 700; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+      .stat--accent { color: var(--brand-ink); }
       .bars { display: grid; gap: 10px; }
       .bar { display: grid; grid-template-columns: 110px 1fr 72px; gap: 12px; align-items: center; font-size: 13px; }
       .bar span:first-child { color: var(--muted); font-weight: 600; }
       .bar__track { height: 8px; background: #e9eeeb; border-radius: 999px; overflow: hidden; }
       .bar__fill { height: 100%; width: 0; background: linear-gradient(90deg, var(--brand), #5ec9be); border-radius: 999px; transition: width 1s var(--ease); }
+      .bar__fill--egresos { background: linear-gradient(90deg, #f59e0b, #fbbf24); }
+      .bar__fill--cartera { background: linear-gradient(90deg, #38bdf8, #7dd3fc); }
       .bar b { text-align: right; font-variant-numeric: tabular-nums; font-size: 13px; }
       .signals { display: grid; gap: 10px; margin-top: 24px; }
       .signal { display: flex; justify-content: space-between; align-items: center; padding: 14px 16px; border-radius: 12px; background: #fff; border: 1px solid var(--line); font-size: 14px; font-weight: 600; }
@@ -368,8 +376,8 @@
         <div class="shell telemetry">
           <div class="reveal">
             <p class="kicker">02 · Telemetría</p>
-            <h2 id="telemetria-titulo" style="margin:0 0 16px;font-family:var(--display);font-size:clamp(2rem,4.2vw,3.2rem);line-height:1.08;letter-spacing:-.035em;text-wrap:balance">Los números importantes, <em style="font-style:normal;color:var(--brand-ink)">siempre legibles</em>.</h2>
-            <p style="margin:0;color:var(--muted);font-size:17px;max-width:58ch">La animación acompaña, pero el dato manda: totales, fechas y saldos se leen igual con o sin movimiento. Un panel claro, con el fondo natural respirando detrás.</p>
+            <h2 id="telemetria-titulo" class="section-title">Los números importantes, <em>siempre legibles</em>.</h2>
+            <p class="section-copy">La animación acompaña, pero el dato manda: totales, fechas y saldos se leen igual con o sin movimiento. Un panel claro, con el fondo natural respirando detrás.</p>
             <div class="signals" aria-label="Señales">
               <div class="signal"><span>Flujo neto</span><b>Positivo</b></div>
               <div class="signal signal--warn"><span>Cartera vencida</span><b>05 facturas</b></div>
@@ -381,12 +389,12 @@
             <dl class="stats">
               <div><dt>Ingresos</dt><dd>$113 M</dd></div>
               <div><dt>Egresos</dt><dd>$86 M</dd></div>
-              <div><dt>Utilidad</dt><dd style="color:var(--brand-ink)">$10 M</dd></div>
+              <div><dt>Utilidad</dt><dd class="stat--accent">$10 M</dd></div>
             </dl>
             <div class="bars" id="bars">
               <div class="bar"><span>Ingresos</span><div class="bar__track"><div class="bar__fill" data-w="88%"></div></div><b>$113 M</b></div>
-              <div class="bar"><span>Egresos</span><div class="bar__track"><div class="bar__fill" data-w="67%" style="background:linear-gradient(90deg,#f59e0b,#fbbf24)"></div></div><b>$86 M</b></div>
-              <div class="bar"><span>Cartera</span><div class="bar__track"><div class="bar__fill" data-w="54%" style="background:linear-gradient(90deg,#38bdf8,#7dd3fc)"></div></div><b>$69 M</b></div>
+              <div class="bar"><span>Egresos</span><div class="bar__track"><div class="bar__fill bar__fill--egresos" data-w="67%"></div></div><b>$86 M</b></div>
+              <div class="bar"><span>Cartera</span><div class="bar__track"><div class="bar__fill bar__fill--cartera" data-w="54%"></div></div><b>$69 M</b></div>
             </div>
           </div>
         </div>
@@ -396,16 +404,16 @@
         <div class="shell config">
           <div class="reveal">
             <p class="kicker">03 · Roles</p>
-            <h2 id="configurador-titulo" style="margin:0 0 16px;font-family:var(--display);font-size:clamp(2rem,4.2vw,3.2rem);line-height:1.08;letter-spacing:-.035em;text-wrap:balance">Permisos claros, <em style="font-style:normal;color:var(--brand-ink)">sin sorpresas</em>.</h2>
-            <p style="margin:0;color:var(--muted);font-size:17px;max-width:58ch">Cada persona ve lo que necesita. Cambia el rol y observa cómo se ajusta el acceso, con una interfaz simple y directa.</p>
+            <h2 id="configurador-titulo" class="section-title">Permisos claros, <em>sin sorpresas</em>.</h2>
+            <p class="section-copy">Cada persona ve lo que necesita. Cambia el rol y observa cómo se ajusta el acceso, con una interfaz simple y directa.</p>
             <div class="roles" role="tablist" aria-label="Roles">
-              <button class="role" role="tab" aria-selected="true" data-role="admin">Admin</button>
-              <button class="role" role="tab" aria-selected="false" data-role="contador">Contador</button>
-              <button class="role" role="tab" aria-selected="false" data-role="vendedor">Vendedor</button>
-              <button class="role" role="tab" aria-selected="false" data-role="consulta">Consulta</button>
+              <button class="role" role="tab" id="tab-admin" aria-selected="true" aria-controls="role-panel" data-role="admin">Admin</button>
+              <button class="role" role="tab" id="tab-contador" aria-selected="false" aria-controls="role-panel" data-role="contador">Contador</button>
+              <button class="role" role="tab" id="tab-vendedor" aria-selected="false" aria-controls="role-panel" data-role="vendedor">Vendedor</button>
+              <button class="role" role="tab" id="tab-consulta" aria-selected="false" aria-controls="role-panel" data-role="consulta">Consulta</button>
             </div>
           </div>
-          <div class="matrix reveal" aria-live="polite">
+          <div class="matrix reveal" id="role-panel" role="tabpanel" aria-labelledby="tab-admin" tabindex="0">
             <div class="matrix__head">
               <div><h3 id="role-name">Admin</h3><p id="role-desc">Control total de la operación y configuración.</p></div>
               <span class="badge" id="role-badge">Acceso total</span>
@@ -421,6 +429,7 @@
                 <tr data-module="usuarios"><td>Usuarios / Empresa</td><td><span class="access"><span class="dot"></span><span class="access-text">Gestión</span></span></td></tr>
               </tbody>
             </table>
+            <p class="sr-only" id="role-status" role="status"></p>
           </div>
         </div>
       </section>
@@ -430,7 +439,7 @@
           <img src="https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=1800&q=80" alt="" width="1800" height="1200" loading="lazy" decoding="async" />
         </div>
         <div class="shell cta__inner reveal">
-          <p class="kicker" style="justify-content:center">04 · Empieza</p>
+          <p class="kicker kicker--center">04 · Empieza</p>
           <h2 id="cta-titulo">Una base clara para <em>crecer sin ruido</em>.</h2>
           <p>Signal reúne la operación diaria y la lectura financiera con la misma paleta, el mismo criterio y una experiencia más humana.</p>
           <div class="actions">
@@ -521,12 +530,18 @@
         };
         var roleBtns = Array.prototype.slice.call(document.querySelectorAll(".role"));
         var rows = Array.prototype.slice.call(document.querySelectorAll("#matrix-body tr"));
+        var rolePanel = document.getElementById("role-panel");
+        var roleStatus = document.getElementById("role-status");
+        var initialRole = true;
         function setRole(key) {
           var r = roles[key]; if (!r) return;
           roleBtns.forEach(function (b) { var on = b.getAttribute("data-role") === key; b.setAttribute("aria-selected", on ? "true" : "false"); b.tabIndex = on ? 0 : -1; });
           document.getElementById("role-name").textContent = r.name;
           document.getElementById("role-desc").textContent = r.desc;
           document.getElementById("role-badge").textContent = r.badge;
+          rolePanel.setAttribute("aria-labelledby", "tab-" + key);
+          if (!initialRole) roleStatus.textContent = "Rol " + r.name + ". " + r.badge + ". " + r.desc;
+          initialRole = false;
           rows.forEach(function (row) {
             var m = row.getAttribute("data-module"); var v = r.map[m]; if (!v) return;
             row.setAttribute("data-level", v[0]);

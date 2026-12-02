@@ -611,7 +611,6 @@ métricas) está en [`docs/OPERACION.md`](docs/OPERACION.md).
 ├── landing/                     # Portada pública estática
 │   ├── index.html
 │   ├── assets/
-│   │   ├── styles.css
 │   │   ├── og-image.html        # Fuente de la tarjeta 1200 × 630
 │   │   ├── og-image.png
 │   │   └── screenshots/         # Capturas usadas en la portada
