@@ -49,18 +49,15 @@
       .copy { width: 610px; flex: none; }
       .brand { display: flex; align-items: center; gap: 14px; }
       .mark {
-        position: relative;
+        display: grid;
+        place-items: center;
         width: 44px; height: 44px;
         border-radius: 13px;
         background: linear-gradient(145deg, #2dd4bf, #38bdf8);
-      }
-      .mark::after {
-        content: "";
-        position: absolute;
-        inset: 12px 10px;
-        border-left: 4px solid #07110f;
-        border-bottom: 4px solid #07110f;
-        transform: skewX(-18deg) rotate(-45deg);
+        color: #07110f;
+        font-size: 24px;
+        font-weight: 800;
+        line-height: 1;
       }
       .brand strong {
         font-size: 22px;
@@ -159,12 +156,12 @@
       <div class="content">
         <div class="copy">
           <div class="brand">
-            <span class="mark"></span>
-            <span><strong>SIGNAL</strong><small>INVENTARIO · FACTURACIÓN · FINANZAS</small></span>
+            <span class="mark" aria-hidden="true">S</span>
+            <span><strong>SIGNAL</strong><small>FINANZAS CLARAS</small></span>
           </div>
-          <p class="eyebrow">Plataforma fullstack · ciclo comercial completo</p>
-          <h1>Tu operación,<br />en una sola <em>señal</em>.</h1>
-          <p class="lead">Stock, cotizaciones, facturas, cartera y contabilidad analítica con una única fuente de verdad.</p>
+          <p class="eyebrow">Inventario · Facturación · Finanzas</p>
+          <h1>Tu operación,<br /><em>clara y viva</em>.</h1>
+          <p class="lead">Del inventario a la caja: productos, facturas, cartera y finanzas en una sola lectura.</p>
           <div class="pills">
             <span class="pill">06 MÓDULOS</span>
             <span class="pill">04 ROLES</span>
@@ -172,7 +169,7 @@
           </div>
         </div>
         <div class="frame">
-          <div class="bar"><i></i><i></i><i></i><span>app.local / inicio</span></div>
+          <div class="bar"><i></i><i></i><i></i><span>signal / inicio</span></div>
           <div class="screen"><img src="screenshots/01-inicio.png" alt="" /></div>
         </div>
       </div>

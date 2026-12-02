@@ -611,8 +611,12 @@ métricas) está en [`docs/OPERACION.md`](docs/OPERACION.md).
 ├── landing/                     # Portada pública estática
 │   ├── index.html
 │   ├── assets/
+│   │   ├── hero-bg.webp         # Fondo del hero
+│   │   ├── cta-bg.webp          # Fondo del bloque final
+│   │   ├── CREDITS.md           # Origen y licencia de los recursos
 │   │   ├── og-image.html        # Fuente de la tarjeta 1200 × 630
 │   │   ├── og-image.png
+│   │   ├── vendor/              # GSAP y ScrollTrigger autoalojados
 │   │   └── screenshots/         # Capturas usadas en la portada
 │   ├── robots.txt
 │   └── sitemap.xml
