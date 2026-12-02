@@ -52,7 +52,7 @@ export default function PageHeader({
             </span>
           )}
           <Flex gap={8} align="center" wrap>
-            <Typography.Title level={3} className="ui-page-title" style={{ margin: 0 }}>
+            <Typography.Title level={1} className="ui-page-title" style={{ margin: 0 }}>
               {title}
             </Typography.Title>
             {titleExtra}

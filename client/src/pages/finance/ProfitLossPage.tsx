@@ -290,7 +290,7 @@ export default function ProfitLossPage() {
           type="info"
           showIcon
           style={{ marginBottom: 16 }}
-          message="Sin movimientos de resultado en el periodo"
+          title="Sin movimientos de resultado en el periodo"
           description="Registra transacciones o confirma facturas para ver el estado de resultados."
         />
       )}

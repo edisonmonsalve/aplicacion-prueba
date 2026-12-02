@@ -410,7 +410,7 @@ export default function InvoiceDetailPage() {
         <Alert
           type={!esCredito && saldoResultante !== null && saldoResultante < 0 ? "warning" : "info"}
           showIcon
-          message={
+          title={
             esCredito
               ? impactoTexto
               : account
@@ -435,7 +435,7 @@ export default function InvoiceDetailPage() {
         <Alert
           showIcon
           type="info"
-          message={
+          title={
             recon.cierra
               ? "Conciliacion de la entrega con la factura"
               : "La factura no cierra el saldo cotizado"
@@ -469,7 +469,7 @@ export default function InvoiceDetailPage() {
         <Alert
           type="warning"
           showIcon
-          message={
+          title={
             stockEntregado
               ? "Esta factura está anulada. Se revirtieron la venta y sus asientos financieros; el stock no se repuso porque salió con la entrega de la cotización."
               : "Esta factura está anulada. Se revirtieron el stock y todos sus asientos financieros."

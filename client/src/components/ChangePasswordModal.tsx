@@ -58,7 +58,7 @@ export default function ChangePasswordModal({ onClose, onSaved }: Props) {
       confirmLoading={saving}
       onOk={handleOk}
       onCancel={onClose}
-      maskClosable={false}
+      mask={{ closable: false }}
     >
       {contextHolder}
       <Form form={form} layout="vertical" autoComplete="off" onFinish={handleOk}>

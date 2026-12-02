@@ -201,7 +201,7 @@ export default function InvoicesPage() {
         title="Facturas"
         description="Registra compras y ventas, confirma para actualizar stock y finanzas."
         extra={
-          <Space>
+          <Space wrap>
             <Tooltip title="Exporta todas las facturas que cumplen los filtros, no solo la página visible.">
               <Button icon={<DownloadOutlined />} loading={exporting} onClick={exportCsv}>
                 Exportar CSV

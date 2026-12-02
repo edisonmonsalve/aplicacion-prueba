@@ -124,7 +124,19 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
               borderColor: mode === "dark" ? "#243631" : "#e6e9e5",
               cellPaddingBlock: 12,
             },
-            Button: { fontWeight: 600 },
+            Button: {
+              fontWeight: 600,
+              ...(mode === "dark"
+                ? {
+                    primaryColor: "#052e2b",
+                    defaultDangerColor: "#fda4af",
+                    defaultDangerBorderColor: "rgba(251,113,133,0.45)",
+                  }
+                : {
+                    defaultDangerColor: "#be123c",
+                    defaultDangerBorderColor: "#fda4af",
+                  }),
+            },
             // Mismo ancho de flecha que --ui-stepper-w: el riel aparece al
             // enfocar el número y no roba espacio al valor en reposo.
             InputNumber: { handleWidth: 14, handleFontSize: 9, handleVisible: true },

@@ -100,7 +100,7 @@ export default function BudgetDetailPage() {
         <Alert
           type="error"
           showIcon
-          message="No se pudo cargar el presupuesto"
+          title="No se pudo cargar el presupuesto"
           description={error ?? "El presupuesto no existe o no tienes acceso."}
           action={
             <Space>
@@ -320,7 +320,7 @@ export default function BudgetDetailPage() {
           type="info"
           showIcon
           style={{ marginBottom: 16 }}
-          message="Este presupuesto está en borrador"
+          title="Este presupuesto está en borrador"
           description="Puedes editarlo o activarlo. Al activarlo empezará a comparar las transacciones reales contra las líneas planeadas."
         />
       )}
@@ -329,7 +329,7 @@ export default function BudgetDetailPage() {
           type="success"
           showIcon
           style={{ marginBottom: 16 }}
-          message="Periodo activo"
+          title="Periodo activo"
           description="Las transacciones con fecha dentro del periodo se comparan automáticamente contra las líneas de este presupuesto."
         />
       )}
@@ -338,7 +338,7 @@ export default function BudgetDetailPage() {
           type="warning"
           showIcon
           style={{ marginBottom: 16 }}
-          message="Periodo cerrado"
+          title="Periodo cerrado"
           description="Este periodo ya no admite nuevas transacciones. Consulta la ejecución histórica o crea un presupuesto para el siguiente periodo."
         />
       )}
@@ -348,7 +348,7 @@ export default function BudgetDetailPage() {
           type="success"
           showIcon
           style={{ marginBottom: 16 }}
-          message="Meta de ingresos superada"
+          title="Meta de ingresos superada"
           description={
             <>
               Vas por encima de lo esperado en{" "}
@@ -363,7 +363,7 @@ export default function BudgetDetailPage() {
           type="warning"
           showIcon
           style={{ marginBottom: 16 }}
-          message="Límites superados"
+          title="Límites superados"
           description={
             <>
               Estas líneas superaron su monto planeado:{" "}

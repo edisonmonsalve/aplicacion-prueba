@@ -78,7 +78,7 @@ export default function PeriodRangePicker({
   };
 
   return (
-    <Space direction="vertical" size={8} style={{ width: "100%", ...style }}>
+    <Space orientation="vertical" size={8} style={{ width: "100%", ...style }}>
       <Space wrap align="center">
         <Segmented<PeriodoSeleccion>
           size={size}

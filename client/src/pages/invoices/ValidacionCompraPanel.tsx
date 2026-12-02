@@ -82,7 +82,7 @@ export default function ValidacionCompraPanel({ invoiceId }: Props) {
           <Alert
             type="warning"
             showIcon
-            message="Antes de confirmar, revisa estos puntos"
+            title="Antes de confirmar, revisa estos puntos"
             description={
               <ul style={{ marginBottom: 0 }}>
                 {validacion.bloqueos.map((b) => (
@@ -92,7 +92,7 @@ export default function ValidacionCompraPanel({ invoiceId }: Props) {
             }
           />
         ) : (
-          <Alert type="success" showIcon message="Sin bloqueos: puedes confirmar la factura" />
+          <Alert type="success" showIcon title="Sin bloqueos: puedes confirmar la factura" />
         )}
 
         <Descriptions column={{ xs: 1, md: 3 }} size="small" bordered>

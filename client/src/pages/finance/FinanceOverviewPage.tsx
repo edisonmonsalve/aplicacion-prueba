@@ -419,7 +419,7 @@ export default function FinanceOverviewPage() {
         type="info"
         showIcon
         style={{ marginBottom: 16 }}
-        message="Caja vs. contabilidad"
+        title="Caja vs. contabilidad"
         description="La compra de inventario es salida de caja y se registra como activo: no reduce la utilidad. El costo de ventas reduce la utilidad y el margen, pero no mueve caja. El capital disponible y los egresos de caja solo consideran asientos que afectan caja o bancos."
       />
 
@@ -435,7 +435,7 @@ export default function FinanceOverviewPage() {
         <Col xs={24} lg={12}>
           <div style={{ marginBottom: 12 }}>
             <span className="ui-eyebrow">03 / Liquidez</span>
-            <Typography.Title level={5} style={{ margin: "2px 0 0" }}>
+            <Typography.Title level={2} style={{ margin: "2px 0 0", fontSize: 20 }}>
               Caja y bancos
             </Typography.Title>
           </div>
@@ -488,7 +488,7 @@ export default function FinanceOverviewPage() {
         <Col xs={24} lg={12}>
           <div style={{ marginBottom: 12 }}>
             <span className="ui-eyebrow">04 / Rentabilidad</span>
-            <Typography.Title level={5} style={{ margin: "2px 0 0" }}>
+            <Typography.Title level={2} style={{ margin: "2px 0 0", fontSize: 20 }}>
               Resultado
             </Typography.Title>
           </div>
@@ -539,7 +539,7 @@ export default function FinanceOverviewPage() {
 
       <div style={{ marginBottom: 12 }}>
         <span className="ui-eyebrow">05 / Fiscal</span>
-        <Typography.Title level={5} style={{ margin: "2px 0 0" }}>
+        <Typography.Title level={2} style={{ margin: "2px 0 0", fontSize: 20 }}>
           Impuestos
         </Typography.Title>
       </div>

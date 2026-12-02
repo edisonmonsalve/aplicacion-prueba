@@ -1,4 +1,5 @@
-import type { CSSProperties, ReactNode } from "react";
+import { Children, cloneElement, isValidElement, useId } from "react";
+import type { CSSProperties, ReactElement, ReactNode } from "react";
 import { Button } from "antd";
 
 interface Props {
@@ -40,10 +41,21 @@ export function FilterField({
   children: ReactNode;
   width?: number | string;
 }) {
+  const generatedId = useId();
+  const child = Children.toArray(children)[0];
+  const isControl = isValidElement(child);
+  const childId = isControl ? (child.props as { id?: string }).id : undefined;
+  const id = childId ?? generatedId;
+  const control = isControl
+    ? cloneElement(child as ReactElement<{ id?: string }>, { id })
+    : children;
+
   return (
     <div className="ui-filterfield" style={{ width }}>
-      <span className="ui-eyebrow ui-filterfield__label">{label}</span>
-      {children}
+      <label className="ui-eyebrow ui-filterfield__label" htmlFor={id}>
+        {label}
+      </label>
+      {control}
     </div>
   );
 }

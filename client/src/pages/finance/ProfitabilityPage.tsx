@@ -210,7 +210,7 @@ export default function ProfitabilityPage() {
           type="info"
           showIcon
           style={{ marginBottom: 16 }}
-          message="Sin ventas confirmadas en el periodo"
+          title="Sin ventas confirmadas en el periodo"
           description="Confirma facturas de venta para ver su margen por producto, categoría o cliente."
         />
       )}

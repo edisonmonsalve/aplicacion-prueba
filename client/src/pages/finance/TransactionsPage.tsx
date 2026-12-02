@@ -357,7 +357,7 @@ export default function TransactionsPage() {
         type="info"
         showIcon
         style={{ marginBottom: 16 }}
-        message="Los asientos de cabecera se generan al confirmar facturas (ingreso neto, IVA y costo de ventas). Las cotizaciones no contabilizan."
+        title="Los asientos de cabecera se generan al confirmar facturas (ingreso neto, IVA y costo de ventas). Las cotizaciones no contabilizan."
         description="El costo de ventas y el IVA son asientos informativos: se marcan como «No afecta caja» y no modifican el capital disponible."
       />
 

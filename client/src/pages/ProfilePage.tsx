@@ -24,14 +24,14 @@ export default function ProfilePage() {
         description="Consulta tus datos y cambia tu contraseña."
       />
 
-      <Space direction="vertical" size="middle" style={{ width: "100%" }}>
+      <Space orientation="vertical" size="middle" style={{ width: "100%" }}>
         <Card>
           <Space size="large">
             <Avatar size={72} style={{ background: token.colorPrimary, fontSize: 32 }}>
               {user.nombre[0]?.toUpperCase()}
             </Avatar>
             <div>
-              <Typography.Title level={4} style={{ margin: 0 }}>
+              <Typography.Title level={2} style={{ margin: 0, fontSize: 20 }}>
                 {user.nombre}
               </Typography.Title>
               <Typography.Text type="secondary">{user.email}</Typography.Text>

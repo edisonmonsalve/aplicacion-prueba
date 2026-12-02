@@ -217,7 +217,7 @@ export default function QuoteFormPage() {
         type="info"
         showIcon
         style={{ marginBottom: 16 }}
-        message="Guardar crea un borrador"
+        title="Guardar crea un borrador"
         description="Podrás revisarla y enviarla desde el detalle. Hasta entonces la cotización no compromete al cliente."
       />
 

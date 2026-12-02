@@ -268,7 +268,7 @@ export default function QuoteDetailPage() {
         <Alert
           showIcon
           type="warning"
-          message="Esta cotización está entregada pero aún tiene saldo por facturar."
+          title="Esta cotización está entregada pero aún tiene saldo por facturar."
           description={
             <>
               Puede generar una factura desde este documento (los datos se precargan) o vincular
@@ -283,7 +283,7 @@ export default function QuoteDetailPage() {
         <Alert
           showIcon
           type={daysLeft < 0 ? "error" : "warning"}
-          message={
+          title={
             daysLeft < 0
               ? "Esta cotización está vencida"
               : daysLeft === 0

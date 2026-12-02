@@ -449,7 +449,7 @@ export default function ReceivablesPage() {
               type="warning"
               showIcon
               style={{ marginBottom: 16 }}
-              message={`${aging.totales.facturas_vencidas} factura(s) vencida(s)`}
+              title={`${aging.totales.facturas_vencidas} factura(s) vencida(s)`}
               description={`Saldo vencido por cobrar: ${money(
                 aging.totales.vencido_cobrar
               )}. Revisa los cobros pendientes y prioriza los tramos de mayor mora.`}

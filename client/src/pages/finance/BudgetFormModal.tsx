@@ -206,7 +206,7 @@ export default function BudgetFormModal({ open, budget, onClose, onSaved }: Prop
           type="warning"
           showIcon
           style={{ marginBottom: 16 }}
-          message="Estás ajustando un presupuesto activo"
+          title="Estás ajustando un presupuesto activo"
           description="Al cambiar los montos planificados se recalcula de inmediato la ejecución de las transacciones ya registradas en el periodo."
         />
       )}

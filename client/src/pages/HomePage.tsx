@@ -233,7 +233,7 @@ export default function HomePage() {
           type="error"
           showIcon
           style={{ marginTop: 16 }}
-          message="No se pudo cargar el panel"
+          title="No se pudo cargar el panel"
           description={error}
           action={
             <Button size="small" onClick={() => setReloadKey((k) => k + 1)}>
@@ -250,7 +250,7 @@ export default function HomePage() {
               type="warning"
               showIcon
               style={{ marginBottom: 16 }}
-              message={`Hay ${lowStockCount || data.stockBajo} producto(s) con stock por debajo del mínimo`}
+              title={`Hay ${lowStockCount || data.stockBajo} producto(s) con stock por debajo del mínimo`}
               description={
                 lowStockItems.length > 0
                   ? lowStockItems
@@ -294,7 +294,7 @@ export default function HomePage() {
             <>
               <div style={{ marginTop: 24, marginBottom: 12 }}>
                 <span className="ui-eyebrow">02 / Resultados</span>
-                <Typography.Title level={5} style={{ margin: "2px 0 0" }}>
+                <Typography.Title level={2} style={{ margin: "2px 0 0", fontSize: 20 }}>
                   Finanzas del mes{" "}
                   <Typography.Text type="secondary" style={{ fontSize: 13, fontWeight: 400 }}>
                     ({dayjs(fin.desde).format("MMMM YYYY")})

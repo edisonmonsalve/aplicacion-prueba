@@ -71,7 +71,7 @@ export default function CategoryFormModal({ category, onClose, onSaved }: Props)
       confirmLoading={saving}
       onOk={handleOk}
       onCancel={onClose}
-      maskClosable={false}
+      mask={{ closable: false }}
     >
       {contextHolder}
       <Form

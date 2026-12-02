@@ -180,7 +180,7 @@ export default function ThirdPartiesPage() {
       title: "Nombre",
       dataIndex: "nombre",
       render: (_, p) => (
-        <Space direction="vertical" size={0}>
+        <Space orientation="vertical" size={0}>
           <span>{p.nombre}</span>
           <Tooltip title={p.tipo_documento}>
             <span style={{ fontSize: 12, color: signal.muted }}>{p.documento ?? "Sin documento"}</span>
@@ -198,7 +198,7 @@ export default function ThirdPartiesPage() {
       title: "Contacto",
       width: 220,
       render: (_, p) => (
-        <Space direction="vertical" size={0}>
+        <Space orientation="vertical" size={0}>
           <span>{p.email ?? "—"}</span>
           <span style={{ fontSize: 12, color: signal.muted }}>{p.telefono ?? "Sin teléfono"}</span>
         </Space>

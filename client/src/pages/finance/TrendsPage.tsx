@@ -276,7 +276,7 @@ export default function TrendsPage() {
           type="info"
           showIcon
           style={{ marginBottom: 16 }}
-          message="Sin movimientos de resultado en el periodo"
+          title="Sin movimientos de resultado en el periodo"
           description="La serie muestra los meses en cero. Registra facturas o transacciones para ver la tendencia."
         />
       )}

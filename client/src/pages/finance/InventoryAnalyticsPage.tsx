@@ -259,7 +259,7 @@ export default function InventoryAnalyticsPage() {
           type="warning"
           showIcon
           style={{ marginBottom: 16 }}
-          message={`${report.resumen.stock_muerto.productos} producto(s) con stock muerto`}
+          title={`${report.resumen.stock_muerto.productos} producto(s) con stock muerto`}
           description={`${money(
             report.resumen.stock_muerto.valor
           )} inmovilizados sin ventas en ${report.rango.dias_muerto} días o más.`}
@@ -271,7 +271,7 @@ export default function InventoryAnalyticsPage() {
           type="info"
           showIcon
           style={{ marginBottom: 16 }}
-          message={`${report.resumen.sin_costo} producto(s) con stock y costo cero`}
+          title={`${report.resumen.sin_costo} producto(s) con stock y costo cero`}
           description="Su valor de inventario y su margen pueden estar subestimados. Define el costo del producto."
         />
       )}

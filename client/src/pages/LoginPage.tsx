@@ -101,7 +101,7 @@ export default function LoginPage() {
           </Typography.Title>
           <Typography.Paragraph type="secondary">Ingresa con tu cuenta para continuar.</Typography.Paragraph>
 
-          {error && <Alert type="error" message={error} showIcon style={{ marginBottom: 16 }} />}
+          {error && <Alert type="error" title={error} showIcon style={{ marginBottom: 16 }} />}
 
           <Form
             layout="vertical"

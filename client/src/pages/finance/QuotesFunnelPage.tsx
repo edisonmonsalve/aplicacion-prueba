@@ -283,7 +283,7 @@ export default function QuotesFunnelPage() {
           type="info"
           showIcon
           style={{ marginBottom: 16 }}
-          message="Sin cotizaciones creadas en el periodo"
+          title="Sin cotizaciones creadas en el periodo"
           description="Cambia el rango de fechas o crea cotizaciones para ver el embudo."
         />
       )}

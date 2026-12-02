@@ -182,7 +182,7 @@ export default function MovementFormModal({ product, onClose, onSaved }: Props) 
       confirmLoading={saving}
       onOk={handleOk}
       onCancel={onClose}
-      maskClosable={false}
+      mask={{ closable: false }}
     >
       {contextHolder}
       <Typography.Paragraph>
@@ -196,7 +196,7 @@ export default function MovementFormModal({ product, onClose, onSaved }: Props) 
           type="info"
           showIcon
           style={{ marginBottom: 12 }}
-          message="Las validaciones financieras se aplican al guardar"
+          title="Las validaciones financieras se aplican al guardar"
           description="Tu rol no consulta presupuestos ni cierres contables. Si la entrada genera un egreso en un periodo cerrado, el registro se rechazará con el motivo."
         />
       )}
@@ -206,7 +206,7 @@ export default function MovementFormModal({ product, onClose, onSaved }: Props) 
           type="warning"
           showIcon
           style={{ marginBottom: 12 }}
-          message="No se pudieron consultar los avisos financieros"
+          title="No se pudieron consultar los avisos financieros"
           description="El presupuesto y el periodo se seguirán validando al guardar."
           action={
             <Button size="small" icon={<ReloadOutlined />} onClick={() => loadAvisos()}>
@@ -221,7 +221,7 @@ export default function MovementFormModal({ product, onClose, onSaved }: Props) 
           type="warning"
           showIcon
           style={{ marginBottom: 12 }}
-          message={`Hoy está dentro del periodo cerrado "${closedPeriod.nombre}"`}
+          title={`Hoy está dentro del periodo cerrado "${closedPeriod.nombre}"`}
           description="Las entradas con costo generan un egreso automático y no se podrán registrar hasta que el periodo se reabra o se cree uno nuevo."
         />
       )}
@@ -230,7 +230,7 @@ export default function MovementFormModal({ product, onClose, onSaved }: Props) 
         <Alert
           showIcon
           type="info"
-          message={`Presupuesto activo: ${availability.budget_nombre}`}
+          title={`Presupuesto activo: ${availability.budget_nombre}`}
           description={`Disponible ${formatCurrency(availability.disponible)} de ${formatCurrency(availability.planeado)} planeados.`}
           style={{ marginBottom: 12 }}
         />
@@ -240,7 +240,7 @@ export default function MovementFormModal({ product, onClose, onSaved }: Props) 
         <Alert
           showIcon
           type="warning"
-          message="Esta entrada supera el disponible del presupuesto"
+          title="Esta entrada supera el disponible del presupuesto"
           description={`El costo de la entrada es ${formatCurrency(costoTotal)} y el disponible es ${formatCurrency(availability!.disponible)}. Solo un administrador puede confirmarla.`}
           style={{ marginBottom: 12 }}
         />

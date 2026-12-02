@@ -245,7 +245,7 @@ export default function CashFlowPage() {
           type="info"
           showIcon
           style={{ marginBottom: 16 }}
-          message="Sin movimientos de caja en el periodo"
+          title="Sin movimientos de caja en el periodo"
           description="Registra transacciones, cobros o pagos para ver el flujo."
         />
       )}

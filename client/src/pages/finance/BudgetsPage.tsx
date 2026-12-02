@@ -204,7 +204,7 @@ export default function BudgetsPage() {
       sortOrder: sortOrderFor("creador"),
     },
     {
-      title: "",
+      title: <span className="ui-visually-hidden">Acciones</span>,
       key: "actions",
       width: 90,
       fixed: "right" as const,

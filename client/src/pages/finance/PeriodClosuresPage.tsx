@@ -484,7 +484,7 @@ export default function PeriodClosuresPage() {
                   type="info"
                   showIcon
                   style={{ marginBottom: 16 }}
-                  message="El cierre anual no genera asientos"
+                  title="El cierre anual no genera asientos"
                   description="Congela el resultado y el balance al 31 de diciembre y bloquea nuevos movimientos en todo el año. No crea asientos de cierre ni de apertura: el patrimonio del balance se sigue derivando. Puede convivir con cierres mensuales; reabrir el anual no reabre los meses."
                 />
                 {fiscalTable}
@@ -573,7 +573,7 @@ export default function PeriodClosuresPage() {
                 type="warning"
                 showIcon
                 style={{ marginBottom: 12 }}
-                message={`El ejercicio ${preview.anio} ya tiene un cierre vigente`}
+                title={`El ejercicio ${preview.anio} ya tiene un cierre vigente`}
                 description="Reabre el cierre existente antes de volver a cerrar el año."
               />
             )}

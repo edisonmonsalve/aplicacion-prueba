@@ -294,7 +294,7 @@ export default function BalancePage() {
           type={report.ecuacion.cuadra ? "success" : "error"}
           showIcon
           style={{ marginBottom: 16 }}
-          message={
+          title={
             report.ecuacion.cuadra
               ? "El balance cuadra: activo = pasivo + patrimonio"
               : "El balance no cuadra"

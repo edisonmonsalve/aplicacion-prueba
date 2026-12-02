@@ -88,7 +88,7 @@ export default function ImportarCorreoModal({ open, onCancel, onImported }: Prop
     >
       {resultado ? (
         <Space direction="vertical" size="middle" style={{ width: "100%" }}>
-          <Alert type="success" showIcon message={resultado.mensaje} />
+          <Alert type="success" showIcon title={resultado.mensaje} />
           <Descriptions column={1} size="small" bordered>
             <Descriptions.Item label="Número">{resultado.numero}</Descriptions.Item>
             <Descriptions.Item label="Adjuntos">

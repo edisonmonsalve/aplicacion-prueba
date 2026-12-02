@@ -187,7 +187,7 @@ export default function ImportarXmlModal({ open, onCancel, onImported }: Props) 
           <Alert
             type={resultado.validacion.puede_confirmar ? "success" : "warning"}
             showIcon
-            message={resultado.validacion.puede_confirmar ? "Lista para revisar y confirmar" : "Revisa los avisos antes de confirmar"}
+            title={resultado.validacion.puede_confirmar ? "Lista para revisar y confirmar" : "Revisa los avisos antes de confirmar"}
             description={
               resultado.validacion.bloqueos.length > 0
                 ? resultado.validacion.bloqueos.map((b) => b.mensaje).join(" ")

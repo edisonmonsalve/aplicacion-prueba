@@ -724,7 +724,7 @@ export default function ReconciliationsPage() {
               <Alert
                 type="error"
                 showIcon
-                message="El extracto no cuadra"
+                title="El extracto no cuadra"
                 description={`El saldo final (${money2(
                   detail.resumen.saldo_extracto_final
                 )}) no es igual al saldo inicial más sus líneas (${money2(
@@ -736,7 +736,7 @@ export default function ReconciliationsPage() {
               <Alert
                 type="warning"
                 showIcon
-                message="Diferencia no explicada"
+                title="Diferencia no explicada"
                 description={`Quedan ${money2(
                   detail.resumen.diferencia_no_explicada
                 )} sin explicar. Normalmente viene de un saldo inicial del extracto distinto al del sistema.`}
@@ -746,7 +746,7 @@ export default function ReconciliationsPage() {
               <Alert
                 type="success"
                 showIcon
-                message="Todo conciliado"
+                title="Todo conciliado"
                 description="Las líneas del extracto están resueltas y el extracto cuadra. Puedes cerrar la conciliación."
               />
             )}

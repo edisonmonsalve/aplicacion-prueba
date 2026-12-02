@@ -32,7 +32,7 @@ export default function LoadError({
       type="error"
       showIcon
       style={{ marginBottom: 16, ...style }}
-      message={message}
+      title={message}
       description={description}
       action={
         onRetry ? (

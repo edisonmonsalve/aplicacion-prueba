@@ -408,6 +408,46 @@ export default function AppLayout() {
     return () => window.clearInterval(id);
   }, []);
 
+  // Ajustes de accesibilidad para componentes AntD en DOM.
+  useEffect(() => {
+    const mark = () => {
+      const tables = Array.from(
+        document.querySelectorAll<HTMLElement>(".ant-table-content")
+      ).filter((el) => el.scrollWidth > el.clientWidth + 1);
+      tables.forEach((el, i) => {
+        if (!el.hasAttribute("tabindex")) el.setAttribute("tabindex", "0");
+        if (!el.getAttribute("role")) el.setAttribute("role", "region");
+        if (!el.getAttribute("aria-label")) {
+          el.setAttribute(
+            "aria-label",
+            tables.length > 1 ? `Tabla desplazable ${i + 1}` : "Tabla desplazable"
+          );
+        }
+      });
+
+      // AntD coloca el botón "más" dentro del tablist; el rol debe estar en la lista de pestañas.
+      document.querySelectorAll<HTMLElement>('.ant-tabs-nav[role="tablist"]').forEach((nav) => {
+        const list = nav.querySelector<HTMLElement>(".ant-tabs-nav-list");
+        if (!list) return;
+        list.setAttribute("role", "tablist");
+        list.setAttribute("aria-orientation", nav.getAttribute("aria-orientation") || "horizontal");
+        nav.removeAttribute("role");
+        nav.removeAttribute("aria-orientation");
+        list.querySelectorAll<HTMLElement>(".ant-tabs-ink-bar").forEach((ink) => {
+          if (!ink.getAttribute("role")) ink.setAttribute("role", "presentation");
+        });
+      });
+    };
+    mark();
+    const obs = new MutationObserver(mark);
+    obs.observe(document.body, { childList: true, subtree: true });
+    const t = window.setTimeout(() => obs.disconnect(), 2000);
+    return () => {
+      window.clearTimeout(t);
+      obs.disconnect();
+    };
+  }, [pathname]);
+
   // El menú móvil se cierra también con Escape, además de al tocar el overlay.
   useEffect(() => {
     if (!isMobile || collapsed) return;

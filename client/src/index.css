@@ -698,6 +698,62 @@ html.theme-switching *::after {
   letter-spacing: -0.02em;
 }
 
+/* AntD usa esta fila oculta para medir anchos; aria-hidden no debe contener focos. */
+.ant-table-measure-row[aria-hidden="true"] td,
+.ant-table-measure-row[aria-hidden="true"] th {
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+  height: 0 !important;
+}
+.ant-table-measure-row[aria-hidden="true"] td *,
+.ant-table-measure-row[aria-hidden="true"] th * {
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+
+/* Tags filled: AntD calcula colores claros que a veces no alcanzan AA. Usamos
+   la tinta semántica del sistema sobre un fondo suave por tono. */
+.ant-tag.ant-tag-filled.ant-tag-green,
+.ant-tag.ant-tag-filled.ant-tag-success {
+  color: var(--ui-success-ink) !important;
+  background: var(--ui-success-soft) !important;
+}
+.ant-tag.ant-tag-filled.ant-tag-orange,
+.ant-tag.ant-tag-filled.ant-tag-warning,
+.ant-tag.ant-tag-filled.ant-tag-gold {
+  color: var(--ui-warning-ink) !important;
+  background: var(--ui-warning-soft) !important;
+}
+.ant-tag.ant-tag-filled.ant-tag-red,
+.ant-tag.ant-tag-filled.ant-tag-error,
+.ant-tag.ant-tag-filled.ant-tag-volcano,
+.ant-tag.ant-tag-filled.ant-tag-magenta {
+  color: var(--ui-danger-ink) !important;
+  background: var(--ui-danger-soft) !important;
+}
+.ant-tag.ant-tag-filled.ant-tag-blue,
+.ant-tag.ant-tag-filled.ant-tag-processing,
+.ant-tag.ant-tag-filled.ant-tag-geekblue,
+.ant-tag.ant-tag-filled.ant-tag-cyan {
+  color: var(--ui-info-ink) !important;
+  background: var(--ui-info-soft) !important;
+}
+.ant-tag.ant-tag-filled.ant-tag-purple {
+  color: var(--ui-violet-ink) !important;
+  background: var(--ui-violet-soft) !important;
+}
+
+/* Botones danger por defecto: el rojo de señal no siempre alcanza AA como texto. */
+.ant-btn-default.ant-btn-dangerous:not(:disabled) {
+  color: var(--ui-danger-ink);
+  border-color: color-mix(in srgb, var(--ui-danger) 45%, var(--ui-line));
+}
+.ant-btn-default.ant-btn-dangerous:not(:disabled):hover {
+  color: var(--ui-danger-ink);
+  border-color: var(--ui-danger);
+  background: var(--ui-danger-soft);
+}
+
 /* Fila con stock bajo: un tinte suave, legible en ambos temas. */
 .row-low-stock > td {
   background: rgba(239, 68, 68, 0.045) !important;

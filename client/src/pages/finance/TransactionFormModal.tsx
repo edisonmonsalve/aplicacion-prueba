@@ -135,7 +135,7 @@ export default function TransactionFormModal({ open, onClose, onSaved }: Props) 
           type="warning"
           showIcon
           style={{ marginBottom: 16 }}
-          message={`El periodo "${closedPeriod.nombre}" está cerrado`}
+          title={`El periodo "${closedPeriod.nombre}" está cerrado`}
           description="No admite nuevas transacciones. Elige una fecha fuera de ese periodo."
         />
       )}

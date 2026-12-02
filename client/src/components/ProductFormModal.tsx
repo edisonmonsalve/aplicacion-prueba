@@ -14,6 +14,7 @@ import {
   Row,
   Segmented,
   Select,
+  Space,
   Switch,
   Tag,
   Tooltip,
@@ -155,7 +156,7 @@ export default function ProductFormModal({ product, categories, onClose, onSaved
       confirmLoading={saving}
       onOk={handleOk}
       onCancel={onClose}
-      maskClosable={false}
+      mask={{ closable: false }}
     >
       {contextHolder}
       <Form
@@ -189,25 +190,23 @@ export default function ProductFormModal({ product, categories, onClose, onSaved
               ]}
               extra={categoryId ? "Prefijo de la categoría + consecutivo." : "Elige una categoría para generarlo."}
             >
-              <Input
-                placeholder="Ej. BEB-0001"
-                onChange={() => {
-                  autoSku.current = false;
-                }}
-                addonAfter={
-                  <Tooltip title="Generar el siguiente SKU libre de la categoría">
-                    <Button
-                      type="text"
-                      size="small"
-                      icon={<ThunderboltOutlined />}
-                      disabled={!categoryId}
-                      onClick={() => void applySuggestedSku()}
-                    >
-                      Sugerir
-                    </Button>
-                  </Tooltip>
-                }
-              />
+              <Space.Compact style={{ width: "100%" }}>
+                <Input
+                  placeholder="Ej. BEB-0001"
+                  onChange={() => {
+                    autoSku.current = false;
+                  }}
+                />
+                <Tooltip title="Generar el siguiente SKU libre de la categoría">
+                  <Button
+                    icon={<ThunderboltOutlined />}
+                    disabled={!categoryId}
+                    onClick={() => void applySuggestedSku()}
+                  >
+                    Sugerir
+                  </Button>
+                </Tooltip>
+              </Space.Compact>
             </Form.Item>
           </Col>
           <Col xs={24} sm={15}>
@@ -344,7 +343,7 @@ export default function ProductFormModal({ product, categories, onClose, onSaved
                 type="error"
                 showIcon
                 style={{ marginBottom: 12 }}
-                message="El precio está por debajo del costo"
+                title="El precio está por debajo del costo"
                 description="Cada venta generaría pérdida. Revisa el precio o el costo antes de guardar."
               />
             )}
@@ -353,7 +352,7 @@ export default function ProductFormModal({ product, categories, onClose, onSaved
                 type="warning"
                 showIcon
                 style={{ marginBottom: 12 }}
-                message="Margen muy ajustado"
+                title="Margen muy ajustado"
                 description="Con menos de 10 % de margen, cualquier descuento o costo adicional puede volver la venta no rentable."
               />
             )}
@@ -378,7 +377,7 @@ export default function ProductFormModal({ product, categories, onClose, onSaved
                     precision={1}
                     value={plannerPct}
                     onChange={setPlannerPct}
-                    addonAfter="%"
+                    suffix="%"
                     style={{ width: 120 }}
                     aria-label="Porcentaje para calcular el precio"
                   />
