@@ -8,7 +8,7 @@
         <title>Signal — Inventario, facturación y finanzas en un solo lugar</title>
     <meta
       name="description"
-      content="Controla inventario, cotizaciones, facturas, cartera y finanzas con una sola plataforma. Paleta Signal original, experiencia clara y viva."
+      content="Controla inventario, cotizaciones, facturas, cartera y finanzas en una sola plataforma. Menos fricción operativa y una lectura clara del negocio."
     />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -19,18 +19,20 @@
     <script>document.documentElement.classList.add("js");</script>
     <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js" defer></script>
     <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js" defer></script>
-    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230d9488'/%3E%3Cpath d='M14 42V22h8l10 12 10-12h8v20h-8V32l-10 12-10-12v10z' fill='%23fff'/%3E%3C/svg%3E" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2064%2064'%3E%3Crect%20width='64'%20height='64'%20rx='16'%20fill='%230d9488'/%3E%3Ctext%20x='32'%20y='45'%20text-anchor='middle'%20font-family='Arial,Helvetica,sans-serif'%20font-size='38'%20font-weight='700'%20fill='%23fff'%3ES%3C/text%3E%3C/svg%3E" />
     <link rel="canonical" href="https://edisonmonsalve.github.io/aplicacion-prueba/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Signal" />
     <meta property="og:url" content="https://edisonmonsalve.github.io/aplicacion-prueba/" />
-    <meta property="og:locale" content="es_ES" />
+    <meta property="og:locale" content="es_CO" />
     <meta property="og:title" content="Signal — Inventario, facturación y finanzas en un solo lugar" />
     <meta property="og:description" content="Controla inventario, cotizaciones, facturas, cartera y finanzas con una sola plataforma." />
-    <meta property="og:image" content="assets/og-image.png" />
+    <meta property="og:image" content="https://edisonmonsalve.github.io/aplicacion-prueba/assets/og-image.png" />
+    <meta property="og:image:alt" content="Signal: inventario, facturación y finanzas en una sola plataforma" />
     <meta name="twitter:card" content="summary_large_image" />
     <style>
       :root {
+        color-scheme: light dark;
         --bg: #f6f5f2;
         --bg-deep: #eeece7;
         --surface: #ffffff;
@@ -44,6 +46,8 @@
         --brand-ink: #0b756c;
         --brand-soft: rgba(13, 148, 136, 0.12);
         --brand-glow: rgba(13, 148, 136, 0.18);
+        --brand-btn: #0b756c;
+        --brand-btn-hover: #095e57;
         --citrus: #f59e0b;
         --coral: #fb7185;
         --electric: #38bdf8;
@@ -67,7 +71,7 @@
       a { color: inherit; }
       :focus-visible { outline: 3px solid rgba(13,148,136,.35); outline-offset: 3px; }
       .shell { width: var(--shell); margin-inline: auto; }
-      .skip { position: absolute; top: -100px; left: 16px; z-index: 100; padding: 10px 16px; background: var(--brand-ink); color: #fff; border-radius: 8px; text-decoration: none; font-weight: 600; }
+      .skip { position: absolute; top: -100px; left: 16px; z-index: 100; padding: 10px 16px; background: var(--brand-btn); color: #fff; border-radius: 8px; text-decoration: none; font-weight: 600; }
       .skip:focus { top: 16px; }
       .progress { position: fixed; inset: 0 auto auto 0; width: 0; height: 3px; z-index: 90; background: linear-gradient(90deg, var(--brand), var(--electric)); }
 
@@ -87,8 +91,8 @@
       /* Buttons */
       .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 22px; border-radius: 999px; font-weight: 700; font-size: 14px; text-decoration: none; border: 1px solid transparent; transition: transform .2s var(--ease), box-shadow .2s var(--ease), background .2s; cursor: pointer; font-family: inherit; }
       .btn:hover { transform: translateY(-1px); }
-      .btn--primary { background: var(--brand); color: #fff; box-shadow: 0 12px 30px -12px rgba(13,148,136,.55); }
-      .btn--primary:hover { background: var(--brand-ink); }
+      .btn--primary { background: var(--brand-btn); color: #fff; box-shadow: 0 12px 30px -12px rgba(13,148,136,.55); }
+      .btn--primary:hover { background: var(--brand-btn-hover); }
       .btn--ghost { background: rgba(255,255,255,.7); border-color: var(--line-strong); color: var(--ink); backdrop-filter: blur(4px); }
       .btn--ghost:hover { background: #fff; border-color: #bfc9c4; }
 
@@ -135,7 +139,7 @@
       .section__head p { margin: 0; font-size: 17px; color: var(--muted); max-width: 62ch; }
       .section__head.center p { margin-inline: auto; }
 
-      /* Product cards - Float inspired */
+      /* Product cards */
       .products { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 24px; }
       .product { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow-soft); transition: transform .25s var(--ease), box-shadow .25s var(--ease), border-color .25s; }
       .product:hover { transform: translateY(-4px); box-shadow: var(--shadow); border-color: #cfe5e1; }
@@ -171,7 +175,7 @@
       .roles { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
       .role { padding: 10px 16px; border-radius: 999px; border: 1px solid var(--line-strong); background: #fff; font: inherit; font-size: 13px; font-weight: 700; color: var(--muted); cursor: pointer; transition: all .2s; }
       .role:hover { border-color: #9fcfc8; color: var(--ink); }
-      .role[aria-selected="true"] { background: var(--brand); border-color: var(--brand); color: #fff; box-shadow: 0 8px 24px -12px rgba(13,148,136,.6); }
+      .role[aria-selected="true"] { background: var(--brand-btn); border-color: var(--brand-btn); color: #fff; box-shadow: 0 8px 24px -12px rgba(13,148,136,.6); }
       .matrix { background: #fff; border: 1px solid var(--line); border-radius: 24px; padding: 24px; box-shadow: var(--shadow-soft); }
       .matrix__head { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding-bottom: 16px; margin-bottom: 8px; border-bottom: 1px solid var(--line); }
       .matrix__head h3 { margin: 0; font-size: 22px; letter-spacing: -0.02em; }
@@ -224,6 +228,53 @@
         .bar b { text-align: left; }
         footer .shell { flex-direction: column; align-items: flex-start; }
       }
+      /* Dark mode */
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0d1413;
+          --bg-deep: #0a100f;
+          --surface: #121b1a;
+          --surface-2: #0f1817;
+          --ink: #e8efec;
+          --muted: #9fb3ad;
+          --faint: #b8c9c3;
+          --line: #22302d;
+          --line-strong: #2f403c;
+          --brand: #2dd4bf;
+          --brand-ink: #5eead4;
+          --brand-soft: rgba(45, 212, 191, 0.14);
+          --brand-glow: rgba(45, 212, 191, 0.22);
+          --shadow: 0 20px 60px -30px rgba(0, 0, 0, 0.6);
+          --shadow-soft: 0 8px 30px -20px rgba(0, 0, 0, 0.5);
+        }
+        :focus-visible { outline-color: rgba(45, 212, 191, 0.6); }
+        .top { background: rgba(13, 20, 19, 0.82); border-bottom-color: rgba(34, 48, 45, 0.7); }
+        .top .nav-cta { background: #e8efec; color: #0d1413; }
+        .top .nav-cta:hover { background: #ffffff; color: #0d1413; }
+        .btn--ghost { background: rgba(255, 255, 255, 0.06); }
+        .btn--ghost:hover { background: rgba(255, 255, 255, 0.1); border-color: #465a54; }
+        .hero__bg img { animation: none; filter: saturate(0.3) brightness(0.55); }
+        .hero__bg::after { background: linear-gradient(180deg, rgba(13,20,19,.55) 0%, rgba(13,20,19,.72) 35%, rgba(13,20,19,.94) 75%, var(--bg) 100%), linear-gradient(90deg, rgba(13,20,19,.9) 0%, rgba(13,20,19,.6) 45%, rgba(13,20,19,.82) 100%); }
+        .eyebrow { background: rgba(255, 255, 255, 0.06); border-color: var(--line); }
+        .trust { border-top-color: rgba(232, 239, 236, 0.12); }
+        .visual-card { background: rgba(18, 27, 26, 0.72); border-color: rgba(255, 255, 255, 0.08); box-shadow: 0 30px 80px -30px rgba(0,0,0,.7), 0 0 0 1px rgba(34,48,45,.6); }
+        .visual-card img { border-color: rgba(255, 255, 255, 0.08); }
+        .visual-float { background: var(--surface); }
+        .section--soft { background: linear-gradient(180deg, var(--bg) 0%, #0f1918 100%); }
+        .section--white { background: #0b1211; }
+        .product:hover { border-color: var(--line-strong); }
+        .product__media { background: linear-gradient(180deg, #101a19 0%, #0b1211 100%); }
+        .product__media img { border-color: rgba(255, 255, 255, 0.07); }
+        .panel, .signal, .role, .matrix { background: var(--surface); }
+        .role:hover { border-color: #3f544e; }
+        .bar__track { background: #1b2724; }
+        .matrix td { border-bottom-color: #1c2825; }
+        [data-level="none"] .dot { background: #3a4a45; }
+        .signal--warn b { color: #fbbf24; }
+        .cta__bg img { filter: saturate(0.2) brightness(0.45); }
+        .cta__bg::after { background: linear-gradient(180deg, rgba(13,20,19,.94) 0%, rgba(13,20,19,.78) 20%, rgba(13,20,19,.78) 80%, rgba(13,20,19,.97) 100%); }
+      }
+
       @media (prefers-reduced-motion: reduce) {
         html { scroll-behavior: auto; }
         *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; }
@@ -235,7 +286,7 @@
     <a class="skip" href="#contenido">Saltar al contenido</a>
     <div class="progress" id="progress" aria-hidden="true"></div>
     <header class="top">
-      <a class="brand" href="#inicio" aria-label="Signal inicio">
+      <a class="brand" href="#inicio">
         <span class="brand__mark" aria-hidden="true">S</span>
         <span class="brand__text"><strong>Signal</strong><small>Finanzas claras</small></span>
       </a>
@@ -254,7 +305,7 @@
         </div>
         <div class="shell hero__grid">
           <div class="hero__copy reveal">
-            <p class="eyebrow">Plataforma financiera · paleta Signal original</p>
+            <p class="eyebrow">Inventario · Facturación · Finanzas</p>
             <h1 id="hero-titulo">Tu operación, <em>clara y viva</em>.</h1>
             <p class="lead">Del inventario a la caja: Signal conecta productos, facturas, cartera y finanzas en una sola lectura. Menos fricción operativa, más control con calma.</p>
             <div class="actions">
@@ -282,7 +333,7 @@
           <div class="section__head center reveal">
             <p class="kicker">01 · Producto</p>
             <h2 id="gama-titulo">Todo el ciclo comercial, <em>en un solo lugar</em>.</h2>
-            <p>Seis módulos conectados con la misma lógica contable. Inspirado en la claridad de Float: cada bloque explica qué hace y por qué importa.</p>
+            <p>Seis módulos conectados con la misma lógica contable. Cada bloque explica qué hace y por qué importa.</p>
           </div>
           <div class="products">
             <article class="product reveal">
@@ -374,7 +425,7 @@
         </div>
       </section>
 
-      <section class="cta" id="boxes" aria-labelledby="cta-titulo">
+      <section class="cta" id="empieza" aria-labelledby="cta-titulo">
         <div class="cta__bg" aria-hidden="true">
           <img src="https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=1800&q=80" alt="" width="1800" height="1200" loading="lazy" decoding="async" />
         </div>
@@ -383,7 +434,7 @@
           <h2 id="cta-titulo">Una base clara para <em>crecer sin ruido</em>.</h2>
           <p>Signal reúne la operación diaria y la lectura financiera con la misma paleta, el mismo criterio y una experiencia más humana.</p>
           <div class="actions">
-            <a class="btn btn--primary" href="https://github.com/edisonmonsalve/aplicacion-prueba#readme" target="_blank" rel="noopener">Leer el README</a>
+            <a class="btn btn--primary" href="https://github.com/edisonmonsalve/aplicacion-prueba#readme" target="_blank" rel="noopener">Conocer el proyecto</a>
             <a class="btn btn--ghost" href="#inicio">Volver arriba</a>
           </div>
           <p class="note">Datos de demostración · Proyecto open source</p>
