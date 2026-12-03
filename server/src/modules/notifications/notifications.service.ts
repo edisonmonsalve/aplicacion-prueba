@@ -40,7 +40,7 @@ export type ListarNotificacionesOpciones = {
   limite?: number;
 };
 
-const TIPOS: NotificationTipo[] = ["stock", "aprobacion", "cobro"];
+const TIPOS: NotificationTipo[] = ["stock", "aprobacion", "cobro", "cotizacion"];
 
 /** Texto sin importes: la información sensible vive en las pantallas de origen. */
 const TITULO_COBRO: Record<AlertRegla, string> = {
@@ -50,9 +50,6 @@ const TITULO_COBRO: Record<AlertRegla, string> = {
   por_vencer_7d: "Factura próxima a vencer",
   sin_vencimiento: "Factura sin fecha de vencimiento",
 };
-
-const ISO_HREF = "/products?bajoStock=1&activo=1";
-const COBRO_HREF = "/facturas?tipo=venta"; // el router del cliente usa /facturas
 
 function iso(value: Date | string): string {
   return new Date(value).toISOString();
@@ -72,7 +69,8 @@ async function alertasStock(): Promise<AlertaDeseada[]> {
     dedupe_key: `stock:${row.id}`,
     titulo: `Stock bajo: ${row.sku}`,
     cuerpo: `${row.nombre} tiene ${row.stock_actual} unidad(es) disponible(s); el mínimo es ${row.stock_minimo}.`,
-    href: ISO_HREF,
+    // El enlace abre el listado filtrado por el producto concreto, no el stock bajo general.
+    href: `/products?bajoStock=1&activo=1&q=${encodeURIComponent(String(row.sku))}`,
   }));
 }
 
@@ -116,11 +114,48 @@ async function alertasCobro(): Promise<AlertaDeseada[]> {
       dedupe_key: dedupeKey,
       titulo: TITULO_COBRO[alerta.regla],
       cuerpo: "Hay una factura de venta pendiente de cobro. Revisa la cartera para gestionarla.",
-      href: COBRO_HREF,
+      // Enlace directo a la factura concreta, no al listado general de ventas.
+      href: `/facturas/${alerta.invoice_id}`,
     });
     if (items.length >= 100) break;
   }
   return items;
+}
+
+/** Cotizaciones enviadas que vencen pronto o ya vencieron; no expone montos. */
+async function alertasCotizacion(): Promise<AlertaDeseada[]> {
+  const [rows] = await pool.query<RowDataPacket[]>(
+    `SELECT id, customer_nombre, fecha_validez,
+            DATEDIFF(fecha_validez, CURDATE()) AS dias_restantes
+       FROM quotes
+      WHERE estado = 'enviado'
+        AND fecha_validez <= DATE_ADD(CURDATE(), INTERVAL 3 DAY)
+      ORDER BY fecha_validez ASC, id ASC
+      LIMIT 100`
+  );
+  return rows.map((row) => {
+    const dias = Number(row.dias_restantes);
+    const vencida = dias < 0;
+    const regla = vencida ? "vencida" : "por_vencer";
+    const titulo = vencida
+      ? `Cotización vencida: #${row.id}`
+      : dias === 0
+        ? `Cotización vence hoy: #${row.id}`
+        : `Cotización por vencer: #${row.id}`;
+    const cuerpo = vencida
+      ? `La cotización de ${row.customer_nombre} venció el ${row.fecha_validez}. Revisa si requiere seguimiento.`
+      : dias === 0
+        ? `La cotización de ${row.customer_nombre} vence hoy.`
+        : `La cotización de ${row.customer_nombre} vence en ${dias} día(s).`;
+    return {
+      tipo: "cotizacion" as const,
+      dedupe_key: `cotizacion:${row.id}:${regla}`,
+      titulo,
+      cuerpo,
+      // Enlace directo a la cotización concreta, no a la lista general.
+      href: `/cotizaciones/${row.id}`,
+    };
+  });
 }
 
 function igualContenido(row: NotificationRow, deseada: AlertaDeseada) {
@@ -145,6 +180,7 @@ export async function sincronizarNotificaciones(userId: number) {
     ...(preferencias.stock ? await alertasStock() : []),
     ...(preferencias.aprobacion ? await alertasAprobacion() : []),
     ...(preferencias.cobro ? await alertasCobro() : []),
+    ...(preferencias.cotizacion ? await alertasCotizacion() : []),
   ];
 
   const [filas] = await pool.query<NotificationRow[]>(
@@ -294,6 +330,7 @@ export async function obtenerPreferencias(userId: number): Promise<Preferencias>
     stock: guardadas.get("stock") ?? true,
     aprobacion: guardadas.get("aprobacion") ?? true,
     cobro: guardadas.get("cobro") ?? true,
+    cotizacion: guardadas.get("cotizacion") ?? true,
   };
 }
 

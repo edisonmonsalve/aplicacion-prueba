@@ -267,6 +267,13 @@ describe("MEJ-003 · Control de precios de compra", () => {
     expect(listado.body[0]).toMatchObject({ nombre: "factura.pdf", tamano_bytes: pdf.length });
     expect(JSON.stringify(listado.body)).not.toContain(pdf.toString("base64"));
 
+    const contenido = await request(app)
+      .get(`/api/invoices/${factura.id}/adjuntos/${subido.body.id}`)
+      .set(bearer(admin.token));
+    expect(contenido.status).toBe(200);
+    expect(contenido.headers["content-type"]).toContain("application/pdf");
+    expect(Number(contenido.headers["content-length"])).toBe(pdf.length);
+
     expect((await confirmar(factura.id, admin)).status).toBe(200);
     const auditorias = await consultar(
       `SELECT accion, entidad, despues FROM audit_log
@@ -298,6 +305,18 @@ describe("MEJ-003 · Control de precios de compra", () => {
       .set(bearer(admin.token))
       .send({ nombre: "factura.xml", contenido_base64: xml.toString("base64") });
     expect(subido.status).toBe(201);
+
+    const contenido = await request(app)
+      .get(`/api/invoices/${factura.id}/adjuntos/${subido.body.id}`)
+      .set(bearer(admin.token));
+    expect(contenido.status).toBe(200);
+    expect(contenido.headers["content-type"]).toContain("application/xml");
+    expect(contenido.text).toContain("<Total>999.00</Total>");
+
+    const ajeno = await request(app)
+      .get(`/api/invoices/999999/adjuntos/${subido.body.id}`)
+      .set(bearer(admin.token));
+    expect(ajeno.status).toBe(404);
 
     const bloqueada = await confirmar(factura.id, admin);
     expect(bloqueada.status).toBe(409);

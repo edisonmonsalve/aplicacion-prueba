@@ -84,7 +84,18 @@ async function preparar() {
     [compraId, admin.id]
   );
 
-  return { admin, productoId, compraId, ventaId };
+  const cotizacion = await request(app)
+    .post("/api/quotes")
+    .set(bearer(admin.token))
+    .send({
+      customer_nombre: "Cliente Cotización",
+      fecha_validez: addDays(today(), 2),
+      items: [{ product_id: productoId, cantidad: 1, impuesto_pct: 0 }],
+    });
+  const cotizacionId = cotizacion.body.id as number;
+  await request(app).post(`/api/quotes/${cotizacionId}/send`).set(bearer(admin.token));
+
+  return { admin, productoId, compraId, ventaId, cotizacionId };
 }
 
 const listar = (token: string, query = "") =>
@@ -107,7 +118,7 @@ describe("Centro de notificaciones", () => {
     const stock = primera.body.items.find((item: { tipo: string }) => item.tipo === "stock");
     expect(stock).toMatchObject({
       titulo: "Stock bajo: NOTI-STOCK",
-      href: "/products?bajoStock=1&activo=1",
+      href: "/products?bajoStock=1&activo=1&q=NOTI-STOCK",
       leido: false,
     });
 
@@ -146,6 +157,28 @@ describe("Centro de notificaciones", () => {
     const devuelta = await listar(admin.token);
     expect(devuelta.body.items.filter((item: { tipo: string }) => item.tipo === "stock")).toHaveLength(1);
     expect(devuelta.body.items.find((item: { tipo: string }) => item.tipo === "stock").leido).toBe(false);
+  });
+
+  it("alerta cotizaciones enviadas por vencer o vencidas", async () => {
+    const { admin, cotizacionId } = await preparar();
+
+    const porVencer = (await listar(admin.token)).body.items.find(
+      (item: { tipo: string }) => item.tipo === "cotizacion"
+    );
+    expect(porVencer).toMatchObject({
+      titulo: `Cotización por vencer: #${cotizacionId}`,
+      href: `/cotizaciones/${cotizacionId}`,
+      leido: false,
+    });
+
+    await pool.query("UPDATE quotes SET fecha_validez = ? WHERE id = ?", [
+      addDays(today(), -1),
+      cotizacionId,
+    ]);
+    const vencida = (await listar(admin.token)).body.items.find(
+      (item: { tipo: string }) => item.tipo === "cotizacion"
+    );
+    expect(vencida.titulo).toBe(`Cotización vencida: #${cotizacionId}`);
   });
 
   it("marca una notificación como leída y luego todas", async () => {

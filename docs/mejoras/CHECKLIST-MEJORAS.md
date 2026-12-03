@@ -93,7 +93,7 @@
 | MEJ-015 | Monitorización de errores | ✅ Hecho | Eventos en base, sin secretos y solo para administrador | DEC-09 | PR #55 |
 | MEJ-016 | Límite compartido de peticiones | ✅ Hecho | Contador en MariaDB; mismas cabeceras y respuestas | — | PR #55 |
 | MEJ-013 | Correo entrante de facturas | ✅ Hecho | XML suelto, ZIP con XML y PDF, y archivos .eml | DEC-04, DEC-05 | PR #55 |
-| MEJ-023 | Centro de notificaciones | ✅ Hecho | SSE, sondeo de respaldo y preferencias por tipo | DEC-11 | PR #55 |
+| MEJ-023 | Centro de notificaciones | ✅ Hecho | SSE, sondeo de respaldo y preferencias por tipo; incluye recordatorios de cotizaciones, contadores, drawer móvil, enlaces específicos, panel fijo y footer “Avisarme de”; ver [MEJ-023-NOTIFICACIONES.md](MEJ-023-NOTIFICACIONES.md) | DEC-11 | PR #55 + actual |
 
 > **Fase C cerrada:** 7 de 7 mejoras. MEJ-012 cubre login, importación desde correo y bandeja con
 > capturas estables; las imágenes se renuevan con `npx playwright test e2e/visual.spec.ts --update-snapshots`.
@@ -107,7 +107,7 @@
 - **MEJ-014:** el refresco vive en cookie `HttpOnly`; las peticiones que cambian datos exigen CSRF; compatibilidad temporal con `Authorization`.
 - **MEJ-011:** envío desde el detalle de factura; sin SMTP el mensaje queda en la bandeja y se puede reintentar.
 - **MEJ-013:** el correo puede traer el XML suelto, o un ZIP con XML y PDF. Se toma el **XML como documento fiscal** y el PDF solo como representación gráfica; se abre el ZIP, se elige el XML y se convierte en borrador con el importador de MEJ-009. El remitente y el nombre del archivo quedan en notas. El PDF se guarda como adjunto de apoyo, nunca como fuente de los datos. No se valida firma digital, CUFE ni Anexo Técnico (DEC-04). Referencia real: el flujo de facturas electrónicas enviadas desde Siigo e importadas como compra o gasto desde XML o ZIP.
-- **MEJ-023:** campana con aprobaciones, stock y cobros; se puede marcar como leído y elegir los tipos que se muestran.
+- **MEJ-023:** campana con aprobaciones, stock, cobros y cotizaciones; se puede marcar como leído y elegir los tipos que se muestran. Las cotizaciones enviadas avisan cuando vencen en los próximos tres días o ya vencieron. Cada pestaña muestra sus pendientes; en móvil el panel se abre como drawer. Panel fijo con lista scrolleable y footer “Avisarme de” fijo abajo en todas las pestañas; pestañas uniformes con Flex/`gap`/`padding`; glass `.ui-glass-panel`. Cada notificación enlaza al registro concreto (`producto`, `factura`, `cotización`). Ver [MEJ-023-NOTIFICACIONES.md](MEJ-023-NOTIFICACIONES.md).
 
 ## Fase D · Condicionados
 
@@ -203,6 +203,8 @@
 | 2026-11-30 | MEJ-020: UI de lotes/vencimientos en productos y movimientos |
 | 2026-11-30 | MEJ-022: propuesta Vercel y arquitectura de preview en `docs/PREVIEW.md`; DEC-14 abierta |
 | 2026-11-30 | DEC-14 ratificada: Vercel para el preview del cliente |
+| 2026-12-03 | MEJ-023: recordatorios de cotizaciones, contadores por pestaña, drawer móvil, panel fijo, footer fijo, pestañas uniformes, glass `.ui-glass-panel`, enlaces específicos por notificación; adjuntos PDF/XML de compras con vista previa, descarga y eliminación; ver MEJ-023-NOTIFICACIONES.md |
+| 2026-12-03 | Flujo de pruebas: `verify:fast`/`verify`, `test:related`, `test:e2e:changed`, `.githooks/pre-push`, `docs/PRUEBAS.md` |
 
 ## Enlaces
 

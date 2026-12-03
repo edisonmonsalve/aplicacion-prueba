@@ -2,8 +2,8 @@
 
 > Vista de una página. El detalle está en el [checklist](CHECKLIST-MEJORAS.md).
 
-- **Actualizado:** 2026-11-30
-- **Base:** `main` (`ce86240`) · Fase D fusionada en #56
+- **Actualizado:** 2026-12-03
+- **Base:** `main` (`15c5440`) · Fase D fusionada en #56
 
 ## Progreso
 

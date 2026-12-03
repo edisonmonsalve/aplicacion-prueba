@@ -3156,6 +3156,425 @@ html[data-theme="dark"] .row-low-stock > td {
   color: var(--ui-ink-2);
 }
 
+/* Centro de actividad: panel compacto de vidrio, con filtros desplazables y
+   tarjetas de altura acotada para que la lista no desborde el popover. */
+.ui-notificaciones {
+  width: min(400px, calc(100vw - 32px));
+  height: min(480px, calc(100vh - 96px));
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  color: var(--ui-ink);
+}
+
+.ui-noti__cabecera {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.ui-noti__titular {
+  min-width: 0;
+}
+
+.ui-noti__eyebrow {
+  display: block;
+  color: var(--ui-ink-2);
+  font-size: var(--ui-text-micro);
+  font-weight: var(--ui-weight-figure);
+  letter-spacing: var(--ui-tracking-label);
+  text-transform: uppercase;
+}
+
+.ui-noti__titulo-fila {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 2px;
+}
+
+.ui-noti__encabezado {
+  margin: 0;
+  font-family: var(--ui-display);
+  font-size: 16px;
+  font-weight: var(--ui-weight-figure);
+  letter-spacing: var(--ui-tracking-tight);
+  line-height: 1.2;
+}
+
+.ui-noti__contador {
+  padding: 2px 8px;
+  border: 1px solid var(--ui-line);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--ui-surface-2) 72%, transparent);
+  color: var(--ui-ink-2);
+  font-size: var(--ui-text-micro);
+  font-weight: var(--ui-weight-figure);
+  white-space: nowrap;
+}
+
+.ui-noti__contador.is-active {
+  border-color: color-mix(in srgb, var(--ui-brand-strong) 32%, var(--ui-line));
+  background: var(--ui-surface);
+  color: var(--ui-brand-strong);
+}
+
+.ui-noti__herramientas {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin: -2px -4px 0 0;
+}
+
+.ui-noti__herramientas .ant-btn {
+  width: 28px;
+  height: 28px;
+}
+
+.ui-notificaciones__aviso {
+  display: block;
+  flex: 0 0 auto;
+  margin-top: 6px;
+  font-size: var(--ui-text-caption);
+}
+
+.ui-noti__filtros {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: stretch;
+  gap: 2px;
+  box-sizing: border-box;
+  height: 40px;
+  min-height: 40px;
+  max-height: 40px;
+  margin: 12px 0 10px;
+  padding: 3px;
+  border: 1px solid var(--ui-line);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--ui-surface-2) 74%, transparent);
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+}
+
+.ui-noti__filtros::-webkit-scrollbar {
+  display: none;
+}
+
+.ui-noti__filtro {
+  flex: 1 1 0;
+  min-width: 0;
+  align-self: stretch;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  height: 32px;
+  min-height: 32px;
+  max-height: 32px;
+  padding: 5px 8px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--ui-ink-2);
+  font-family: inherit;
+  font-size: 10.5px;
+  font-weight: var(--ui-weight-label);
+  line-height: 1.15;
+  white-space: normal;
+  overflow: hidden;
+  text-align: center;
+  cursor: pointer;
+  transition:
+    background var(--ui-fast) var(--ui-ease),
+    color var(--ui-fast) var(--ui-ease),
+    box-shadow var(--ui-fast) var(--ui-ease);
+}
+
+.ui-noti__filtro:hover {
+  background: color-mix(in srgb, var(--ui-surface) 70%, transparent);
+  color: var(--ui-ink);
+}
+
+.ui-noti__filtro[aria-selected="true"] {
+  background: var(--ui-surface);
+  color: var(--ui-brand-strong);
+  box-shadow:
+    0 1px 2px rgba(9, 32, 28, 0.08),
+    0 0 0 1px color-mix(in srgb, var(--ui-brand-strong) 16%, var(--ui-line));
+}
+
+.ui-noti__filtro:focus-visible {
+  outline: 2px solid var(--ui-brand-strong);
+  outline-offset: 2px;
+}
+
+.ui-notificaciones__conteo {
+  min-width: 14px;
+  height: 14px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--ui-brand-soft) 80%, transparent);
+  color: var(--ui-brand-strong);
+  font-size: 9.5px;
+  font-weight: var(--ui-weight-figure);
+  line-height: 14px;
+  text-align: center;
+}
+
+.ui-noti__filtro[aria-selected="true"] .ui-notificaciones__conteo {
+  background: var(--ui-brand-soft);
+}
+
+.ui-noti__panel {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 2px;
+  overflow-y: auto;
+  outline: none;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--ui-brand-strong) 26%, transparent) transparent;
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 16px), transparent);
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 16px), transparent);
+}
+
+.ui-noti__panel:focus-visible {
+  border-radius: 10px;
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--ui-brand-strong) 35%, transparent);
+}
+
+.ui-noti__panel::-webkit-scrollbar {
+  width: 8px;
+}
+
+.ui-noti__panel::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--ui-brand-strong) 24%, transparent);
+}
+
+.ui-noti__lista {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0 0 14px;
+  list-style: none;
+}
+
+.ui-noti__item {
+  display: grid;
+  grid-template-columns: 8px minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 9px;
+  padding: 9px 8px 9px 6px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--ui-surface-2) 62%, transparent);
+  transition:
+    background var(--ui-fast) var(--ui-ease),
+    border-color var(--ui-fast) var(--ui-ease);
+}
+
+.ui-noti__item:hover {
+  border-color: color-mix(in srgb, var(--ui-brand-strong) 14%, var(--ui-line));
+  background: color-mix(in srgb, var(--ui-surface) 72%, transparent);
+}
+
+.ui-noti__item.is-unread {
+  border-color: color-mix(in srgb, var(--ui-brand-strong) 16%, var(--ui-line));
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--ui-brand-soft) 78%, transparent),
+    color-mix(in srgb, var(--ui-surface) 58%, transparent)
+  );
+}
+
+.ui-noti__marca {
+  width: 7px;
+  height: 7px;
+  margin-top: 6px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--ui-ink-2) 26%, transparent);
+}
+
+.ui-noti__item.is-unread .ui-noti__marca {
+  background: var(--ui-brand);
+  box-shadow: 0 0 0 3px var(--ui-brand-soft);
+}
+
+.ui-noti__cuerpo {
+  min-width: 0;
+}
+
+.ui-noti__meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 2px;
+}
+
+.ui-noti__tipo {
+  color: var(--ui-brand-strong);
+  font-size: var(--ui-text-micro);
+  font-weight: var(--ui-weight-figure);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.ui-noti__fecha {
+  margin-left: auto;
+  color: var(--ui-ink-2);
+  font-size: var(--ui-text-small);
+  white-space: nowrap;
+}
+
+.ui-noti__titulo {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ui-ink);
+  font: inherit;
+  font-size: var(--ui-text-caption);
+  font-weight: var(--ui-weight-label);
+  line-height: 1.35;
+  text-align: left;
+  cursor: pointer;
+}
+
+.ui-noti__titulo:hover {
+  color: var(--ui-brand-strong);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.ui-noti__titulo:focus-visible {
+  outline: 2px solid var(--ui-brand-strong);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.ui-noti__texto {
+  display: -webkit-box;
+  margin: 2px 0 0;
+  overflow: hidden;
+  color: var(--ui-ink-2);
+  font-size: var(--ui-text-caption);
+  line-height: 1.4;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.ui-noti__accion {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  margin-top: 1px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ui-ink-2);
+  font-size: 12px;
+  cursor: pointer;
+  transition:
+    background var(--ui-fast) var(--ui-ease),
+    color var(--ui-fast) var(--ui-ease);
+}
+
+.ui-noti__accion:hover {
+  border-color: color-mix(in srgb, var(--ui-brand-strong) 18%, var(--ui-line));
+  background: var(--ui-brand-soft);
+  color: var(--ui-brand-strong);
+}
+
+.ui-noti__accion:focus-visible {
+  outline: 2px solid var(--ui-brand-strong);
+  outline-offset: 2px;
+}
+
+.ui-noti__leida {
+  margin-top: 3px;
+  color: var(--ui-ink-2);
+  font-size: var(--ui-text-micro);
+  font-weight: var(--ui-weight-label);
+  white-space: nowrap;
+}
+
+.ui-noti__vacio {
+  padding: 18px 8px;
+}
+
+.ui-noti__prefs {
+  flex: 0 0 auto;
+  margin-top: auto;
+  padding-top: 9px;
+  border-top: 1px solid var(--ui-line);
+}
+
+.ui-noti__prefs-label {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--ui-ink-2);
+  font-size: var(--ui-text-micro);
+  font-weight: var(--ui-weight-figure);
+  letter-spacing: var(--ui-tracking-label);
+  text-transform: uppercase;
+}
+
+.ui-noti__prefs-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.ui-noti__pref {
+  margin-inline-start: 0;
+  padding: 3px 8px 3px 6px;
+  border: 1px solid var(--ui-line);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--ui-surface-2) 66%, transparent);
+  font-size: var(--ui-text-small);
+}
+
+.ui-noti__pref:has(.ant-checkbox-checked) {
+  border-color: color-mix(in srgb, var(--ui-brand-strong) 22%, var(--ui-line));
+  background: var(--ui-brand-soft);
+}
+
+/* Adjuntos de compra: cabecera con límites visibles y vacío que orienta. */
+.ui-adjuntos__cabecera {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+
+.ui-adjuntos__icono {
+  font-size: 20px;
+  color: var(--ui-brand-strong);
+}
+
+.ui-adjuntos__vacio {
+  margin-bottom: 8px;
+  padding: 12px;
+  border: 1px dashed var(--ui-line);
+  border-radius: var(--ui-radius);
+  background: var(--ui-surface-2);
+  text-align: center;
+}
+
 .ui-avatar {
   box-shadow: 0 0 0 2px var(--ui-surface), 0 0 0 4px var(--ui-brand-soft);
   transition: transform var(--ui-fast) var(--ui-ease), box-shadow var(--ui-fast) var(--ui-ease);
@@ -3455,6 +3874,7 @@ html[data-theme="dark"] .row-low-stock > td {
 @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .ant-dropdown .ant-dropdown-menu,
   .ant-popover .ant-popover-inner,
+  .ant-popover .ant-popover-container,
   .ant-select-dropdown,
   .ant-picker-dropdown .ant-picker-panel-container {
     background-color: color-mix(in srgb, var(--ui-surface) 62%, transparent) !important;
@@ -3476,6 +3896,136 @@ html[data-theme="dark"] .row-low-stock > td {
   .ant-popover .ant-popover-arrow {
     display: none;
   }
+}
+
+/* La campana abre un vidrio más profundo que el resto de menús: borde suave,
+   halo interior y contenido con su propio padding. La estructura sigue siendo
+   el Popover de AntD, solo cambia la superficie.
+
+   AntD 6 pone `filter: drop-shadow(...)`, `transform` de `zoom` y animación en
+   `.ant-popover`. Cualquier `filter`/`transform` en un ancestro impide aplicar
+   `backdrop-filter` sobre lo que hay detrás; se neutralizan y el vidrio +
+   sombra van en `.ant-popover` (la superficie real, como `.ant-select-dropdown`).
+   El contenido interior queda transparente. */
+.ant-popover.ui-noti-popover,
+.ui-glass-panel {
+  /* Mantener `animation-name` permite que `rc-motion` reciba `animationend`
+     inmediatamente; forzar `animation: none` puede dejar pendiente la
+     aparición/desaparición del Popover. Duración 0 = sin animación visible. */
+  animation-duration: 0s !important;
+  transition-duration: 0s !important;
+  filter: none !important;
+  transform: none !important;
+  will-change: auto;
+  border: 1px solid color-mix(in srgb, var(--ui-brand-strong) 16%, var(--ui-line));
+  border-radius: 20px;
+  background:
+    radial-gradient(120% 70% at 100% -10%, var(--ui-brand-soft), transparent 58%),
+    color-mix(in srgb, var(--ui-surface) 78%, transparent) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(1.45);
+  backdrop-filter: blur(22px) saturate(1.45);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, #fff 55%, transparent),
+    0 2px 6px -2px rgba(9, 32, 28, 0.12),
+    0 30px 70px -34px rgba(9, 32, 28, 0.55) !important;
+  overflow: hidden;
+}
+
+.ant-popover.ui-noti-popover .ant-popover-inner,
+.ant-popover.ui-noti-popover .ant-popover-container {
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: inherit;
+  background: transparent !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  box-shadow: none !important;
+}
+
+.ant-popover.ui-noti-popover .ant-popover-content {
+  padding: 0;
+  background: transparent;
+}
+
+.ant-popover.ui-noti-popover .ui-notificaciones {
+  padding: 14px;
+}
+
+html[data-theme="dark"] .ant-popover.ui-noti-popover,
+html[data-theme="dark"] .ui-glass-panel {
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, #fff 8%, transparent),
+    0 2px 6px -2px rgba(0, 0, 0, 0.5),
+    0 34px 80px -36px rgba(0, 0, 0, 0.9) !important;
+}
+
+/* El drawer móvil comparte el vidrio y mantiene fijos cabecera, filtros y
+   preferencias; solo la lista se desplaza. */
+.ui-noti-drawer .ant-drawer-content {
+  border-left: 1px solid color-mix(in srgb, var(--ui-brand-strong) 14%, var(--ui-line));
+  background:
+    radial-gradient(120% 60% at 100% 0%, var(--ui-brand-soft), transparent 55%),
+    color-mix(in srgb, var(--ui-surface) 92%, transparent) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(1.25);
+  backdrop-filter: blur(20px) saturate(1.25);
+}
+
+.ui-noti-drawer .ant-drawer-header {
+  border-bottom: 1px solid var(--ui-line);
+  background: transparent;
+}
+
+.ui-noti-drawer .ant-drawer-title {
+  font-family: var(--ui-display);
+  letter-spacing: var(--ui-tracking-tight);
+}
+
+.ui-noti-drawer .ant-drawer-body {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 10px 16px 16px;
+  overflow: hidden;
+}
+
+.ui-noti-drawer .ui-notificaciones {
+  flex: 1 1 auto;
+  width: 100%;
+  height: 100%;
+  max-height: 100%;
+  min-height: 0;
+}
+
+.ui-noti-drawer .ui-noti__eyebrow,
+.ui-noti-drawer .ui-noti__encabezado {
+  display: none;
+}
+
+.ui-noti-drawer .ui-noti__titulo-fila {
+  margin-top: 0;
+}
+
+.ui-noti-drawer .ui-noti__filtros {
+  gap: 1px;
+}
+
+.ui-noti-drawer .ui-noti__filtro {
+  padding: 5px 8px;
+  font-size: 10px;
+}
+
+.ui-noti-drawer .ui-noti__panel {
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: none;
+  overflow-y: auto;
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+
+.ui-noti-drawer .ui-noti__texto {
+  -webkit-line-clamp: 3;
 }
 
 /* Modales de formulario: cabecera editorial con la misma barra de señal que
@@ -4386,5 +4936,24 @@ html[data-theme="dark"] * {
     padding: 2mm var(--ui-doc-gutter);
     color: #64748b;
     font-size: 7pt;
+  }
+}
+
+
+/* Sin transparencia reducida: mismo dise�o sin blur y fondos opacos. */
+@media (prefers-reduced-transparency: reduce) {
+  .ant-popover.ui-noti-popover,
+  .ui-glass-panel,
+  .ui-noti-drawer .ant-drawer-content {
+    background: var(--ui-surface) !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+
+  .ui-notificaciones .ui-noti__item,
+  .ui-notificaciones .ui-noti__filtros,
+  .ui-notificaciones .ui-noti__filtro[aria-selected="true"],
+  .ui-notificaciones .ui-noti__pref {
+    background: var(--ui-surface) !important;
   }
 }

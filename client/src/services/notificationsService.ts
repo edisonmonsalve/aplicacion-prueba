@@ -1,6 +1,6 @@
 import { apiRequest } from "./api";
 
-export type NotificationTipo = "stock" | "aprobacion" | "cobro";
+export type NotificationTipo = "stock" | "aprobacion" | "cobro" | "cotizacion";
 
 export interface Notificacion {
   id: number;

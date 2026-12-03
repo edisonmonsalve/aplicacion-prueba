@@ -38,7 +38,7 @@ function enviarEvento(res: Response, event: string, data: unknown) {
   res.write(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`);
 }
 
-async function stream(req: Request, res: Response, tipo?: "stock" | "aprobacion" | "cobro") {
+async function stream(req: Request, res: Response, tipo?: "stock" | "aprobacion" | "cobro" | "cotizacion") {
   const userId = req.user!.id;
 
   res.writeHead(200, {
@@ -102,7 +102,7 @@ notificationsRouter.get("/", async (req, res, next) => {
 });
 
 notificationsRouter.get("/stream", (req, res, next) => {
-  let tipo: "stock" | "aprobacion" | "cobro" | undefined;
+  let tipo: "stock" | "aprobacion" | "cobro" | "cotizacion" | undefined;
   try {
     tipo = streamQuerySchema.parse(req.query).tipo;
   } catch (err) {

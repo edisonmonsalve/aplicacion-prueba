@@ -137,4 +137,13 @@ test("importa el ejemplo UBL 2.1 de la DIAN desde la pantalla", async ({ adminPa
 
   await expect(adminPage.getByText("Validación de compra")).toBeVisible();
   await expect(adminPage.getByText("Sin bloqueos: puedes confirmar la factura")).toBeVisible();
+
+  // El XML importado queda como adjunto descargable desde la validación.
+  const [descarga] = await Promise.all([
+    adminPage.waitForEvent("download"),
+    adminPage
+      .getByRole("button", { name: "Descargar adjunto factura-importada.xml" })
+      .click(),
+  ]);
+  expect(descarga.suggestedFilename()).toBe("factura-importada.xml");
 });

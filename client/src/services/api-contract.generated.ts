@@ -761,20 +761,20 @@ export type ReviewErrorResponse = {
 
 /** Generado desde el esquema Zod `ListNotificationsQuery`. */
 export type ListNotificationsQuery = {
-  tipo?: "stock" | "aprobacion" | "cobro";
+  tipo?: "stock" | "aprobacion" | "cobro" | "cotizacion";
   soloNoLeidas?: boolean;
   limite?: number;
 };
 
 /** Generado desde el esquema Zod `StreamQuery`. */
 export type StreamQuery = {
-  tipo?: "stock" | "aprobacion" | "cobro";
+  tipo?: "stock" | "aprobacion" | "cobro" | "cotizacion";
 };
 
 /** Generado desde el esquema Zod `NotificationResponse`. */
 export type NotificationResponse = {
   id: number;
-  tipo: "stock" | "aprobacion" | "cobro";
+  tipo: "stock" | "aprobacion" | "cobro" | "cotizacion";
   titulo: string;
   cuerpo: unknown;
   href: unknown;
@@ -818,6 +818,7 @@ export type PreferencesResponse = {
   stock?: boolean;
   aprobacion?: boolean;
   cobro?: boolean;
+  cotizacion?: boolean;
 };
 
 /** Generado desde el esquema Zod `SendInvoiceEmailRequest`. */
@@ -1052,6 +1053,7 @@ export type ApiRoutes =
   | "GET /api/invoices/{id}/aprobacion"
   | "POST /api/invoices/{id}/adjuntos"
   | "GET /api/invoices/{id}/adjuntos"
+  | "GET /api/invoices/{id}/adjuntos/{adjuntoId}"
   | "DELETE /api/invoices/{id}/adjuntos/{adjuntoId}"
   | "GET /api/invoices/cartera"
   | "GET /api/invoices/cartera/aging"
@@ -1333,6 +1335,7 @@ export type ApiOperationId =
   | "getApiInvoicesIdAprobacion"
   | "postApiInvoicesIdAdjuntos"
   | "getApiInvoicesIdAdjuntos"
+  | "getApiInvoicesIdAdjuntosAdjuntoId"
   | "deleteApiInvoicesIdAdjuntosAdjuntoId"
   | "getApiInvoicesCartera"
   | "getApiInvoicesCarteraAging"
@@ -1468,6 +1471,7 @@ export const apiEndpoints = {
   "getApiInvoicesIdAprobacion": { method: "GET", path: "/api/invoices/{id}/aprobacion" },
   "postApiInvoicesIdAdjuntos": { method: "POST", path: "/api/invoices/{id}/adjuntos" },
   "getApiInvoicesIdAdjuntos": { method: "GET", path: "/api/invoices/{id}/adjuntos" },
+  "getApiInvoicesIdAdjuntosAdjuntoId": { method: "GET", path: "/api/invoices/{id}/adjuntos/{adjuntoId}" },
   "deleteApiInvoicesIdAdjuntosAdjuntoId": { method: "DELETE", path: "/api/invoices/{id}/adjuntos/{adjuntoId}" },
   "getApiInvoicesCartera": { method: "GET", path: "/api/invoices/cartera" },
   "getApiInvoicesCarteraAging": { method: "GET", path: "/api/invoices/cartera/aging" },

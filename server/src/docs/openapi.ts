@@ -107,12 +107,17 @@ const errorResponse = (description: string, ref: string) => ({
 function buildOperation(method: HttpMethod, path: string, meta: OperationMeta) {
   const isPublic = meta.roles === "public";
   const successStatus = meta.status ?? 200;
+  const successContent = meta.binary
+    ? Object.fromEntries(
+        meta.binary.mime.map((mime) => [mime, { schema: { type: "string", format: "binary" } }])
+      )
+    : meta.response
+      ? { "application/json": { schema: schemaRef(meta.response) } }
+      : undefined;
   const responses: Record<string, unknown> = {
     [String(successStatus)]: {
       description: successStatus === 201 ? "Recurso creado" : "Operación completada",
-      ...(meta.response && {
-        content: { "application/json": { schema: schemaRef(meta.response) } },
-      }),
+      ...(successContent && { content: successContent }),
     },
     "400": errorResponse("Datos inválidos (errores de validación)", "ValidationErrorResponse"),
   };

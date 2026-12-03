@@ -14,6 +14,7 @@ import {
   addAttachment,
   decideApproval,
   getApproval,
+  getAttachment,
   getSettings,
   importarFacturaXml,
   listAttachments,
@@ -122,6 +123,27 @@ purchasePriceInvoiceRouter.post("/:id/adjuntos", requireRole("admin", "contador"
 purchasePriceInvoiceRouter.get("/:id/adjuntos", requireRole("admin", "contador", "operador", "consulta"), async (req, res, next) => {
   try {
     res.json(await listAttachments(idSchema.parse(req.params).id));
+  } catch (err) { next(err); }
+});
+
+purchasePriceInvoiceRouter.get("/:id/adjuntos/:adjuntoId", requireRole("admin", "contador", "operador", "consulta"), async (req, res, next) => {
+  try {
+    const { id, adjuntoId } = attachmentParamsSchema.parse(req.params);
+    const adjunto = await getAttachment(id, adjuntoId);
+    const nombreAscii =
+      adjunto.nombre.replace(/[^\x20-\x7E]/g, "_").replace(/["\\]/g, "_") || "adjunto";
+    const nombreUtf8 = encodeURIComponent(adjunto.nombre).replace(
+      /['()*]/g,
+      (caracter) => `%${caracter.charCodeAt(0).toString(16).toUpperCase()}`
+    );
+    res.setHeader("Content-Type", adjunto.mime);
+    res.setHeader(
+      "Content-Disposition",
+      `inline; filename="${nombreAscii}"; filename*=UTF-8''${nombreUtf8}`
+    );
+    res.setHeader("X-Content-Type-Options", "nosniff");
+    res.setHeader("Cache-Control", "private, no-store");
+    res.send(adjunto.contenido);
   } catch (err) { next(err); }
 });
 

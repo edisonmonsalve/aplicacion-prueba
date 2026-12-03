@@ -183,6 +183,7 @@ export default function ProductFormModal({ product, categories, onClose, onSaved
             <Form.Item
               label="SKU"
               name="sku"
+              htmlFor="product-sku"
               tooltip="Código único del producto. Se sugiere según el prefijo de la categoría, pero puedes editarlo."
               rules={[
                 { required: true, message: "Ingresa el SKU" },
@@ -192,6 +193,7 @@ export default function ProductFormModal({ product, categories, onClose, onSaved
             >
               <Space.Compact style={{ width: "100%" }}>
                 <Input
+                  id="product-sku"
                   placeholder="Ej. BEB-0001"
                   onChange={() => {
                     autoSku.current = false;

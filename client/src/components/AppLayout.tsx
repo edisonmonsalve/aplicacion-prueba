@@ -4,17 +4,15 @@ import {
   Badge,
   Button,
   Checkbox,
-  Divider,
+  Drawer,
   Dropdown,
   Empty,
   Input,
   Layout,
-  List,
   Menu,
   Popover,
   Space,
   Switch,
-  Tabs,
   Tooltip,
   Typography,
   message,
@@ -29,7 +27,7 @@ import type {
   NotificationTipo,
   PreferenciasNotificaciones,
 } from "@/services/notificationsService";
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
 import ChangePasswordModal from "@/components/ChangePasswordModal";
 import {
   BarChartOutlined,
@@ -38,6 +36,7 @@ import {
   DashboardOutlined,
   ExpandOutlined,
   BellOutlined,
+  CheckOutlined,
   FileDoneOutlined,
   FileTextOutlined,
   FundOutlined,
@@ -46,6 +45,7 @@ import {
   MailOutlined,
   MenuOutlined,
   MoonOutlined,
+  ReloadOutlined,
   SearchOutlined,
   ShopOutlined,
   ShoppingOutlined,
@@ -62,6 +62,7 @@ import { canAccessFinance } from "@/utils/roles";
 import useDensity from "@/hooks/useDensity";
 import ErrorBoundary from "@/components/ErrorBoundary";
 import AppLogo from "@/components/AppLogo";
+import RelativeTime from "@/components/RelativeTime";
 import { roleLabel } from "@/utils/roles";
 
 const { Sider, Header, Content } = Layout;
@@ -154,14 +155,15 @@ const TIPO_NOTIFICACION: Record<NotificationTipo, string> = {
   stock: "Stock",
   aprobacion: "Aprobaciones",
   cobro: "Cobros",
+  cotizacion: "Cotizaciones",
 };
 
-function fechaNotificacion(valor: string) {
-  const fecha = new Date(valor);
-  return Number.isNaN(fecha.getTime())
-    ? valor
-    : fecha.toLocaleString("es-CO", { dateStyle: "medium", timeStyle: "short" });
-}
+/** Acción útil cuando el panel no tiene elementos en la pestaña activa. */
+const ACCION_VACIA: Partial<Record<"todas" | NotificationTipo, { texto: string; href: string }>> = {
+  stock: { texto: "Ver productos con stock bajo", href: STOCK_HREF },
+  cobro: { texto: "Ver facturas de venta", href: "/facturas?tipo=venta" },
+  cotizacion: { texto: "Ver cotizaciones", href: "/cotizaciones" },
+};
 
 interface NotificacionesPanelProps {
   items: Notificacion[];
@@ -176,6 +178,11 @@ interface NotificacionesPanelProps {
   onIrA: (href: string) => void;
 }
 
+const TIPOS_NOTIFICACION = Object.keys(TIPO_NOTIFICACION) as NotificationTipo[];
+const TABS_NOTIFICACION = ["todas", ...TIPOS_NOTIFICACION] as const;
+
+type TabNotificacion = (typeof TABS_NOTIFICACION)[number];
+
 /** Centro unificado de MEJ-023, ubicado dentro de la campana del header. */
 function NotificacionesPanel({
   items,
@@ -189,135 +196,202 @@ function NotificacionesPanel({
   onGuardarPreferencias,
   onIrA,
 }: NotificacionesPanelProps) {
-  const [tab, setTab] = useState<"todas" | NotificationTipo>("todas");
+  const [tab, setTab] = useState<TabNotificacion>("todas");
   const visibles = tab === "todas" ? items : items.filter((item) => item.tipo === tab);
+
+  const sinLeer = (tipo: NotificationTipo) =>
+    items.filter((item) => item.tipo === tipo && !item.leido).length;
+
+  const pendientesDe = (key: TabNotificacion) =>
+    key === "todas" ? noLeidas : sinLeer(key);
 
   const marcar = (id: number) => {
     void onMarcarLeido(id).catch(() => undefined);
   };
 
+  const navegarTabs = (evento: ReactKeyboardEvent<HTMLDivElement>) => {
+    const actual = TABS_NOTIFICACION.indexOf(tab);
+    let destino: number;
+    if (evento.key === "ArrowRight") destino = (actual + 1) % TABS_NOTIFICACION.length;
+    else if (evento.key === "ArrowLeft")
+      destino = (actual - 1 + TABS_NOTIFICACION.length) % TABS_NOTIFICACION.length;
+    else if (evento.key === "Home") destino = 0;
+    else if (evento.key === "End") destino = TABS_NOTIFICACION.length - 1;
+    else return;
+
+    evento.preventDefault();
+    setTab(TABS_NOTIFICACION[destino]);
+    const botones = evento.currentTarget.querySelectorAll<HTMLButtonElement>('[role="tab"]');
+    botones[destino]?.focus();
+  };
+
+  const accionVacia = ACCION_VACIA[tab];
+
   const lista = visibles.length ? (
-    <List
-      size="small"
-      dataSource={visibles}
-      renderItem={(item) => (
-        <List.Item
-          actions={
-            item.leido
-              ? [<Typography.Text key="leida" type="secondary">Leída</Typography.Text>]
-              : [
-                  <Button
-                    key="marcar"
-                    type="link"
-                    size="small"
-                    onClick={() => marcar(item.id)}
-                  >
-                    Marcar como leída
-                  </Button>,
-                ]
-          }
-        >
-          <List.Item.Meta
-            title={
-              <Button
-                type="link"
-                size="small"
-                style={{ padding: 0, height: "auto", textAlign: "left" }}
-                onClick={() => {
-                  marcar(item.id);
-                  if (item.href) onIrA(item.href);
-                }}
+    <ul className="ui-noti__lista">
+      {visibles.map((item) => (
+        <li key={item.id} className={`ui-noti__item${item.leido ? "" : " is-unread"}`}>
+          <span className="ui-noti__marca" aria-hidden="true" />
+          <div className="ui-noti__cuerpo">
+            <div className="ui-noti__meta">
+              <span className="ui-noti__tipo">{TIPO_NOTIFICACION[item.tipo]}</span>
+              <RelativeTime value={item.created_at} className="ui-noti__fecha" />
+            </div>
+            <button
+              type="button"
+              className="ui-noti__titulo"
+              onClick={() => {
+                marcar(item.id);
+                if (item.href) onIrA(item.href);
+              }}
+            >
+              {!item.leido && <span className="ui-visually-hidden">Sin leer. </span>}
+              {item.titulo}
+            </button>
+            <p className="ui-noti__texto">{item.cuerpo}</p>
+          </div>
+          {item.leido ? (
+            <span className="ui-noti__leida">Leída</span>
+          ) : (
+            <Tooltip title="Marcar como leída">
+              <button
+                type="button"
+                className="ui-noti__accion"
+                aria-label="Marcar como leída"
+                onClick={() => marcar(item.id)}
               >
-                {item.titulo}
-              </Button>
-            }
-            description={
-              <div>
-                {item.cuerpo}
-                <div>
-                  <Typography.Text type="secondary" style={{ fontSize: 12 }}>
-                    {fechaNotificacion(item.created_at)}
-                  </Typography.Text>
-                </div>
-              </div>
-            }
-          />
-        </List.Item>
-      )}
-    />
+                <CheckOutlined />
+              </button>
+            </Tooltip>
+          )}
+        </li>
+      ))}
+    </ul>
   ) : (
     <Empty
+      className="ui-noti__vacio"
       image={Empty.PRESENTED_IMAGE_SIMPLE}
       description={
-        tab === "todas" ? "No hay notificaciones" : `No hay notificaciones de ${TIPO_NOTIFICACION[tab].toLowerCase()}`
+        tab === "todas"
+          ? "No hay notificaciones"
+          : `No hay notificaciones de ${TIPO_NOTIFICACION[tab].toLowerCase()}`
       }
-    />
+    >
+      {accionVacia && (
+        <Button type="link" size="small" onClick={() => onIrA(accionVacia.href)}>
+          {accionVacia.texto}
+        </Button>
+      )}
+    </Empty>
   );
 
   return (
-    <div style={{ width: 400, maxWidth: "100%" }}>
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
-        <Typography.Text strong>{noLeidas} sin leer</Typography.Text>
-        <Space size={2}>
-          <Button type="text" size="small" onClick={onRecargar} aria-label="Actualizar notificaciones">
-            Actualizar
-          </Button>
-          <Button
-            type="link"
-            size="small"
-            disabled={noLeidas === 0}
-            onClick={() => void onMarcarTodas().catch(() => undefined)}
-          >
-            Marcar todas como leídas
-          </Button>
-        </Space>
+    <div className="ui-notificaciones" aria-busy={cargando}>
+      <div className="ui-noti__cabecera">
+        <div className="ui-noti__titular">
+          <span className="ui-noti__eyebrow">Centro de actividad</span>
+          <div className="ui-noti__titulo-fila">
+            <h2 className="ui-noti__encabezado">Notificaciones</h2>
+            <span className={`ui-noti__contador${noLeidas ? " is-active" : ""}`}>
+              {noLeidas === 0 ? "Al día" : `${noLeidas} sin leer`}
+            </span>
+          </div>
+        </div>
+        <div className="ui-noti__herramientas">
+          <Tooltip title="Actualizar">
+            <Button
+              type="text"
+              size="small"
+              icon={<ReloadOutlined />}
+              aria-label="Actualizar notificaciones"
+              onClick={onRecargar}
+            />
+          </Tooltip>
+          <Tooltip title="Marcar todas como leídas">
+            <Button
+              type="text"
+              size="small"
+              icon={<CheckOutlined />}
+              aria-label="Marcar todas como leídas"
+              disabled={noLeidas === 0}
+              onClick={() => void onMarcarTodas().catch(() => undefined)}
+            />
+          </Tooltip>
+        </div>
       </div>
       {cargando && (
-        <Typography.Text type="secondary" style={{ fontSize: 12 }}>
+        <Typography.Text type="secondary" className="ui-notificaciones__aviso">
           Cargando notificaciones…
         </Typography.Text>
       )}
       {error && (
-        <Typography.Text type="danger" role="alert" style={{ fontSize: 12, display: "block" }}>
+        <Typography.Text type="danger" role="alert" className="ui-notificaciones__aviso">
           {error}
         </Typography.Text>
       )}
-      <Tabs
-        size="small"
+      <div
+        className="ui-noti__filtros"
+        role="tablist"
+        aria-orientation="horizontal"
         aria-label="Tipos de notificaciones"
-        activeKey={tab}
-        onChange={(key) => setTab(key as "todas" | NotificationTipo)}
-        items={[
-          { key: "todas", label: "Todas", children: tab === "todas" ? lista : null },
-          ...(Object.keys(TIPO_NOTIFICACION) as NotificationTipo[]).map((tipo) => ({
-            key: tipo,
-            label: TIPO_NOTIFICACION[tipo],
-            children: tab === tipo ? lista : null,
-          })),
-        ]}
-      />
-      {tab === "stock" && (
-        <Button type="link" size="small" style={{ paddingLeft: 0 }} onClick={() => onIrA(STOCK_HREF)}>
-          Ver productos con stock bajo
-        </Button>
-      )}
-      <Divider titlePlacement="start" plain style={{ margin: "8px 0" }}>
-        Preferencias
-      </Divider>
-      <Space wrap size={4}>
-        {(Object.keys(TIPO_NOTIFICACION) as NotificationTipo[]).map((tipo) => (
-          <Checkbox
-            key={tipo}
-            checked={preferencias[tipo]}
-            aria-label={`Recibir notificaciones de ${TIPO_NOTIFICACION[tipo]}`}
-            onChange={(evento) =>
-              void onGuardarPreferencias({ [tipo]: evento.target.checked }).catch(() => undefined)
-            }
-          >
-            {TIPO_NOTIFICACION[tipo]}
-          </Checkbox>
-        ))}
-      </Space>
+        onKeyDown={navegarTabs}
+      >
+        {TABS_NOTIFICACION.map((key) => {
+          const activo = tab === key;
+          const pendientes = pendientesDe(key);
+          const texto = key === "todas" ? "Todas" : TIPO_NOTIFICACION[key];
+          return (
+            <button
+              key={key}
+              type="button"
+              role="tab"
+              id={`ui-noti-tab-${key}`}
+              aria-selected={activo}
+              aria-controls="ui-noti-panel"
+              tabIndex={activo ? 0 : -1}
+              className="ui-noti__filtro"
+              onClick={() => setTab(key)}
+            >
+              {texto}
+              {pendientes > 0 && (
+                <span className="ui-notificaciones__conteo" aria-hidden="true">
+                  {pendientes}
+                </span>
+              )}
+              <span className="ui-visually-hidden">
+                {pendientes > 0 ? `, ${pendientes} sin leer` : ""}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+      <div
+        id="ui-noti-panel"
+        role="tabpanel"
+        aria-labelledby={`ui-noti-tab-${tab}`}
+        className="ui-noti__panel"
+        tabIndex={0}
+      >
+        {lista}
+      </div>
+      <div className="ui-noti__prefs">
+        <span className="ui-noti__prefs-label">Avisarme de</span>
+        <div className="ui-noti__prefs-grid">
+          {TIPOS_NOTIFICACION.map((tipo) => (
+            <Checkbox
+              key={tipo}
+              className="ui-noti__pref"
+              checked={preferencias[tipo]}
+              aria-label={`Recibir notificaciones de ${TIPO_NOTIFICACION[tipo]}`}
+              onChange={(evento) =>
+                void onGuardarPreferencias({ [tipo]: evento.target.checked }).catch(() => undefined)
+              }
+            >
+              {TIPO_NOTIFICACION[tipo]}
+            </Checkbox>
+          ))}
+        </div>
+      </div>
     </div>
   );
 }
@@ -345,6 +419,7 @@ export default function AppLayout() {
   const [isMobile, setIsMobile] = useState(false);
   const [clock, setClock] = useState(() => new Date());
   const [navQuery, setNavQuery] = useState("");
+  const [notificacionesOpen, setNotificacionesOpen] = useState(false);
   const siderScrollRef = useRef<HTMLDivElement>(null);
   const searchBoxRef = useRef<HTMLDivElement>(null);
 
@@ -509,6 +584,40 @@ export default function AppLayout() {
 
   const filteredItems = filterNavItems((items ?? []) as NavItem[], navQuery);
 
+  const panelNotificaciones = (
+    <NotificacionesPanel
+      items={notificaciones}
+      noLeidas={noLeidas}
+      cargando={cargando}
+      error={errorNotificaciones}
+      preferencias={preferencias}
+      onRecargar={() => void recargar()}
+      onMarcarLeido={marcarLeido}
+      onMarcarTodas={marcarTodas}
+      onGuardarPreferencias={guardarPreferencias}
+      onIrA={(href) => {
+        setNavQuery("");
+        setNotificacionesOpen(false);
+        navigate(href);
+        if (isMobile) setCollapsed(true);
+      }}
+    />
+  );
+
+  const botonCampana = (
+    <Tooltip title={noLeidas ? `Notificaciones: ${noLeidas} sin leer` : "Notificaciones"}>
+      <Badge count={noLeidas} overflowCount={99} size="small">
+        <Button
+          type="text"
+          icon={<BellOutlined />}
+          aria-label={`Notificaciones: ${noLeidas} sin leer`}
+          aria-expanded={notificacionesOpen}
+          onClick={isMobile ? () => setNotificacionesOpen(true) : undefined}
+        />
+      </Badge>
+    </Tooltip>
+  );
+
   return (
     <Layout className="ui-app-shell" style={{ minHeight: "100vh" }}>
       <div className="ui-ambient-layer" aria-hidden="true" />
@@ -644,39 +753,37 @@ export default function AppLayout() {
           </Space>
 
           <Space size={isMobile ? "small" : "middle"}>
-            <Popover
-              trigger="click"
-              placement="bottomRight"
-              title="Notificaciones"
-              content={
-                <NotificacionesPanel
-                  items={notificaciones}
-                  noLeidas={noLeidas}
-                  cargando={cargando}
-                  error={errorNotificaciones}
-                  preferencias={preferencias}
-                  onRecargar={() => void recargar()}
-                  onMarcarLeido={marcarLeido}
-                  onMarcarTodas={marcarTodas}
-                  onGuardarPreferencias={guardarPreferencias}
-                  onIrA={(href) => {
-                    setNavQuery("");
-                    navigate(href);
-                    if (isMobile) setCollapsed(true);
-                  }}
-                />
-              }
-            >
-              <Tooltip title={noLeidas ? `Notificaciones: ${noLeidas} sin leer` : "Notificaciones"}>
-                <Badge count={noLeidas} overflowCount={99} size="small">
-                  <Button
-                    type="text"
-                    icon={<BellOutlined />}
-                    aria-label={`Notificaciones: ${noLeidas} sin leer`}
-                  />
-                </Badge>
-              </Tooltip>
-            </Popover>
+            <span className="ui-visually-hidden" role="status">
+              {noLeidas === 0
+                ? "No hay notificaciones sin leer"
+                : `${noLeidas} ${noLeidas === 1 ? "notificación sin leer" : "notificaciones sin leer"}`}
+            </span>
+            {isMobile ? (
+              <>
+                {botonCampana}
+                <Drawer
+                  title="Notificaciones"
+                  placement="right"
+                  size="min(420px, 100vw)"
+                  open={notificacionesOpen}
+                  onClose={() => setNotificacionesOpen(false)}
+                  classNames={{ root: "ui-noti-drawer" }}
+                >
+                  {panelNotificaciones}
+                </Drawer>
+              </>
+            ) : (
+              <Popover
+                trigger="click"
+                placement="bottomRight"
+                rootClassName="ui-noti-popover ui-glass-panel"
+                open={notificacionesOpen}
+                onOpenChange={setNotificacionesOpen}
+                content={panelNotificaciones}
+              >
+                {botonCampana}
+              </Popover>
+            )}
             <Tooltip title={densityLabel}>
               <Button
                 type="text"

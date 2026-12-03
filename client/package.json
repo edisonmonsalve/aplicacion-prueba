@@ -11,8 +11,12 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
     "test:e2e": "playwright test",
-    "test:e2e:ui": "playwright test --ui"
+    "test:e2e:ui": "playwright test --ui",
+    "test:e2e:changed": "playwright test --only-changed",
+    "verify:fast": "npm run lint && npm run typecheck",
+    "verify": "npm run verify:fast && npm run build && npm run test:e2e"
   },
   "keywords": [],
   "author": "",

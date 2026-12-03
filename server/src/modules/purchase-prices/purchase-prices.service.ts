@@ -185,6 +185,22 @@ export async function listAttachments(invoiceId: number) {
   return rows.map(filaAdjunto);
 }
 
+/** Contenido binario del adjunto; la factura y el adjunto deben coincidir. */
+export async function getAttachment(invoiceId: number, attachmentId: number) {
+  const [rows] = await pool.query<RowDataPacket[]>(
+    `SELECT nombre, mime, contenido_base64
+     FROM purchase_invoice_attachments
+     WHERE id = ? AND invoice_id = ?`,
+    [attachmentId, invoiceId]
+  );
+  if (!rows[0]) throw new HttpError(404, "Adjunto no encontrado");
+  return {
+    nombre: String(rows[0].nombre),
+    mime: String(rows[0].mime),
+    contenido: decodificarBase64(String(rows[0].contenido_base64)),
+  };
+}
+
 async function assertBorrador(conn: PoolConnection, invoiceId: number) {
   const [rows] = await conn.query<RowDataPacket[]>(
     "SELECT id, estado FROM invoices WHERE id = ? FOR UPDATE",

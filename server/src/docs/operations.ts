@@ -9,6 +9,8 @@ export interface OperationMeta {
   query?: string;
   /** Esquema de la respuesta correcta, cuando el handler tiene una forma verificable. */
   response?: string;
+  /** Respuesta binaria (descargas): tipos MIME admitidos. */
+  binary?: { mime: string[] };
   /** Parámetros de ruta con un esquema distinto al entero positivo por defecto. */
   params?: Record<string, string>;
   status?: number;
@@ -585,6 +587,15 @@ const entries: Record<string, Entry> = {
     PURCHASE_PRICES,
     "Listar metadatos de los adjuntos de una factura",
     { roles: ALL_ROLES, response: "AttachmentListResponse" },
+  ],
+  "GET /api/invoices/{id}/adjuntos/{adjuntoId}": [
+    PURCHASE_PRICES,
+    "Descargar el contenido de un adjunto PDF/XML",
+    {
+      roles: ALL_ROLES,
+      params: { adjuntoId: "IdParam" },
+      binary: { mime: ["application/pdf", "application/xml"] },
+    },
   ],
   "DELETE /api/invoices/{id}/adjuntos/{adjuntoId}": [
     PURCHASE_PRICES,

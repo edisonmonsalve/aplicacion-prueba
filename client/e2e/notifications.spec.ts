@@ -47,3 +47,13 @@ test("abre la campana, consulta el panel y marca una notificación como leída",
   await alerta.getByRole("button", { name: "Marcar como leída" }).click();
   await expect(alerta).toContainText("Leída");
 });
+
+test("en móvil la campana abre el panel en un drawer", async ({ adminPage }) => {
+  await adminPage.setViewportSize({ width: 390, height: 844 });
+  await adminPage.goto("/");
+
+  await adminPage.getByRole("button", { name: /Notificaciones/ }).click();
+  const drawer = adminPage.getByRole("dialog", { name: "Notificaciones" });
+  await expect(drawer).toBeVisible();
+  await expect(drawer.getByRole("tab", { name: "Todas" })).toBeVisible();
+});

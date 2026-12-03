@@ -1,0 +1,14 @@
+{
+  "name": "aplicacion-prueba",
+  "private": true,
+  "description": "Signal · Control de operaciones",
+  "engines": {
+    "node": ">=26"
+  },
+  "scripts": {
+    "hooks:install": "git config core.hooksPath .githooks",
+    "verify:fast": "npm run verify:fast --prefix server && npm run verify:fast --prefix client",
+    "verify": "npm run verify --prefix server && npm run verify --prefix client",
+    "openapi:export": "npm run openapi:export --prefix server"
+  }
+}

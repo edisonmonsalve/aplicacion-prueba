@@ -1,0 +1,11 @@
+#!/bin/sh
+set -e
+
+# Validación local antes de push. CI sigue ejecutando la suite completa.
+# Uso de escape controlado: SKIP_VERIFY=1 git push ...
+if [ "${SKIP_VERIFY:-0}" = "1" ]; then
+  echo "SKIP_VERIFY=1: se omite verify local; CI sigue siendo obligatorio." >&2
+  exit 0
+fi
+
+exec npm run verify

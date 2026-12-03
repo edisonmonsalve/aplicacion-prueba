@@ -36,6 +36,7 @@ const PREFERENCIAS_INICIALES: PreferenciasNotificaciones = {
   stock: true,
   aprobacion: true,
   cobro: true,
+  cotizacion: true,
 };
 
 const NotificationsContext = createContext<NotificationsContextValue>({

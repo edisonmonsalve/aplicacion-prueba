@@ -1,7 +1,7 @@
 import { z } from "zod";
 
-/** DEC-11: los tres orígenes que alimentan el centro de notificaciones. */
-export const notificationTipoSchema = z.enum(["stock", "aprobacion", "cobro"]);
+/** DEC-11: orígenes que alimentan el centro de notificaciones. */
+export const notificationTipoSchema = z.enum(["stock", "aprobacion", "cobro", "cotizacion"]);
 export type NotificationTipo = z.infer<typeof notificationTipoSchema>;
 
 /** Los parámetros de consulta llegan como texto; evita que "false" sea true. */
@@ -64,4 +64,5 @@ export const preferencesResponseSchema = z.object({
   stock: z.boolean().default(true),
   aprobacion: z.boolean().default(true),
   cobro: z.boolean().default(true),
+  cotizacion: z.boolean().default(true),
 });
