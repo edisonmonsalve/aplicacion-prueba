@@ -178,7 +178,7 @@ jobs:
       - uses: actions/checkout@v7
 
       - name: Revisar dependencias nuevas o actualizadas
-        uses: actions/dependency-review-action@v4
+        uses: actions/dependency-review-action@v5
         # Pasa a ser bloqueante cuando el grafo de dependencias está habilitado
         # en Settings > Security y la variable DEPENDENCY_GRAPH_ENABLED = true.
         # Hasta entonces `npm audit` sigue bloqueando vulnerabilidades altas.
