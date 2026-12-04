@@ -27,7 +27,7 @@ import {
   getInvoice,
   getInvoiceXmlDian,
 } from "@/services/invoicesService";
-import { getFinanceAccounts } from "@/services/financeService";
+import { getInvoiceAccounts } from "@/services/financeService";
 import { canWriteFinance } from "@/utils/roles";
 import { downloadXml } from "@/utils/xml";
 import { sendInvoiceEmail } from "@/services/mailService";
@@ -96,7 +96,7 @@ export default function InvoiceDetailPage() {
 
   // F6: saldo de la cuenta para mostrar el impacto en caja antes de confirmar.
   useEffect(() => {
-    getFinanceAccounts()
+    getInvoiceAccounts()
       .then(setAccounts)
       .catch(() => {
         // Sin cuentas el detalle sigue funcionando; solo no se muestra el saldo.

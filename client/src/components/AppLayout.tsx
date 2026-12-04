@@ -51,7 +51,6 @@ import {
   ShoppingOutlined,
   SlidersOutlined,
   SunOutlined,
-  SwapOutlined,
   TeamOutlined,
   UserOutlined,
 } from "@ant-design/icons";
@@ -91,7 +90,7 @@ const MODULE_ROUTES: Array<{ prefix: string; key: string }> = [
   { prefix: "/facturas", key: "/facturas" },
   { prefix: "/terceros", key: "/terceros" },
   { prefix: "/products", key: "/products" },
-  { prefix: "/movements", key: "/movements" },
+  { prefix: "/movements", key: "/products" },
   { prefix: "/categories", key: "/products" },
   { prefix: "/users", key: "/users" },
   { prefix: "/perfil", key: "/perfil" },
@@ -197,7 +196,14 @@ function NotificacionesPanel({
   onIrA,
 }: NotificacionesPanelProps) {
   const [tab, setTab] = useState<TabNotificacion>("todas");
+  const panelRef = useRef<HTMLDivElement>(null);
   const visibles = tab === "todas" ? items : items.filter((item) => item.tipo === tab);
+
+  // Al cambiar de pestaña la lista se remonta; el scroll vuelve arriba para
+  // que el primer elemento quede visible aunque la lista anterior fuera larga.
+  useEffect(() => {
+    panelRef.current?.scrollTo({ top: 0 });
+  }, [tab]);
 
   const sinLeer = (tipo: NotificationTipo) =>
     items.filter((item) => item.tipo === tipo && !item.leido).length;
@@ -228,7 +234,7 @@ function NotificacionesPanel({
   const accionVacia = ACCION_VACIA[tab];
 
   const lista = visibles.length ? (
-    <ul className="ui-noti__lista">
+    <ul key={tab} className="ui-noti__lista">
       {visibles.map((item) => (
         <li key={item.id} className={`ui-noti__item${item.leido ? "" : " is-unread"}`}>
           <span className="ui-noti__marca" aria-hidden="true" />
@@ -367,6 +373,7 @@ function NotificacionesPanel({
       </div>
       <div
         id="ui-noti-panel"
+        ref={panelRef}
         role="tabpanel"
         aria-labelledby={`ui-noti-tab-${tab}`}
         className="ui-noti__panel"
@@ -543,7 +550,6 @@ export default function AppLayout() {
         // El aviso de stock se concentra en el header: repetirlo en el menú
         // estorbaba la lectura de la navegación (MEJ-004, ajuste Fase A).
         { key: "/products", icon: <ShoppingOutlined />, label: "Productos" },
-        { key: "/movements", icon: <SwapOutlined />, label: "Movimientos" },
         { key: "/cotizaciones", icon: <FileTextOutlined />, label: "Cotizaciones" },
         { key: "/facturas", icon: <FileDoneOutlined />, label: "Facturas" },
         { key: "/terceros", icon: <ContactsOutlined />, label: "Terceros" },

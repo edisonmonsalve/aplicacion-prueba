@@ -1084,4 +1084,35 @@ describe("Módulo de Facturación — RF-XX", () => {
       antes: expect.objectContaining({ contraparte: "Cliente Auditado" }),
     });
   });
+
+  it("GET /api/invoices/accounts da cuentas mínimas sin saldos a operador", async () => {
+    const operador = await userWithToken("operador");
+    const cuenta = await request(app)
+      .post("/api/finance/accounts")
+      .set(bearer(admin.token))
+      .send({ nombre: "Caja sin saldos operador", tipo: "caja", saldo_inicial: 123456, activo: true });
+    expect(cuenta.status).toBe(201);
+
+    const invoiceAccounts = await request(app)
+      .get("/api/invoices/accounts")
+      .set(bearer(operador.token));
+    expect(invoiceAccounts.status).toBe(200);
+    expect(invoiceAccounts.body).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          nombre: "Caja sin saldos operador",
+          tipo: "caja",
+          activo: 1,
+          saldo_inicial: 0,
+          ingresos: 0,
+          egresos: 0,
+          saldo_actual: 0,
+        }),
+      ])
+    );
+    expect(JSON.stringify(invoiceAccounts.body)).not.toContain("123456");
+
+    const financeAccounts = await request(app).get("/api/finance/accounts").set(bearer(operador.token));
+    expect(financeAccounts.status).toBe(403);
+  });
 });

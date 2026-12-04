@@ -219,4 +219,48 @@ describe("Centro de notificaciones", () => {
     const res = await listar("");
     expect(res.status).toBe(401);
   });
+
+  it("operador no recibe cotizaciones ajenas ni cobros, sí sus cotizaciones propias", async () => {
+    const { productoId, cotizacionId } = await preparar();
+    const operador = await userWithToken("operador");
+
+    // Cotización de administración: no debe generar notificación para operador.
+    const ajena = await listar(operador.token);
+    expect(ajena.body.items.some((item: { tipo: string; id?: number }) => item.tipo === "cobro")).toBe(false);
+    expect(
+      ajena.body.items.some(
+        (item: { tipo: string; href?: string | null }) =>
+          item.tipo === "cotizacion" && item.href === `/cotizaciones/${cotizacionId}`
+      )
+    ).toBe(false);
+
+    // Operador sí puede crear/enviar su propia cotización y recibirla.
+    const propia = await request(app)
+      .post("/api/quotes")
+      .set(bearer(operador.token))
+      .send({
+        customer_nombre: "Cliente propio",
+        fecha_validez: addDays(today(), 2),
+        items: [{ product_id: productoId, cantidad: 1, impuesto_pct: 0 }],
+      });
+    expect(propia.status).toBe(201);
+    const enviada = await request(app)
+      .post(`/api/quotes/${propia.body.id}/send`)
+      .set(bearer(operador.token));
+    expect(enviada.status).toBe(200);
+
+    const snapshot = await listar(operador.token);
+    expect(
+      snapshot.body.items.some(
+        (item: { tipo: string; href?: string | null }) =>
+          item.tipo === "cotizacion" && item.href === `/cotizaciones/${propia.body.id}`
+      )
+    ).toBe(true);
+    expect(
+      snapshot.body.items.some(
+        (item: { tipo: string; href?: string | null }) =>
+          item.tipo === "cotizacion" && item.href === `/cotizaciones/${cotizacionId}`
+      )
+    ).toBe(false);
+  });
 });

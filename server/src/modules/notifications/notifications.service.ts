@@ -1,6 +1,7 @@
 import type { RowDataPacket } from "mysql2";
 import type { z } from "zod";
 import { pool } from "../../config/Db.js";
+import type { Rol } from "../../types/roles.js";
 import { HttpError } from "../../utils/http-error.js";
 import { carteraAlertas, type AlertRegla } from "../invoices/invoice-alerts.service.js";
 import { getApproval } from "../purchase-prices/purchase-prices.service.js";
@@ -101,7 +102,8 @@ async function alertasAprobacion(): Promise<AlertaDeseada[]> {
 }
 
 /** Reutiliza el reporte de cartera para no duplicar las reglas de mora. */
-async function alertasCobro(): Promise<AlertaDeseada[]> {
+async function alertasCobro(rol: Rol): Promise<AlertaDeseada[]> {
+  if (rol === "operador") return []; // sin acceso al módulo financiero
   const reporte = await carteraAlertas({ tipo: "venta", incluir_resueltos: false });
   const vistas = new Set<string>();
   const items: AlertaDeseada[] = [];
@@ -123,15 +125,17 @@ async function alertasCobro(): Promise<AlertaDeseada[]> {
 }
 
 /** Cotizaciones enviadas que vencen pronto o ya vencieron; no expone montos. */
-async function alertasCotizacion(): Promise<AlertaDeseada[]> {
+async function alertasCotizacion(userId: number, rol: Rol): Promise<AlertaDeseada[]> {
   const [rows] = await pool.query<RowDataPacket[]>(
     `SELECT id, customer_nombre, fecha_validez,
             DATEDIFF(fecha_validez, CURDATE()) AS dias_restantes
        FROM quotes
       WHERE estado = 'enviado'
         AND fecha_validez <= DATE_ADD(CURDATE(), INTERVAL 3 DAY)
+        AND (? <> 'operador' OR created_by = ?)
       ORDER BY fecha_validez ASC, id ASC
-      LIMIT 100`
+      LIMIT 100`,
+    [rol, userId]
   );
   return rows.map((row) => {
     const dias = Number(row.dias_restantes);
@@ -174,13 +178,18 @@ function igualContenido(row: NotificationRow, deseada: AlertaDeseada) {
  * cambian de contenido también vuelven a no leídas. Las filas sin cambios no
  * se escriben, para que el SSE no emita `cambios` en cada sondeo.
  */
-export async function sincronizarNotificaciones(userId: number) {
+export async function sincronizarNotificaciones(userId: number, rol?: Rol) {
   const preferencias = await obtenerPreferencias(userId);
+  let rolUsuario = rol;
+  if (!rolUsuario) {
+    const [usuario] = await pool.query<RowDataPacket[]>("SELECT rol FROM users WHERE id = ?", [userId]);
+    rolUsuario = (usuario[0]?.rol ?? "consulta") as Rol;
+  }
   const deseadas: AlertaDeseada[] = [
     ...(preferencias.stock ? await alertasStock() : []),
     ...(preferencias.aprobacion ? await alertasAprobacion() : []),
-    ...(preferencias.cobro ? await alertasCobro() : []),
-    ...(preferencias.cotizacion ? await alertasCotizacion() : []),
+    ...(preferencias.cobro ? await alertasCobro(rolUsuario) : []),
+    ...(preferencias.cotizacion ? await alertasCotizacion(userId, rolUsuario) : []),
   ];
 
   const [filas] = await pool.query<NotificationRow[]>(

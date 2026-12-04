@@ -57,6 +57,13 @@ export default function MovementFormModal({ product, onClose, onSaved }: Props) 
       ? costoWatch
       : (product.costo ?? 0);
   const costoTotal = tipo === "entrada" ? costoEfectivo * (cantidadWatch ?? 0) : 0;
+  const cantidad = cantidadWatch ?? 0;
+  const cantidadSugerida = Math.max(product.stock_minimo - product.stock_actual, 1);
+  const stockResultante =
+    tipo === "salida"
+      ? Math.max(0, product.stock_actual - cantidad)
+      : product.stock_actual + cantidad;
+  const insuficiente = tipo === "salida" && cantidad > product.stock_actual;
   const excedeDisponible =
     !!availability && costoTotal > 0 && costoTotal > availability.disponible;
 
@@ -177,7 +184,7 @@ export default function MovementFormModal({ product, onClose, onSaved }: Props) 
           description="La entrada suma stock y la salida lo descuenta; ambas quedan registradas."
         />
       }
-      okText="Registrar"
+      okText={tipo === "salida" ? "Registrar salida" : "Registrar entrada"}
       cancelText="Cancelar"
       confirmLoading={saving}
       onOk={handleOk}
@@ -189,6 +196,8 @@ export default function MovementFormModal({ product, onClose, onSaved }: Props) 
         <b>{product.sku}</b> · {product.nombre}
         <br />
         Stock actual: <b>{formatNumber(product.stock_actual)}</b>
+        <br />
+        Mínimo: <b>{formatNumber(product.stock_minimo)}</b>
       </Typography.Paragraph>
 
       {!puedeVerFinanzas && (
@@ -248,6 +257,7 @@ export default function MovementFormModal({ product, onClose, onSaved }: Props) 
       <Form form={form} layout="vertical" initialValues={{ tipo: "entrada" }}>
         <Form.Item label="Tipo" name="tipo" tooltip="Entrada suma stock, salida lo descuenta.">
           <Radio.Group
+            block
             optionType="button"
             buttonStyle="solid"
             options={[
@@ -262,6 +272,15 @@ export default function MovementFormModal({ product, onClose, onSaved }: Props) 
           name="cantidad"
           tooltip="Unidades a registrar en el movimiento."
           dependencies={["tipo"]} // revalida al cambiar entre entrada y salida
+          extra={
+            <span aria-live="polite" role="status">
+              {tipo === "salida" && `Máximo ${formatNumber(product.stock_actual)} disponible. `}
+              Stock resultante: <b>{formatNumber(stockResultante)}</b>
+              {stockResultante < product.stock_minimo ? " (bajo mínimo)" : ""}
+            </span>
+          }
+          validateStatus={insuficiente ? "error" : undefined}
+          help={insuficiente ? `Stock insuficiente: disponible ${formatNumber(product.stock_actual)}` : undefined}
           rules={[
             { required: true, message: "Ingresa la cantidad" },
             { type: "number", min: 1, message: "Debe ser mayor que cero" },
@@ -277,8 +296,23 @@ export default function MovementFormModal({ product, onClose, onSaved }: Props) 
             }),
           ]}
         >
-          <InputNumber {...integerInputProps} min={1} />
+          <InputNumber
+            {...integerInputProps}
+            min={1}
+            max={tipo === "salida" ? product.stock_actual : undefined}
+            style={{ width: "100%" }}
+          />
         </Form.Item>
+        {tipo === "entrada" && product.stock_actual < product.stock_minimo && (
+          <div style={{ marginTop: -8, marginBottom: 16 }}>
+            <Typography.Text type="secondary" style={{ fontSize: 12 }}>
+              Cantidad sugerida para llegar al mínimo: <b>{formatNumber(cantidadSugerida)}</b>{" "}
+              <Button type="link" size="small" onClick={() => form.setFieldValue("cantidad", cantidadSugerida)}>
+                Usar sugerencia
+              </Button>
+            </Typography.Text>
+          </div>
+        )}
 
         {manejaLote && tipo === "entrada" && (
           <>

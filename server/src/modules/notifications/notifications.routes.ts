@@ -40,6 +40,7 @@ function enviarEvento(res: Response, event: string, data: unknown) {
 
 async function stream(req: Request, res: Response, tipo?: "stock" | "aprobacion" | "cobro" | "cotizacion") {
   const userId = req.user!.id;
+  const rol = req.user!.rol;
 
   res.writeHead(200, {
     "Content-Type": "text/event-stream",
@@ -49,7 +50,7 @@ async function stream(req: Request, res: Response, tipo?: "stock" | "aprobacion"
   });
   res.flushHeaders();
 
-  await sincronizarNotificaciones(userId);
+  await sincronizarNotificaciones(userId, rol);
   const anterior = await listarNotificaciones(userId, { tipo, limite: 100 });
   enviarEvento(res, "snapshot", anterior);
 
@@ -60,7 +61,7 @@ async function stream(req: Request, res: Response, tipo?: "stock" | "aprobacion"
     enCurso = true;
     void (async () => {
       try {
-        await sincronizarNotificaciones(userId);
+        await sincronizarNotificaciones(userId, rol);
         const actual = await listarNotificaciones(userId, { tipo, limite: 100 });
         const nuevaHuella = huella(actual);
         if (nuevaHuella === anteriorHuella) {
@@ -86,7 +87,7 @@ notificationsRouter.get("/", async (req, res, next) => {
   try {
     const userId = req.user!.id;
     const query = listNotificationsQuerySchema.parse(req.query);
-    await sincronizarNotificaciones(userId);
+    await sincronizarNotificaciones(userId, req.user!.rol);
     res.json(
       notificationListResponseSchema.parse(
         await listarNotificaciones(userId, {

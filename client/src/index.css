@@ -1018,6 +1018,13 @@ html[data-theme="dark"] .row-low-stock > td {
 .ui-bento__cell--value { grid-area: value; }
 .ui-bento__cell--cost { grid-area: cost; }
 
+/* Si el rol no incluye `Inventario al costo`, no reservar la columna `cost`. */
+.ui-bento--kpi-no-cost {
+  grid-template-areas:
+    "pulse pulse active active low low"
+    "pulse pulse value  value  value value";
+}
+
 /* El pulso es la única tarjeta "hero": cifra más grande y serie al pie. */
 .ui-bento__cell--pulse .ui-stat {
   display: flex;
@@ -1065,6 +1072,12 @@ html[data-theme="dark"] .row-low-stock > td {
       "pulse pulse low    low"
       "value value cost   cost";
   }
+  .ui-bento--kpi-no-cost {
+    grid-template-areas:
+      "pulse pulse active active"
+      "pulse pulse low    low"
+      "value value value  value";
+  }
   .ui-bento--finance {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -1092,6 +1105,7 @@ html[data-theme="dark"] .row-low-stock > td {
   .ui-bento__cell--activity {
     grid-area: auto;
     grid-column: auto;
+    grid-row: auto;
   }
 }
 
@@ -3367,6 +3381,17 @@ html[data-theme="dark"] .row-low-stock > td {
   list-style: none;
 }
 
+@keyframes ui-noti-item-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
 .ui-noti__item {
   display: grid;
   grid-template-columns: 8px minmax(0, 1fr) auto;
@@ -3376,10 +3401,19 @@ html[data-theme="dark"] .row-low-stock > td {
   border: 1px solid transparent;
   border-radius: 12px;
   background: color-mix(in srgb, var(--ui-surface-2) 62%, transparent);
+  animation: ui-noti-item-in 220ms var(--ui-ease) both;
   transition:
     background var(--ui-fast) var(--ui-ease),
     border-color var(--ui-fast) var(--ui-ease);
 }
+
+/* Cascada corta: suficiente para que la pestaña se sienta continua, sin
+   retrasar la lectura cuando hay muchas notificaciones. */
+.ui-noti__item:nth-child(2) { animation-delay: 20ms; }
+.ui-noti__item:nth-child(3) { animation-delay: 40ms; }
+.ui-noti__item:nth-child(4) { animation-delay: 60ms; }
+.ui-noti__item:nth-child(5) { animation-delay: 80ms; }
+.ui-noti__item:nth-child(n + 6) { animation-delay: 100ms; }
 
 .ui-noti__item:hover {
   border-color: color-mix(in srgb, var(--ui-brand-strong) 14%, var(--ui-line));
@@ -3727,6 +3761,35 @@ html[data-theme="dark"] .row-low-stock > td {
   text-wrap: pretty;
 }
 
+/* Cambio de pestañas: el contenido entra con un desplazamiento mínimo y el
+   indicador se desliza, para que el cambio se lea como una transición y no
+   como un salto. La duración es corta para no retrasar la lectura. */
+@keyframes ui-tab-pane-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.ant-tabs-tabpane-active {
+  animation: ui-tab-pane-in 200ms var(--ui-ease) both;
+}
+
+.ant-tabs-ink-bar {
+  transition:
+    left 240ms var(--ui-ease),
+    width 240ms var(--ui-ease),
+    transform 240ms var(--ui-ease);
+}
+
+.ant-tabs-tab .ant-tabs-tab-btn {
+  transition: color var(--ui-fast) var(--ui-ease);
+}
+
 /* Pestañas contextuales de Finanzas: navegan entre las hojas de cada sección
    (Resumen, Reportes y Gestión) conservando la query de periodo y filtros.
    Misma voz que el resto del sistema: micro-label, filo tenue y acento de
@@ -3957,6 +4020,35 @@ html[data-theme="dark"] .ui-glass-panel {
     inset 0 1px 0 color-mix(in srgb, #fff 8%, transparent),
     0 2px 6px -2px rgba(0, 0, 0, 0.5),
     0 34px 80px -36px rgba(0, 0, 0, 0.9) !important;
+}
+
+/* Aparición y salida del panel: un fundido breve sustituye el zoom de AntD.
+   El `transform` se mantiene neutralizado para conservar el `backdrop-filter`,
+   así que animamos solo la opacidad. rc-motion sigue recibiendo
+   `animationend`, por lo que el montaje y desmontaje no se bloquean. */
+@keyframes ui-noti-pop-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes ui-noti-pop-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+.ant-popover.ui-noti-popover.ant-zoom-big-fast-enter,
+.ant-popover.ui-noti-popover.ant-zoom-big-fast-appear {
+  animation-name: ui-noti-pop-in !important;
+  animation-duration: 200ms !important;
+  animation-timing-function: var(--ui-ease) !important;
+  animation-fill-mode: both;
+}
+
+.ant-popover.ui-noti-popover.ant-zoom-big-fast-leave {
+  animation-name: ui-noti-pop-out !important;
+  animation-duration: 140ms !important;
+  animation-timing-function: var(--ui-ease) !important;
+  animation-fill-mode: both;
 }
 
 /* El drawer móvil comparte el vidrio y mantiene fijos cabecera, filtros y
@@ -4940,7 +5032,7 @@ html[data-theme="dark"] * {
 }
 
 
-/* Sin transparencia reducida: mismo dise�o sin blur y fondos opacos. */
+/* Sin transparencia reducida: mismo diseño sin blur y fondos opacos. */
 @media (prefers-reduced-transparency: reduce) {
   .ant-popover.ui-noti-popover,
   .ui-glass-panel,

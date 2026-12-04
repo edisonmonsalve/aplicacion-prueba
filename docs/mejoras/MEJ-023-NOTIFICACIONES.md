@@ -62,3 +62,9 @@ No se añade filtro individual dentro del panel. El filtro del panel es por pest
 - No exponer montos en texto de notificaciones.
 - `V037` migración de `notificaciones` para cotizaciones.
 - No se implementa **MEJ-024 / OpenAI** en este cambio; solo `.ui-glass-panel` reusable para diseñar futuro asistente. Proveedor/privacidad siguen **DEC-12**.
+
+## Transiciones del panel
+
+- **Apertura y cierre del Popover:** fundido de opacidad (200 ms entrada, 140 ms salida) con `animation-name` propio en `.ant-zoom-big-fast-enter/appear/leave`. Se conserva `transform:none` para no romper `backdrop-filter` y `rc-motion` sigue recibiendo `animationend`.
+- **Cambio de pestaña:** la lista se remonta con `key={tab}` y cada tarjeta entra con `ui-noti-item-in` (220 ms) y cascada de 20 ms hasta la sexta. El filtro activo mantiene su transición de fondo, color y sombra.
+- **Accesibilidad:** `prefers-reduced-motion` reduce las duraciones a 0.01 ms; no se añaden animaciones que bloqueen la lectura ni el foco.

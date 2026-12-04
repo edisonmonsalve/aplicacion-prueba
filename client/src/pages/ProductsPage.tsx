@@ -20,6 +20,7 @@ import { DownloadOutlined, MoreOutlined } from "@ant-design/icons";
 import dayjs from "dayjs";
 import ProductFormModal from "@/components/ProductFormModal";
 import CategoriesPanel from "@/components/CategoriesPanel";
+import MovementsPage from "@/pages/MovementsPage";
 import EmptyState from "@/components/EmptyState";
 import RelativeTime from "@/components/RelativeTime";
 import StatCard from "@/components/StatCard";
@@ -69,7 +70,8 @@ export default function ProductsPage() {
   const [movementProduct, setMovementProduct] = useState<Product | null>(null);
 
   const { get, getNumber, getPositiveInt, update } = useUrlFilters();
-  const view = get("view") === "categorias" ? "categorias" : "productos";
+  const view =
+    get("view") === "categorias" ? "categorias" : get("view") === "movimientos" ? "movimientos" : "productos";
   const q = get("q") ?? "";
   const categoryId = getNumber("category_id");
   const activo = (get("activo") as ProductsQuery["activo"]) ?? undefined;
@@ -417,14 +419,27 @@ export default function ProductsPage() {
     {
       title: "Acciones",
       key: "acciones",
-      width: 140,
+      width: 260,
       fixed: "right" as const,
       render: (_, p) => (
-        <Space size={4}>
+        <Space size={8} wrap>
           {canOperate && (
-            <Tooltip title="Registrar una entrada o salida de stock">
-              <Button size="small" type="primary" disabled={!p.activo} onClick={() => setMovementProduct(p)}>
+            <Tooltip title="Registrar una entrada o salida de stock; muestra stock actual, mínimo y stock resultante">
+              <Button
+                size="small"
+                type="primary"
+                disabled={!p.activo}
+                aria-label={`Registrar movimiento de stock de ${p.sku}`}
+                onClick={() => setMovementProduct(p)}
+              >
                 Movimiento
+              </Button>
+            </Tooltip>
+          )}
+          {canOperate && p.activo && p.stock_actual < p.stock_minimo && (
+            <Tooltip title="Abrir factura de compra con este producto precargado">
+              <Button size="small" onClick={() => navigate(`/facturas/nuevo?tipo=compra&product=${p.id}`)}>
+                Reabastecer
               </Button>
             </Tooltip>
           )}
@@ -462,7 +477,9 @@ export default function ProductsPage() {
 
       <Tabs
         activeKey={view}
-        onChange={(key) => update({ view: key === "categorias" ? "categorias" : undefined })}
+        onChange={(key) =>
+          update({ view: key === "productos" ? undefined : key === "categorias" ? "categorias" : "movimientos" })
+        }
         items={[
           {
             key: "productos",
@@ -690,6 +707,11 @@ export default function ProductsPage() {
             key: "categorias",
             label: "Categorías",
             children: <CategoriesPanel onSaved={reloadCategories} />,
+          },
+          {
+            key: "movimientos",
+            label: "Movimientos",
+            children: <MovementsPage embedded />,
           },
         ]}
       />

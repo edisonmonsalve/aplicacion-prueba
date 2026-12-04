@@ -44,6 +44,7 @@ import {
   listAdjustments,
 } from "./invoice-adjustments.service.js";
 import { generarXmlDian } from "./xml-dian.service.js";
+import { listInvoiceAccounts } from "../finance/finance.service.js";
 import { sendInvoiceEmailSchema } from "../mail/mail.schema.js";
 import { enviarFactura } from "../mail/mail.service.js";
 
@@ -98,6 +99,14 @@ invoicesRouter.post("/:id/payments/:paymentId/anular", requireRole("admin", "con
   try {
     const { id, paymentId } = paymentParamsSchema.parse(req.params);
     res.json(await cancelPayment(id, paymentId, req.user!));
+  } catch (err) { next(err); }
+});
+
+// Cuentas mínimas para facturar sin abrir el módulo financiero. `operador`
+// no recibe saldos ni acceso a `GET /api/finance/accounts`.
+invoicesRouter.get("/accounts", requireRole("admin", "contador", "operador", "consulta"), async (_req, res, next) => {
+  try {
+    res.json(await listInvoiceAccounts());
   } catch (err) { next(err); }
 });
 

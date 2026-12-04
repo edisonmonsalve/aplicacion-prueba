@@ -167,7 +167,7 @@ function buildReportDoc(
   };
 }
 
-export default function MovementsPage() {
+export default function MovementsPage({ embedded = false }: { embedded?: boolean }) {
   const { user } = useAuth();
   const verCosto = canSeeCosts(user?.rol);
   const [messageApi, contextHolder] = message.useMessage();
@@ -572,29 +572,51 @@ export default function MovementsPage() {
   return (
     <div>
       {contextHolder}
-      <PageHeader
-        title="Movimientos de stock"
-        description="Consulta el historial de entradas y salidas. El stock solo cambia registrando movimientos."
-        extra={
-          <ReportExport
-            disabled={loading || !!error || total === 0}
-            onCsv={exportCsv}
-            onPdf={exportPdf}
-          />
-        }
-      />
+      {embedded ? null : (
+        <PageHeader
+          title="Movimientos de stock"
+          description="Consulta el historial de entradas y salidas. El stock solo cambia registrando movimientos."
+          extra={
+            <ReportExport
+              disabled={loading || !!error || total === 0}
+              onCsv={exportCsv}
+              onPdf={exportPdf}
+            />
+          }
+        />
+      )}
 
       <Card size="small" style={{ marginBottom: 16 }}>
-        <PeriodRangePicker
-          range={range}
-          periodo={periodo}
-          onChange={changeRange}
-          onSelectPeriodo={selectPeriodo}
-          onShift={shiftPeriodo}
-          enPeriodoActual={enPeriodoActual}
-          allowClear
-          size="small"
-        />
+        <div
+          role="toolbar"
+          aria-label="Filtrar y exportar movimientos"
+          style={{
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "center",
+            flexWrap: "wrap",
+            gap: 12,
+            minWidth: 0,
+          }}
+        >
+          <PeriodRangePicker
+            range={range}
+            periodo={periodo}
+            onChange={changeRange}
+            onSelectPeriodo={selectPeriodo}
+            onShift={shiftPeriodo}
+            enPeriodoActual={enPeriodoActual}
+            allowClear
+            size="small"
+          />
+          {embedded && (
+            <ReportExport
+              disabled={loading || !!error || total === 0}
+              onCsv={exportCsv}
+              onPdf={exportPdf}
+            />
+          )}
+        </div>
       </Card>
 
       <FilterBar hasFilters={hasFilters} onClear={clearFilters}>

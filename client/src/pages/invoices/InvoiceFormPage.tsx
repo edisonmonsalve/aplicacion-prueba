@@ -26,7 +26,7 @@ import {
 import dayjs, { type Dayjs } from "dayjs";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { createInvoice, getInvoice, updateInvoice } from "@/services/invoicesService";
-import { getFinanceAccounts } from "@/services/financeService";
+import { getInvoiceAccounts } from "@/services/financeService";
 import { listQuotes, getQuote } from "@/services/quotesService";
 import { listThirdParties } from "@/services/thirdPartiesService";
 import { fetchProductsByIds, type ProductOption } from "@/utils/productLookup";
@@ -528,7 +528,7 @@ export default function InvoiceFormPage() {
 
   // Cuentas de caja/banco: definen de dónde sale o dónde entra el dinero.
   useEffect(() => {
-    getFinanceAccounts()
+    getInvoiceAccounts()
       .then((list) => {
         const active = list.filter((a) => a.activo);
         setAccounts(active);

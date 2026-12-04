@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { Alert, Button, Card, Col, Row, Skeleton, Table, Tag, Tooltip as AntTooltip, Typography, theme } from "antd";
+import { Alert, Button, Card, Skeleton, Table, Tag, Tooltip as AntTooltip, Typography, theme } from "antd";
 import { AppstoreOutlined, DollarOutlined, PercentageOutlined, RiseOutlined, SwapOutlined, WalletOutlined, WarningOutlined } from "@ant-design/icons";
 import {
   Bar,
@@ -17,11 +17,10 @@ import {
 import dayjs from "dayjs";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "@/context/AuthContext";
-import { useStockAlerts } from "@/context/StockAlertsContext";
 import { getDashboard } from "@/services/dashboardService";
 import { getErrorMessage } from "@/utils/errors";
 import { formatCurrency, formatNumber } from "@/utils/format";
-import { canSeeCosts } from "@/utils/roles";
+import { canAccessFinance, canSeeCosts } from "@/utils/roles";
 import { STATUS_OPTIONS } from "@/pages/quotes/quoteUtils";
 import type { Dashboard } from "@/types";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
@@ -60,7 +59,6 @@ const greeting = () => {
 
 export default function HomePage() {
   const { user, canOperate } = useAuth();
-  const { count: lowStockCount, items: lowStockItems } = useStockAlerts();
   const { token } = theme.useToken();
   const reduced = useReducedMotion();
   const navigate = useNavigate();
@@ -126,8 +124,10 @@ export default function HomePage() {
 
   const tooltipStyle = chartTooltipStyle(token);
   const showCosts = canSeeCosts(user?.rol);
+  const canFinance = canAccessFinance(user?.rol);
   const inventoryCost = data?.valorInventarioCosto;
   const productsWithoutCost = data?.productosSinCosto;
+  const kpiCost = showCosts && inventoryCost !== undefined;
 
   const stats = data
     ? [
@@ -166,7 +166,7 @@ export default function HomePage() {
             ? { sub: `Al costo: ${formatCurrency(inventoryCost)}` }
             : {}),
         },
-        ...(showCosts && inventoryCost !== undefined
+        ...(kpiCost
           ? [
               {
                 title: "Inventario al costo",
@@ -206,25 +206,58 @@ export default function HomePage() {
 
       {loading && (
         <div aria-live="polite" aria-busy="true">
-          <Row gutter={[16, 16]}>
-            {Array.from({ length: 4 }, (_, i) => (
-              <Col key={i} xs={24} sm={12} lg={6}>
+          {/* El esqueleto replica el bento real: pulso, KPIs y, según el rol,
+              la columna de inventario al costo. Así no hay salto de rejilla. */}
+          <div
+            className={`ui-bento ui-bento--kpi ${showCosts ? "ui-bento--kpi-cost" : "ui-bento--kpi-no-cost"}`}
+          >
+            {[
+              { area: "pulse", rows: 2 },
+              { area: "active", rows: 1 },
+              { area: "low", rows: 1 },
+              { area: "value", rows: 1 },
+              ...(showCosts ? [{ area: "cost", rows: 1 }] : []),
+            ].map(({ area, rows }) => (
+              <div key={area} className={`ui-bento__cell ui-bento__cell--${area}`}>
                 <Card className="ui-scan">
-                  <Skeleton avatar active paragraph={{ rows: 1 }} />
+                  <Skeleton
+                    active
+                    avatar={area === "pulse"}
+                    title={{ width: area === "pulse" ? "38%" : "46%" }}
+                    paragraph={{ rows }}
+                  />
                 </Card>
-              </Col>
+              </div>
             ))}
-            <Col xs={24} lg={14} xl={16}>
-              <Card className="ui-scan">
-                <Skeleton active paragraph={{ rows: 6 }} />
-              </Card>
-            </Col>
-            <Col xs={24} lg={10} xl={8}>
-              <Card className="ui-scan">
-                <Skeleton active paragraph={{ rows: 6 }} />
-              </Card>
-            </Col>
-          </Row>
+          </div>
+
+          {canFinance && (
+            <div className="ui-bento ui-bento--finance">
+              {Array.from({ length: 4 }, (_, i) => (
+                <div key={i} className="ui-bento__cell">
+                  <Card className="ui-scan">
+                    <Skeleton active title={{ width: "55%" }} paragraph={{ rows: 1 }} />
+                  </Card>
+                </div>
+              ))}
+            </div>
+          )}
+
+          <div className="ui-bento ui-bento--charts">
+            {[
+              { area: "flow", rows: 7 },
+              { area: "states", rows: 7 },
+              { area: "top", rows: 7 },
+              { area: "stock", rows: 6 },
+              { area: "activity", rows: 4 },
+            ].map(({ area, rows }) => (
+              <div key={area} className={`ui-bento__cell ui-bento__cell--${area}`}>
+                <Card className="ui-scan">
+                  <Skeleton active title={{ width: "40%" }} paragraph={{ rows }} />
+                </Card>
+              </div>
+            ))}
+          </div>
         </div>
       )}
 
@@ -245,25 +278,11 @@ export default function HomePage() {
 
       {data && (
         <>
-          {(data.stockBajo > 0 || lowStockCount > 0) && (
-            <Alert
-              type="warning"
-              showIcon
-              style={{ marginBottom: 16 }}
-              title={`Hay ${lowStockCount || data.stockBajo} producto(s) con stock por debajo del mínimo`}
-              description={
-                lowStockItems.length > 0
-                  ? lowStockItems
-                      .slice(0, 3)
-                      .map((product) => `${product.sku} · ${product.nombre}`)
-                      .join("  |  ")
-                  : undefined
-              }
-              action={<Link to="/products?bajoStock=1&activo=1">Ver productos</Link>}
-            />
-          )}
-
-          <div className="ui-bento ui-bento--kpi" aria-live="polite">
+          {/* El KPI «Con stock bajo» + `Productos con stock bajo` ya muestran pendientes; sin alerta duplicada. */}
+          <div
+            className={`ui-bento ui-bento--kpi ${kpiCost ? "ui-bento--kpi-cost" : "ui-bento--kpi-no-cost"}`}
+            aria-live="polite"
+          >
             {stats.map((s) => (
               <div
                 key={s.title}
@@ -290,7 +309,7 @@ export default function HomePage() {
             ))}
           </div>
 
-          {fin && (
+          {fin && canFinance && (
             <>
               <div style={{ marginTop: 24, marginBottom: 12 }}>
                 <span className="ui-eyebrow">02 / Resultados</span>

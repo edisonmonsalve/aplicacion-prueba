@@ -44,6 +44,27 @@ export async function listAccounts() {
   return rows;
 }
 
+export async function listInvoiceAccounts() {
+  // No expone saldos, ingresos, egresos ni saldo_inicial real. `saldo_*`
+  // se devuelven en cero para compatibilidad con `FinanceAccount`.
+  const [rows] = await pool.query<RowDataPacket[]>(
+    `SELECT id, nombre, tipo, activo
+       FROM finance_accounts
+      WHERE activo = 1
+      ORDER BY nombre`
+  );
+  return rows.map((row) => ({
+    id: Number(row.id),
+    nombre: String(row.nombre),
+    tipo: String(row.tipo),
+    activo: 1,
+    saldo_inicial: 0,
+    ingresos: 0,
+    egresos: 0,
+    saldo_actual: 0,
+  }));
+}
+
 export async function listFinanceCategories() {
   const [rows] = await pool.query<RowDataPacket[]>(
     `SELECT fc.id, fc.nombre, fc.codigo, fc.tipo, fc.activo, fc.afecta_caja,

@@ -1062,6 +1062,7 @@ export type ApiRoutes =
   | "GET /api/invoices/{id}/payments"
   | "POST /api/invoices/{id}/payments"
   | "POST /api/invoices/{id}/payments/{paymentId}/anular"
+  | "GET /api/invoices/accounts"
   | "GET /api/invoices/{id}/notas"
   | "POST /api/invoices/{id}/notas"
   | "POST /api/invoices/{id}/notas/{adjustmentId}/anular"
@@ -1344,6 +1345,7 @@ export type ApiOperationId =
   | "getApiInvoicesIdPayments"
   | "postApiInvoicesIdPayments"
   | "postApiInvoicesIdPaymentsPaymentIdAnular"
+  | "getApiInvoicesAccounts"
   | "getApiInvoicesIdNotas"
   | "postApiInvoicesIdNotas"
   | "postApiInvoicesIdNotasAdjustmentIdAnular"
@@ -1480,6 +1482,7 @@ export const apiEndpoints = {
   "getApiInvoicesIdPayments": { method: "GET", path: "/api/invoices/{id}/payments" },
   "postApiInvoicesIdPayments": { method: "POST", path: "/api/invoices/{id}/payments" },
   "postApiInvoicesIdPaymentsPaymentIdAnular": { method: "POST", path: "/api/invoices/{id}/payments/{paymentId}/anular" },
+  "getApiInvoicesAccounts": { method: "GET", path: "/api/invoices/accounts" },
   "getApiInvoicesIdNotas": { method: "GET", path: "/api/invoices/{id}/notas" },
   "postApiInvoicesIdNotas": { method: "POST", path: "/api/invoices/{id}/notas" },
   "postApiInvoicesIdNotasAdjustmentIdAnular": { method: "POST", path: "/api/invoices/{id}/notas/{adjustmentId}/anular" },

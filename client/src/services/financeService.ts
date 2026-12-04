@@ -1,3 +1,4 @@
+import { api } from "./api";
 import { apiRequest } from "./api";
 import type {
   BudgetAvailability,
@@ -26,6 +27,8 @@ import type {
 
 export const getFinanceAccounts = async () =>
   (await apiRequest<"GET /api/finance/accounts", FinanceAccount[]>("GET /api/finance/accounts")).data;
+// Facturas: lista mínima sin saldos; `operador` no entra al módulo financiero.
+export const getInvoiceAccounts = async () => (await api.get<FinanceAccount[]>("/invoices/accounts")).data;
 export const createFinanceAccount = async (input: FinanceAccountInput) =>
   (await apiRequest<"POST /api/finance/accounts", { id: number }>("POST /api/finance/accounts", input))
     .data;

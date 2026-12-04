@@ -536,6 +536,11 @@ const entries: Record<string, Entry> = {
         "Devuelve application/xml con la estructura UBL 2.1 de la DIAN. Es un borrador para revisión: no incluye CUFE, firma ni autorización de numeración; para transmitirla se necesita un PAC.",
     },
   ],
+  "GET /api/invoices/accounts": [
+    INVOICES,
+    "Listar cuentas mínimas para facturar sin acceso financiero; sin saldos",
+    { roles: ALL_ROLES },
+  ],
   "GET /api/invoices/{id}": [INVOICES, "Detalle de una factura"],
   "POST /api/invoices": [
     INVOICES,
